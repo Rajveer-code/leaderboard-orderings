@@ -3,8 +3,9 @@
 
 This section turns the question ``which orderings survive a human reader?'' into something we can
 compute. We define a model's accuracy under the reader verdict, show why 400 labels cannot settle
-a ranking by themselves, state the one assumption that lets models share labels, and explain when
-an ordering counts as settled and with what confidence. Proofs are in Appendix~\ref{app:proofs}.
+a ranking by themselves, state the one assumption that lets models share labels, explain when an
+ordering counts as settled, show why the design needs more than one verifier, and attach a
+confidence level. Proofs are in Appendix~\ref{app:proofs}.
 
 \subsection{What an ordering claims}
 
@@ -105,6 +106,9 @@ reported value understates the true one.
 
 \subsection{Why three verifiers rather than one}
 
+Sharing labels across all of a single verifier's verdicts would be simpler than sharing them only
+where three verifiers agree. The next result shows why it would also remove the effect under study.
+
 \begin{proposition}[A common error mechanism cannot reorder]
 \label{prop:oneverifier}
 Suppose one verifier is used, and suppose its predictive values are common to all models, so
@@ -192,6 +196,7 @@ family-wise error, the chance that even one certified ordering is wrong, below \
 at \SimZeroFwerConfPct\% confidence; with heterogeneity
 that the analysis does not allow for, the error rises to \SimFwerMisspecified{}, above the nominal
 \AlphaAudit{}. When every model shares one underlying rate and the analysis uses $\varepsilon = 0$,
-the two-verifier analysis errs at rate \SimFwerPropensityKTwo{} and the three-verifier analysis at
+the two-verifier analysis, which keeps only the leaderboard's two verifiers
+(Section~\ref{sec:results}), errs at rate \SimFwerPropensityKTwo{} and the three-verifier analysis at
 \SimFwerPropensityKThree{}, and a tolerance of \EpsPrereg{} removes the error in both. This is why we
 do not lead with $\varepsilon = 0$.

@@ -6,18 +6,21 @@ records, changing the verifier while keeping every response fixed reversed
 \BoardShiftDiscordantPct\% of the pairwise orderings among \BoardShiftModels{} models (ties
 excluded). We ask which orderings a human reader would actually support.
 
-On the archived MATH-Hard board, three verifiers read all \NumRows{} responses of \NumModels{}
-models, among them the leaderboard's 2024 verifier, whose published verdicts we reproduce on all
-\EmReexecItems{}. They disagree on \RowsAnyDisagree{} responses, and on \TaxExtraction{} of these a
-verifier that gave no credit had found no answer it could read. Combining the verdicts with a human
-audit of 400 responses, we bound every accuracy gap and call an ordering \emph{certified} when its
-bound excludes zero, with a finite-sample guarantee that covers all \NumOrderings{} orderings at once.
+On the archived MATH-Hard board we study \NumModels{} models and all \NumRows{} of their
+responses. Three verifiers read every response. One of them is the leaderboard's own 2024 verifier, and
+re-running it reproduces its published verdict on all \EmReexecItems{}. The verifiers disagree on
+\RowsAnyDisagree{} responses, and on \TaxExtraction{} of these a verifier that gave no credit had
+found no answer it could read. We combine the verdicts with a human audit of 400 responses to bound
+the accuracy gap between every pair of models, and we call an ordering \emph{certified} when its
+bound excludes zero. The guarantee holds in finite samples and for all \NumOrderings{} orderings at
+once.
 
-The audit alone certifies \CertFixedNoPooling{} of the \NumOrderings{} orderings: spread over
-\NumModels{} models, 400 labels cannot settle any ordering without an assumption that links models. If the rate at which a reader
-overrules three agreeing verifiers differs between models by at most $\varepsilon$,
-\CertFixedPrereg{} orderings are certified at $\varepsilon = \EpsPrereg$ and \CertFixedEpsZero{} at
-$\varepsilon = 0$, and each ordering carries a breakdown value: the variation between models that
+On its own, the audit certifies \CertFixedNoPooling{} of the \NumOrderings{} orderings: spread over
+\NumModels{} models, 400 labels cannot settle any ordering without an assumption that links models.
+We state that assumption as one number, $\varepsilon$: the rate at which a reader overrules three
+agreeing verifiers may differ between models by at most $\varepsilon$. At $\varepsilon =
+\EpsPrereg$, \CertFixedPrereg{} orderings are certified, and at $\varepsilon = 0$,
+\CertFixedEpsZero{}. Each ordering also carries a breakdown value, the variation between models that
 would overturn it. A published ranking should name its verifier and report how many responses that
 verifier could not read.
 \end{abstract}

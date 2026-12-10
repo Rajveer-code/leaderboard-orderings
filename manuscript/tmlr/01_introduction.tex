@@ -49,20 +49,17 @@ own, the audit certifies \CertFixedNoPooling{} orderings: spread over \NumModels
 leave every model's accuracy too loosely pinned down. Letting models share labels where all three
 verifiers agree changes this, at the price of an assumption that we state with a single number: the
 rate at which a reader overrules three agreeing verifiers may differ between models by at most a
-tolerance $\varepsilon$. The audit then certifies \CertFixedPrereg{} orderings at a reference tolerance,\footnote{Our analysis plan is a dated, version-controlled document
+tolerance $\varepsilon$. The audit then certifies \CertFixedPrereg{} orderings at a reference tolerance,
+$\varepsilon = \EpsPrereg$, and \CertFixedEpsZero{} at $\varepsilon = 0$.\footnote{Our analysis plan is a dated, version-controlled document
 released \SuppWhere, not a registration with an external registry, and it was written after
 the 400-item audit's labels existed. The reference tolerance is a point it fixes on a curve, not a
 confirmatory threshold; Appendix Table~\ref{tab:chronology} orders each choice in the plan against
-the labels.} $\varepsilon = \EpsPrereg$, and \CertFixedEpsZero{} at $\varepsilon = 0$. Because each count rests on the assumption,
+the labels.} Because each count rests on the assumption,
 we report the whole curve over $\varepsilon$ and, for every ordering, a breakdown value: the variation
 between models it would take to overturn it.
 
-The paper makes four contributions.
+The paper makes four contributions, listed in the order the sections develop them.
 \begin{enumerate}
-\item \emph{The verifier moves the whole board.} On unchanged responses, the leaderboard's own change
-  of verifier reversed \BoardShiftDiscordantPct\% of the pairwise orderings among
-  \BoardShiftModels{} models, and the scoring design behind this is common in four evaluation
-  frameworks (Section~\ref{sec:generality}).
 \item \emph{Which verifier scored the board is established, not guessed.} Re-running the scoring code
   recorded in its result files reproduces the published verdict on \EmReexecItems{} of
   \EmReexecItems{} responses (Section~\ref{sec:data}), and most disagreements between verifiers are
@@ -73,6 +70,10 @@ The paper makes four contributions.
 \item \emph{Principal result.} Under one stated assumption, how much of a ranking survives a human
   reader can be bounded and reported as a curve, with a breakdown value for each ordering
   (Section~\ref{sec:results}).
+\item \emph{The verifier moves the whole board.} On unchanged responses, the leaderboard's own change
+  of verifier reversed \BoardShiftDiscordantPct\% of the pairwise orderings among
+  \BoardShiftModels{} models, and the scoring design behind this is common in four evaluation
+  frameworks (Section~\ref{sec:generality}).
 \end{enumerate}
 
 Section~\ref{sec:data} describes the data, the verifiers and the human audit;
