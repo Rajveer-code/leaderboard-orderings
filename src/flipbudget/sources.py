@@ -28,12 +28,12 @@ _TS = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d+)")
 
 # ---------------------------------------------------------------- download helpers
 def _get(url: str) -> bytes:
-    headers = {"User-Agent": "research-client"}
+    req = urllib.request.Request(url, headers={"User-Agent": "research-client"})
     if url.startswith("https://huggingface.co/"):  # OLL v2 details repos are gated: send the local HF login token
         from huggingface_hub import get_token
-        if token := get_token():
-            headers["Authorization"] = f"Bearer {token}"
-    return urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120).read()
+        if token := get_token():  # unredirected: urllib would otherwise forward it to the file CDN
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
+    return urllib.request.urlopen(req, timeout=120).read()
 
 
 FETCHED: list[Path] = []  # every file served by fetch(), cached or not (download-size accounting)
