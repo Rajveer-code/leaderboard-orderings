@@ -39,3 +39,11 @@ def test_indiafinbench_totals_match_that_repos_published_table():
         recs = S.indiafinbench(v["key"])
         assert len(recs) == 406
         assert (sum(r["native"] for r in recs), sum(r["extra"]["judge"] for r in recs)) == (v["strict_406"], v["judge_only_406"]), v["key"]
+
+
+def test_jsonl_keeps_unicode_line_separators(tmp_path, monkeypatch):
+    """Two OLL v2 files hold a raw U+2028 inside a JSON string; splitting there broke the record."""
+    from flipbudget import sources as S
+    monkeypatch.setattr(S, "fetch", lambda url, rel: tmp_path / "f.jsonl")
+    (tmp_path / "f.jsonl").write_text('{"a": "x\u2028y"}\n{"a": "z"}\n', encoding="utf-8")
+    assert S._jsonl("repo", "f.jsonl") == [{"a": "x\u2028y"}, {"a": "z"}]

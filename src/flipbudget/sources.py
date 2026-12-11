@@ -83,7 +83,7 @@ def oll_v2_repos() -> list[str]:
 
 def _jsonl(repo: str, fname: str) -> list[dict]:
     path = fetch(HF + repo + "/resolve/main/" + urllib.parse.quote(fname), f"oll_v2/{_safe(repo)}/{_safe(fname)}")
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]  # not splitlines(): JSON strings may hold U+2028
 
 
 def oll_v2_mathhard(repo: str) -> list[dict]:
@@ -263,7 +263,7 @@ def indiafinbench(model: str) -> list[dict]:
 def verifybench(split: str = "verify_bench") -> list[dict]:
     """split: verify_bench (2,000 items) or verify_bench_hard (1,000). `native` = human gold_correct."""
     path = fetch(HF + f"ZJU-REAL/VerifyBench/resolve/{VERIFYBENCH_REV}/{split}.jsonl", f"verifybench/{split}.jsonl")
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]  # not splitlines(): JSON strings may hold U+2028
     return [{"source": split, "model": r["completion_model"], "item_id": f"{r['question_id']}/{r['completion_id']}",
              "question": r["question"], "response": r["completion"], "gold": r["answer"], "native": int(r["gold_correct"]),
              "extra": {"answer_type": r["answer_type"], "answer_subtype": r.get("answer_subtype"),
