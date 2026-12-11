@@ -21,6 +21,7 @@ from scipy.special import expit, logit
 
 _X, _W = np.polynomial.hermite_e.hermegauss(40)
 _W = _W / _W.sum()
+SIGMA_GRID = np.round(np.arange(0, 4.01, 0.05), 2)
 
 
 def odds_map(p, gamma):
@@ -83,9 +84,8 @@ def homogeneity(x, n, reps, rng) -> dict:
     x, n = np.asarray(x), np.asarray(n)
     rates, obs = x.sum(0) / n.sum(0), float(q_stat(x, n))
     tail = lambda s: np.mean(_null(n, rates, s, reps, rng) >= obs)  # noqa: E731
-    grid = np.round(np.arange(0, 4.01, 0.05), 2)
-    upper = np.array([tail(s) for s in grid])  # P(Q >= observed), rises with sigma
-    keep = grid[(upper > 0.025) & (upper < 0.975)]
+    upper = np.array([tail(s) for s in SIGMA_GRID])  # P(Q >= observed), rises with sigma
+    keep = SIGMA_GRID[(upper > 0.025) & (upper < 0.975)]
     return {"statistic": obs, "models": int((n.sum(1) > 0).sum()), "p_value": float((1 + np.sum(_null(n, rates, 0.0, reps, rng) >= obs)) / (reps + 1)),
             "sigma_ci95": [float(keep.min()), float(keep.max())] if len(keep) else None}
 
