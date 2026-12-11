@@ -1,0 +1,147 @@
+{
+ "config": {
+  "seed": 20261211,
+  "reps": 4000,
+  "alpha": 0.05,
+  "n_models": 22,
+  "answer_types": [
+   "A - Numeric Values",
+   "B - Expressions",
+   "C - Multi-choice",
+   "D - String"
+  ]
+ },
+ "power": {
+  "all_three_reject_right (all types)": {
+   "items": 1007,
+   "rates_by_type": [
+    0.098,
+    0.098,
+    0.152,
+    0.152
+   ],
+   "sigma=0.0": 0.04775,
+   "sigma=0.2": 0.1645,
+   "sigma=0.3": 0.362,
+   "sigma=0.4": 0.606,
+   "sigma=0.5": 0.809,
+   "sigma=0.75": 0.98025,
+   "sigma=1.0": 0.9975
+  },
+  "all_three_reject_right (numeric+expression)": {
+   "items": 508,
+   "rates_by_type": [
+    0.098,
+    0.098
+   ],
+   "sigma=0.0": 0.041,
+   "sigma=0.2": 0.0875,
+   "sigma=0.3": 0.139,
+   "sigma=0.4": 0.24625,
+   "sigma=0.5": 0.39625,
+   "sigma=0.75": 0.7255,
+   "sigma=1.0": 0.90425
+  },
+  "mathverify_rejects_right": {
+   "items": 1007,
+   "rates_by_type": [
+    0.3,
+    0.364,
+    0.788,
+    0.92
+   ],
+   "sigma=0.0": 0.05075,
+   "sigma=0.2": 0.25925,
+   "sigma=0.3": 0.57825,
+   "sigma=0.4": 0.831,
+   "sigma=0.5": 0.95225,
+   "sigma=0.75": 0.9985,
+   "sigma=1.0": 1.0
+  },
+  "boxed_rejects_right": {
+   "items": 1007,
+   "rates_by_type": [
+    0.444,
+    0.564,
+    0.808,
+    0.92
+   ],
+   "sigma=0.0": 0.0485,
+   "sigma=0.2": 0.25425,
+   "sigma=0.3": 0.579,
+   "sigma=0.4": 0.85475,
+   "sigma=0.5": 0.9655,
+   "sigma=0.75": 0.99925,
+   "sigma=1.0": 1.0
+  },
+  "xverify_rejects_right": {
+   "items": 1007,
+   "rates_by_type": [
+    0.168,
+    0.22,
+    0.132,
+    0.204
+   ],
+   "sigma=0.0": 0.052,
+   "sigma=0.2": 0.2035,
+   "sigma=0.3": 0.47075,
+   "sigma=0.4": 0.7485,
+   "sigma=0.5": 0.92375,
+   "sigma=0.75": 0.99475,
+   "sigma=1.0": 0.99975
+  },
+  "xverify_accepts_wrong": {
+   "items": 1007,
+   "rates_by_type": [
+    0.228,
+    0.304,
+    0.092,
+    0.056
+   ],
+   "sigma=0.0": 0.0585,
+   "sigma=0.2": 0.2045,
+   "sigma=0.3": 0.44625,
+   "sigma=0.4": 0.72375,
+   "sigma=0.5": 0.88975,
+   "sigma=0.75": 0.994,
+   "sigma=1.0": 0.99925
+  }
+ },
+ "what_sigma_means": {
+  "sigma=0.0": [
+   0.125,
+   0.125,
+   0.125
+  ],
+  "sigma=0.2": [
+   0.087,
+   0.123,
+   0.172
+  ],
+  "sigma=0.3": [
+   0.071,
+   0.121,
+   0.199
+  ],
+  "sigma=0.4": [
+   0.058,
+   0.119,
+   0.228
+  ],
+  "sigma=0.5": [
+   0.047,
+   0.115,
+   0.258
+  ],
+  "sigma=0.75": [
+   0.026,
+   0.105,
+   0.337
+  ],
+  "sigma=1.0": [
+   0.014,
+   0.092,
+   0.419
+  ]
+ }
+}

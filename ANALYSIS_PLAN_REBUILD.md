@@ -1,0 +1,126 @@
+# Analysis plan for the rebuild
+
+Frozen on 2026-12-11 by the git commit that adds this file. Later changes are appended under
+"Amendments" with a date and a reason; nothing above that heading is edited.
+
+## 1. What had already been seen
+
+No new human labels are collected, so the labels pre-date this plan. Seen before freezing:
+
+- every P14 result, including its certified counts (208 at eps 0, 174 at eps 0.01, 0 without pooling)
+  and its board-wide reversal share (15.9%);
+- T4: pooled error rates of five graders on VerifyBench, overall and by answer type, and how often
+  humans contradict the graders where they agree;
+- T5: the evidence-cost curve of P14's certificate;
+- VerifyBench's structure: items, answer types and grader verdicts per model.
+
+Not seen: any error rate by model on VerifyBench; any reversal share from the sources in section 4; any
+certificate from section 5. `results/rebuild/t6_power_sim.json` uses simulated labels.
+
+## 2. Why the method changes from P14
+
+P14 pools P(human correct | graders agree) across models. By Bayes' rule that quantity depends on each
+model's accuracy, so it differs between models even when the grader treats them all alike. VerifyBench
+cannot test it either: the split holds one human-correct and one human-incorrect response per question, so
+it is sampled on the human label. Error rates *given* the human label are unaffected by that sampling. The
+rebuild therefore models t_m = P(accept | human correct, model m) and b_m = P(accept | human incorrect,
+model m). P14's certificate is kept as a comparison.
+
+Related results that the paper must credit: rankings survive when judge bias is the same for every model
+(Dorner, Nastl and Hardt, arXiv 2410.13341); unequal judge error can reverse a comparison (Fiedler, arXiv
+2605.06939); Rogan-Gladen correction for judges (Lee et al., arXiv 2511.21140); comparisons that survive
+changes of evaluation contract (Lu, Zhu and Li, arXiv 2611.22665).
+
+## 3. Method (implemented in `src/flipbudget/grader_error.py`, tested on simulated data only)
+
+- **Odds bound.** If error odds differ between two models by at most a factor Gamma and the grader is no
+  worse than chance, a score odds ratio above Gamma implies the higher-scoring model is more accurate.
+- **Label-free bound.** When two graders order a pair oppositely, the larger of their Gammas for that pair
+  is at least the smaller of the two score odds ratios.
+- **Calibration.** For each grader and each error side, logit P(accept | model m, answer type a) =
+  mu_a + sigma z_m with z_m ~ N(0, 1), fitted by maximum likelihood.
+- **Calibrated Gamma.** Gamma_cal = exp(sqrt(2) z_{0.9875} max(sigma_t, sigma_b)): for a random pair of
+  models, both error odds ratios stay below it with probability at least 97.5%.
+- **Ordering confidence.** Share of 2,000 draws with A_j > A_k, where each draw takes one refit on models
+  resampled with replacement, gives each model its own error rates, redraws its score, and solves
+  q = A t + (1 - A) b. An ordering is **called** at 0.975 or more. Undefined draws and ties count against.
+
+## 4. Data
+
+| Source | Items | Models | Graders compared |
+|---|---|---|---|
+| Open LLM Leaderboard v2, MATH-Hard | 1,324 | up to about 4,500 | recorded 2024 score, boxed, Math-Verify; xVerify on a sample |
+| Open LLM Leaderboard v2, IFEval | 541 | same models | strict, loose |
+| Open LLM Leaderboard v1, GSM8K | 1,319 | up to about 7,000 | recorded score, strict and flexible extraction, Math-Verify; xVerify on a sample |
+| HELM Lite, GSM8K and MATH | 1,000 and 437 | 94 | recorded metric, Math-Verify, xVerify |
+| IndiaFinBench | 406 | 12 | recorded score and its LLM-judge score |
+
+- **Order of processing.** Models of each Open LLM Leaderboard source are processed in one random order
+  (seed 20261211), so any prefix is a simple random sample. The aim is every model; the minimum is 400 per
+  source. The stopping point is set by machine time, never by results, and is reported.
+- **xVerify sample.** The native top 10 plus the first 90 models of the random order; all models for HELM.
+- **Exclusions.** A model is dropped only when its file is missing, unreadable, or does not hold every item;
+  counts are reported. Empty responses count as wrong. Timeouts count as "not accepted" and are reported.
+
+## 5. Outcomes
+
+**P1. Do grader error rates differ between models?** VerifyBench (not the Hard split, which was selected on
+disagreement between judges), all four answer types.
+- Primary: homogeneity of P(Math-Verify, boxed and xVerify all reject | human correct) across 22 models given
+  answer type; Monte Carlo test with 10,000 draws, alpha 0.05. Power 0.81 at sigma 0.5 and 0.98 at 0.75.
+- Secondary, Holm-corrected together: P(reject | human correct) for Math-Verify, boxed and xVerify;
+  P(accept | human incorrect) for xVerify. The other graders' false accepts are too few (12 and 9) to test.
+- Reported for each: sigma with a 95% interval, rates by model, Gamma_cal at the estimate and at the upper
+  limit. Numeric and expression items alone are a sensitivity analysis (power 0.40 at sigma 0.5).
+
+**P2. How often does the grader change the order?** For each source and grader pair: share of model pairs
+reversed, as defined in `DEFINITIONS.md` (ties under either score excluded, share with ties beside it), with
+a 95% interval from 2,000 resamples of models. Also the share reversed beyond noise: both gaps significant by
+a paired z-test, two-sided 0.05, Bonferroni over all pairs and both graders; and the distribution of the
+label-free lower bound on Gamma over those pairs.
+
+**P3. Which orderings survive?** For MATH-Hard, both GSM8K sources and HELM MATH, with Math-Verify and with
+xVerify as the calibrated grader:
+- primary: share of all model pairs called, and how many of the 9 adjacent pairs of the native top 10 are
+  called, in or against the published order;
+- secondary: share of pairs whose score odds ratio, at its lower 97.5% paired limit, exceeds Gamma_cal.
+Answer-type weights: numeric only for GSM8K; for MATH, the share of gold answers that are plain numbers is
+"numeric" and the rest "expression". K = 10 was chosen from T5.
+
+**P4. Is the calibration right?**
+- Leave two models out of VerifyBench, calibrate on the other 20 (200 refits), call the held-out pair, compare
+  with the human ordering on the same items. Outcome: share of called orderings that humans contradict, per
+  grader, with a 95% interval from resampling models. The target is at most 2.5%; above 5% the method is
+  reported as miscalibrated and no called share from P3 is used as a headline.
+- Transport to MATH-Hard: Math-Verify's acceptance rates given the human label in P14's 400 labels, weighted
+  by sampling stratum, against the range the VerifyBench calibration predicts for 95% of models.
+
+**P5. How much human evidence is needed?** Recalibrate on random subsets of 5, 10, 15 and 22 VerifyBench models
+with 10, 20, 40 or all labels each (100 subsets per setting): Gamma_cal and the share of P3's MATH-Hard pairs
+called.
+
+**Proxy reader (RQ3 of the spec).** Secondary. Its design is frozen in an amendment before any proxy reader runs.
+
+## 6. How results decide the claims
+
+| Result | Claim |
+|---|---|
+| P1 primary rejects | Grader error depends on the model; P14's pooled counts are presented as an idealisation. |
+| P1 does not reject and the upper limit of sigma is at most 0.3 | Error rates are close to equal across these models; pooling is defended. |
+| P1 does not reject and the upper limit is above 0.3 | Inconclusive, and stated so. |
+| P4 above 5% | The calibrated confidence is reported as failing; only the odds bound and label-free bounds are headline. |
+| P4 transport falls outside the range | Level calibration is not carried to MATH-Hard; P3 for MATH-Hard uses the odds bound only. |
+
+The headline certificate is the one in section 3 whichever way P1 falls. No threshold, grader or source is
+dropped because of its result.
+
+## 7. Fixed choices
+
+Seed 20261211. Intervals 95%. Calling threshold 0.975. Resampling 2,000. Model effects on the two error sides
+are drawn independently; perfect positive and negative correlation are reported as sensitivity analyses. The
+normal distribution of model effects and the transfer of sigma and the levels from VerifyBench to the
+leaderboards are assumptions, stated as such wherever a called share appears.
+
+## Amendments
+
+None.
