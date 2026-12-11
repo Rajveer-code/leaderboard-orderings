@@ -4,7 +4,7 @@ Open LLM Leaderboard models run in one seeded random order, so any prefix is a s
 file per model in DATA/verdicts/<source>/ (a string of 0/1/- per grader, '-' = timeout), so a stopped run resumes.
 
 Run: python scripts/rb_p2_grade.py <source> <how many models of the order>
-     sources: oll_v2 (MATH-Hard and IFEval), oll_v1_gsm8k, helm, indiafinbench
+     sources: oll_v2 (MATH-Hard and IFEval), oll_v1_gsm8k, helm. IndiaFinBench ships both its scores.
 """
 import os
 

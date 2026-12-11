@@ -123,4 +123,11 @@ leaderboards are assumptions, stated as such wherever a called share appears.
 
 ## Amendments
 
-None.
+**A1, 2026-12-11, before any P2 result.** IndiaFinBench.
+- The loader read an outdated copy of the predictions (`results/predictions`), which holds a Gemma run that
+  repository later replaced. It now reads `evaluation/results`, the files its published table is built from; all
+  12 models' totals match that table under both scores (`tests/test_p2_reversals.py`).
+- The LLM judge covered 344 of the 406 items. The other 62 (contradiction detection, closed labels) carry the
+  recorded score under both graders, as in that repository's own comparison.
+- While finding this, both rankings and their rank correlation (-0.27), already published in that repository,
+  were seen. The IndiaFinBench comparison is therefore descriptive, not blind. No other P2 source was seen.

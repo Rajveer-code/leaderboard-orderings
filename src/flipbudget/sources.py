@@ -16,7 +16,8 @@ import urllib.request
 from pathlib import Path
 
 DATA = Path(os.environ.get("REBUILD_DATA", "D:/data/rebuild"))
-INDIAFINBENCH = Path(os.environ.get("INDIAFINBENCH_PREDICTIONS", "D:/Projects/IndiaFinBench/results/predictions"))
+# evaluation/results is the canonical copy; results/predictions in that repo is older and holds a superseded Gemma run
+INDIAFINBENCH = Path(os.environ.get("INDIAFINBENCH_EVALUATION", "D:/Projects/IndiaFinBench/evaluation"))
 HF = "https://huggingface.co/datasets/"
 GCS_API = "https://storage.googleapis.com/storage/v1/b/crfm-helm-public/o?"
 GCS = "https://storage.googleapis.com/crfm-helm-public/"
@@ -211,15 +212,27 @@ def helm_math(model: str) -> list[dict]:
 
 # ---------------------------------------------------------------- IndiaFinBench (local)
 def indiafinbench_models() -> list[str]:
-    return sorted(p.stem for p in INDIAFINBENCH.glob("*.csv"))
+    return sorted(p.stem.removesuffix("_results") for p in (INDIAFINBENCH / "results_judged_phi4").glob("*_results.csv"))
 
 
 def indiafinbench(model: str) -> list[dict]:
+    """extra["judge"]: verdict of the repo's LLM judge (phi4-mini). It did not judge the 62 contradiction-detection
+    items (closed labels), so those carry the recorded score, as in that repo's own comparison."""
     import csv
-    with open(INDIAFINBENCH / f"{model}.csv", encoding="utf-8", newline="") as f:
-        return [{"source": "indiafinbench", "model": model, "item_id": r["id"], "question": r["question"],
+
+    def read(folder):
+        with open(INDIAFINBENCH / folder / f"{model}_results.csv", encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+    judged = {r["id"]: r for r in read("results_judged_phi4")}
+    rows = read("results")
+    for r in rows:
+        j = judged.get(r["id"])
+        if (j is None) != (r["task_type"] == "contradiction_detection") or (j and (j["prediction"], j["strict_correct"]) != (r["prediction"], r["correct"])):
+            raise ValueError(f"IndiaFinBench {model} {r['id']}: judged file does not match the recorded answer")
+    return [{"source": "indiafinbench", "model": model, "item_id": r["id"], "question": r["question"],
                  "response": r["prediction"], "gold": r["ref_answer"], "native": int(r["correct"]),
-                 "extra": {"task_type": r["task_type"], "difficulty": r["difficulty"]}} for r in csv.DictReader(f)]
+                 "extra": {"task_type": r["task_type"], "difficulty": r["difficulty"],
+                       "judge": int(judged[r["id"]]["judge_verdict"]) if r["id"] in judged else int(r["correct"])}} for r in rows]
 
 
 # ---------------------------------------------------------------- VerifyBench (human labels)
