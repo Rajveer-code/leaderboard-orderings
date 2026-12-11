@@ -167,3 +167,21 @@ leaderboards are assumptions, stated as such wherever a called share appears.
 - P4 outcome, for the record: 5 of 99 called orderings wrong with Math-Verify (5.05%, above the 5% limit) and 0 of
   110 with xVerify. By section 6, P3's calibrated shares for Math-Verify are reported as miscalibrated and are not
   a headline; for Math-Verify only the odds bound and the label-free bounds are. xVerify's are kept.
+
+**A5, 2026-12-12, after the first P2 and P3 runs. Corrections of errors in this project's code; no analysis choice changes.**
+- `gsm_strict` was meant to be the recorded Open LLM Leaderboard v1 GSM8K scorer, but it took the last number after
+  '####' and also stripped '$' and a trailing '.'. The result files record lighteval's harness GSM8K task at commit
+  b35d4d8457, which is not public; lighteval's first public commit (e469d7e278) takes the first number after
+  '####' and removes commas only. With that definition `gsm_strict` reproduces all 527,600 recorded verdicts of the
+  400 sampled models, so the planned check finds no hidden GSM8K grader change. The stored `gsm_strict` verdicts were
+  recomputed with the fixed grader.
+- The JSONL reader also split lines at Unicode separators such as U+2028, which JSON strings may contain, so two
+  models were excluded as malformed. Both files match Hugging Face byte for byte; both models are now graded.
+- The mixed-board description now reads only the random sample (it had also read the 20 highest-scoring models
+  graded for P3). One of its 188 version-2.0 runs (EXAONE-3.5-2.4B-Instruct, 2024-12-11) matches neither version:
+  the recorded verdicts reject 16 answers that version 2.0 accepts by symbolic equivalence. It is reported as is.
+- The label-free bound is infinite for a reversed pair when a model scores 0 under one grader. P2 reports the
+  maximum and the number of infinite bounds instead of an interpolated 100th percentile, which was undefined.
+- Grading: each worker is capped at 1.5 GB, because one answer (an exponent of 3^100) made sympy use 8.5 GB. An
+  answer the cap stops gets no verdict, like a timeout (section 4). In the MATH-Hard sample the most such items for
+  one grader is 76 of 525,628 (Math-Verify).

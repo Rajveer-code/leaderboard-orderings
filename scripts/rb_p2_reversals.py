@@ -78,7 +78,9 @@ def compare(a: np.ndarray, b: np.ndarray, rng) -> dict:
             "reversed_share": float(reversed_[up].sum() / untied[up].sum()), "reversed_share_ci95": ci("reversed"),
             "reversed_share_ties_kept": float(reversed_[up].sum() / n_pairs),
             "beyond_noise_pairs": int(hit.sum()), "beyond_noise_share": float(hit.sum() / untied[up].sum()), "beyond_noise_share_ci95": ci("clear"),
-            "label_free_gamma_beyond_noise": {p: float(np.percentile(gamma, int(p))) for p in ("50", "90", "100")} if hit.any() else None,
+            # a model scoring 0 under one grader makes the bound infinite: report the maximum as is (inf), not interpolated (nan)
+            "label_free_gamma_beyond_noise": {"50": float(np.percentile(gamma, 50)), "90": float(np.percentile(gamma, 90)), "100": float(gamma.max()),
+                                              "infinite": int(np.isinf(gamma).sum())} if hit.any() else None,
             "mean_score": [float(x.mean()) for x in (a, b)]}
 
 

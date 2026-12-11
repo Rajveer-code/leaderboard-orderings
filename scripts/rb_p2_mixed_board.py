@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from rb_p2_grade import jobs
+from rb_p2_reversals import load_source
 
 from flipbudget import sources as S
 
@@ -26,15 +26,15 @@ def reversed_pairs(published: np.ndarray, uniform: np.ndarray) -> np.ndarray:
 
 
 def main() -> None:
-    runs, score = [], {g: [] for g in ("native", "em_2024", "em_v2")}
-    for key, _ in jobs("oll_v2"):
-        path = S.DATA / "verdicts" / "oll_v2_mathhard" / (S._safe(key.replace("/", "__")) + ".json")
-        if path.exists():
-            d = json.loads(path.read_text(encoding="utf-8"))
-            if d["run"] < REGRADE:
-                runs.append(d["run"])
-                for g in score:
-                    score[g].append(d["verdicts"][g].count("1"))
+    runs, keys, score = [], [], {g: [] for g in ("native", "em_2024", "em_v2")}
+    models, _, _ = load_source("oll_v2_mathhard")  # the random sample: the unbroken prefix of the random order
+    for key in models:
+        d = json.loads((S.DATA / "verdicts" / "oll_v2_mathhard" / (S._safe(key.replace("/", "__")) + ".json")).read_text(encoding="utf-8"))
+        if d["run"] < REGRADE:
+            runs.append(d["run"])
+            keys.append(key)
+            for g in score:
+                score[g].append(d["verdicts"][g].count("1"))
     runs, score = np.array(runs), {g: np.array(v) for g, v in score.items()}
     v1 = score["native"] == score["em_2024"]
     v2 = score["native"] == score["em_v2"]
@@ -42,6 +42,8 @@ def main() -> None:
     mixed = early[:, None] & late[None, :]
     res = {"models": len(runs), "run_before_switch": int(early.sum()), "run_after_switch": int(late.sum()), "between": int((~early & ~late).sum()),
            "recorded_total_equals_v1_before_switch": int(v1[early].sum()), "recorded_total_equals_v2_after_switch": int(v2[late].sum()),
+           "recorded_total_differs": [{"key": k, "run": r, **{g: int(score[g][i]) for g in score}} for i, (k, r) in enumerate(zip(keys, runs))
+                                      if not (v1[i] if early[i] else v2[i] if late[i] else False)],
            "pairs": len(runs) * (len(runs) - 1) // 2, "mixed_pairs": int(mixed.sum())}
     rng = np.random.default_rng(SEED)
     for g in ("em_2024", "em_v2"):

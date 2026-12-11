@@ -1,0 +1,36 @@
+{
+ "models": 335,
+ "run_before_switch": 147,
+ "run_after_switch": 188,
+ "between": 0,
+ "recorded_total_equals_v1_before_switch": 147,
+ "recorded_total_equals_v2_after_switch": 187,
+ "recorded_total_differs": [
+  {
+   "key": "open-llm-leaderboard/LGAI-EXAONE__EXAONE-3.5-2.4B-Instruct-details",
+   "run": "2024-12-11T15-05-16.840514",
+   "native": 451,
+   "em_2024": 437,
+   "em_v2": 467
+  }
+ ],
+ "pairs": 55945,
+ "mixed_pairs": 27636,
+ "reversed_under_uniform_em_2024": {
+  "pairs": 461,
+  "share_of_mixed": 0.01668114054132291,
+  "ci95": [
+   0.012442223523288665,
+   0.021816412613816536
+  ]
+ },
+ "reversed_under_uniform_em_v2": {
+  "pairs": 467,
+  "share_of_mixed": 0.016898248661166595,
+  "ci95": [
+   0.012660499993270654,
+   0.02148695967448089
+  ]
+ },
+ "mean_gain_v2_over_v1_points": 0.8885331649907562
+}

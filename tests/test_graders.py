@@ -74,3 +74,11 @@ def test_batches_cover_every_index_once_and_respect_budget():
     budgeted = G._batches(lengths, 16, 4000)
     assert sorted(i for b in budgeted for i in b) == list(range(len(lengths)))
     assert all(len(b) * max(lengths[i] for i in b) <= 4000 or len(b) == 1 for b in budgeted)
+
+
+def test_gsm_strict_is_the_recorded_v1_scorer():
+    """lighteval quasi_exact_match_gsm8k: first '####' number, commas removed, no other normalisation."""
+    assert G.grade(rec("#### 7\n\nQuestion: next one\n#### 9", "#### 7", "oll_v1_gsm8k"), "gsm_strict") == 1
+    assert G.grade(rec("#### 9\n\nQuestion: next one\n#### 7", "#### 7", "oll_v1_gsm8k"), "gsm_strict") == 0
+    assert G.grade(rec("#### 1,000", "1000", "oll_v1_gsm8k"), "gsm_strict") == 1
+    assert G.grade(rec("#### 7.", "7", "oll_v1_gsm8k"), "gsm_strict") == 0

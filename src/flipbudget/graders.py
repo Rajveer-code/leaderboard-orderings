@@ -7,7 +7,9 @@ batches on the GPU (xverify()). Math graders reuse the frozen P14 verifiers (ver
   em_2024      lm-eval 2024 Minerva extraction + is_equiv (MATH-Hard; recorded leaderboard scorer)
   boxed        last \\boxed{} + normalise + is_equiv (P14's boxed verifier, sympy semantics)
   mathverify   Math-Verify 0.9.0 (parse response, parse solution as LaTeX, verify)
-  gsm_strict   lm-eval GSM8K "strict-match": the number after '####'
+  gsm_strict   the Open LLM Leaderboard v1 GSM8K scorer: lighteval quasi_exact_match_gsm8k, i.e. the first number
+               after '####', commas removed, equal as a string (first public lighteval commit e469d7e278; the
+               recorded commit b35d4d8457 is not public)
   gsm_flexible lm-eval GSM8K "flexible-extract": the last number in the response
   ifeval_loose IFEval prompt-level loose accuracy (native is strict)
 """
@@ -65,9 +67,14 @@ def solution(rec: dict) -> str:
     return gold if any(x in gold for x in ("\\boxed", "$", "\\(", "\\[")) else f"${gold}$"
 
 
+def _lighteval_gsm8k(text: str) -> str:
+    """lighteval gsm8k_normalizer after strip_strings."""
+    m = _GSM_STRICT.search(text.strip())
+    return m.group(1).strip().replace(",", "") if m else "[invalid]"
+
+
 def _gsm_strict(rec: dict) -> int:
-    m = _GSM_STRICT.findall(rec["response"])
-    return int(bool(m) and _norm_num(m[-1]) == gold_number(rec["gold"]))
+    return int(bool(rec["response"]) and _lighteval_gsm8k(rec["response"]) == gold_number(rec["gold"]))  # gold: stored bare
 
 
 def _gsm_flexible(rec: dict) -> int:
