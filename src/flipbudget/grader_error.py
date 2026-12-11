@@ -45,19 +45,26 @@ def label_free_gamma(qg_j, qg_k, qh_j, qh_k):
 
 
 # ---------------------------------------------------------------- how much do error rates vary by model?
-def _loglik(theta, x, n):
-    """x, n: (models, types) acceptances and trials; theta = (mu_1..mu_T, log sigma)."""
-    p = expit(theta[None, :-1] + np.exp(theta[-1]) * _X[:, None])  # nodes x types
-    ll = np.einsum("mt,st->ms", x, np.log(np.clip(p, 1e-12, 1))) + np.einsum("mt,st->ms", n - x, np.log(np.clip(1 - p, 1e-12, 1)))
+def _negloglik(theta, x, n):
+    """Minus the marginal log likelihood and its gradient. x, n: (models, types) events and trials;
+    theta = (mu_1..mu_T, log sigma)."""
+    sigma = np.exp(theta[-1])
+    p = np.clip(expit(theta[None, :-1] + sigma * _X[:, None]), 1e-12, 1 - 1e-12)  # nodes x types
+    ll = x @ np.log(p).T + (n - x) @ np.log1p(-p).T  # models x nodes
     top = ll.max(1, keepdims=True)
-    return float((top[:, 0] + np.log(np.exp(ll - top) @ _W)).sum())
+    joint = np.exp(ll - top) * _W
+    total = joint.sum(1, keepdims=True)
+    post = joint / total
+    d_mu = x.sum(0) - (post @ p * n).sum(0)
+    d_log_sigma = sigma * ((post @ _X) @ x.sum(1) - ((post * _X) @ p * n).sum())
+    return -float((top + np.log(total)).sum()), -np.r_[d_mu, d_log_sigma]
 
 
 def fit(x, n) -> dict:
     """Maximum likelihood for logit p_mt = mu_t + sigma z_m, z_m ~ N(0, 1)."""
     x, n = np.asarray(x, float), np.asarray(n, float)
     start = logit((x.sum(0) + 0.5) / (n.sum(0) + 1))
-    best = min((minimize(lambda th: -_loglik(th, x, n), np.r_[start, np.log(s)], method="L-BFGS-B",
+    best = min((minimize(_negloglik, np.r_[start, np.log(s)], args=(x, n), jac=True, method="L-BFGS-B",
                          bounds=[(-9, 9)] * x.shape[1] + [(np.log(1e-3), np.log(5))]) for s in (0.2, 0.8)), key=lambda r: r.fun)
     return {"mu": best.x[:-1], "sigma": float(np.exp(best.x[-1])), "loglik": -float(best.fun)}
 
