@@ -83,6 +83,7 @@ def _mathverify(rec: dict) -> int:
 GRADERS = {
     "native": lambda r: r["native"],
     "em_2024": lambda r: V.em_recorded(r["response"], final_answer(r["gold"]))["verdict"],
+    "em_v2": lambda r: V.em_v2(r["response"], final_answer(r["gold"]))["verdict"],
     "boxed": lambda r: V.sb(r["response"], final_answer(r["gold"]))["verdict"],
     "mathverify": _mathverify,
     "gsm_strict": _gsm_strict,

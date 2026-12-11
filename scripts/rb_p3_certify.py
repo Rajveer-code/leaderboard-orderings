@@ -23,6 +23,7 @@ OUT, P1 = ROOT / "results" / "rebuild" / "p3_certified.json", ROOT / "results" /
 SEED, DRAWS, BOOT, CALL, K = 20261211, 2000, 2000, 0.975, 10
 SOURCES = {"oll_v2_mathhard": "oll_v2", "oll_v1_gsm8k": "oll_v1_gsm8k", "helm_lite_gsm": "helm", "helm_lite_math": "helm"}
 GRADERS = ("mathverify", "xverify")
+ORIGINAL = {"oll_v2_mathhard": "em_2024"}  # plan amendment A4: the recorded MATH score mixes three graders
 NUMERIC, EXPRESSION = "A - Numeric Values", "B - Expressions"  # VerifyBench answer types
 PLAIN_NUMBER = re.compile(r"-?\$?\d[\d,]*(\.\d+)?%?")
 
@@ -98,7 +99,7 @@ def main() -> None:
             numeric = 1.0 if "gsm" in name else float(np.mean([bool(PLAIN_NUMBER.fullmatch(str(g).strip().strip("$"))) for g in gold]))
             weights = np.array([{NUMERIC: numeric, EXPRESSION: 1 - numeric}.get(t, 0.0) for t in types])
             assert abs(weights.sum() - 1) < 1e-9, types
-            x, native = acc[grader], acc["native"].mean(1)
+            x, native = acc[grader], acc[ORIGINAL.get(name, "native")].mean(1)
             r = res[f"{name}/{grader}"] = {**counts, "numeric_weight": numeric, "gamma_cal": gamma}
             for label, corr in (("independent", 0.0), ("corr+1", 1.0), ("corr-1", -1.0)):
                 conf = confidence(x.mean(1), x.shape[1], fits_t, fits_b, weights, np.random.default_rng(SEED), corr)

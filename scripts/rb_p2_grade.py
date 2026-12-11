@@ -23,7 +23,7 @@ from flipbudget import sources as S  # noqa: E402
 
 # ---- CONFIG ----
 SEED, WORKERS, CHUNK, CHUNK_TIMEOUT_S, ITEM_TIMEOUT_S = 20261211, 2, 60, 120, 30
-GRADERS = {"oll_v2_mathhard": ["native", "boxed", "mathverify"], "oll_v2_ifeval": ["native", "ifeval_loose"],
+GRADERS = {"oll_v2_mathhard": ["native", "em_2024", "em_v2", "boxed", "mathverify"], "oll_v2_ifeval": ["native", "ifeval_loose"],
            "oll_v1_gsm8k": ["native", "gsm_strict", "gsm_flexible", "mathverify"],
            "helm_lite_gsm": ["native", "gsm_flexible", "mathverify"], "helm_lite_math": ["native", "boxed", "mathverify"]}
 INSTANT = {"native", "ifeval_loose", "gsm_strict", "gsm_flexible"}  # no symbolic maths: graded in this process
@@ -92,7 +92,8 @@ def save(source: str, key: str, recs: list[dict], pool) -> None:
         items.write_text(json.dumps({"item_id": ids, "gold": [r["gold"] for r in recs]}), encoding="utf-8")
     elif json.loads(items.read_text(encoding="utf-8"))["item_id"] != ids:
         raise ValueError(f"{source}: item ids differ from the first model's")
-    out = {"model": recs[0]["model"], "key": key, "empty": sum(not (r["response"] or "").strip() for r in recs),
+    stamp = S._TS.search(recs[0]["extra"].get("file") or "")
+    out = {"model": recs[0]["model"], "key": key, "run": stamp and stamp.group(1), "empty": sum(not (r["response"] or "").strip() for r in recs),
            "verdicts": {g: grade_all(recs, g, pool) for g in GRADERS[source]}}
     tmp = path.with_suffix(".part")
     tmp.write_text(json.dumps(out), encoding="utf-8")

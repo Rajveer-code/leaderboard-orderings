@@ -151,3 +151,19 @@ leaderboards are assumptions, stated as such wherever a called share appears.
 - Model-dependent error has already been shown for LLM judges: 35 coding-agent submissions with execution
   outcomes (arXiv 2609.34198), and trajectory-dependent error with reversal conditions (arXiv 2611.30742).
   P1 is therefore presented as evidence for rule-based graders, not as the first such finding.
+
+**A4, 2026-12-11, after P1 and P4, before any P2 or P3 result. Replaces the second point of A2.**
+- The check in A2 showed that the recorded MATH verdicts come from three graders, depending on the run date.
+  Runs up to 2024-10-29 match task version 1.0 (upstream 3c8db1bb7b). Runs from 2024-11-06 match version 2.0
+  (Hugging Face fork 594001943a, which adds string equality); the result files record the version. Runs from
+  2025-02-18 match Math-Verify. On the samples compared, versions 1.0 and 2.0 recomputed here agree with the
+  recorded verdicts on every item, and Math-Verify on all but at most one item per model.
+- MATH-Hard is therefore graded by all three on every model: `em_2024` (version 1.0), `em_v2` (version 2.0) and
+  Math-Verify. No model is left out. The primary MATH-Hard comparison of P2 is version 1.0 against Math-Verify;
+  version 1.0 against 2.0, and the boxed grader, are secondary. The recorded score is used only as below.
+- Added to P2, descriptive: in the last table before the re-grade (runs up to 2025-02-12), the share of model
+  pairs graded by different versions, and among those the share whose published order reverses when both models
+  are graded by version 1.0, or both by version 2.0.
+- P4 outcome, for the record: 5 of 99 called orderings wrong with Math-Verify (5.05%, above the 5% limit) and 0 of
+  110 with xVerify. By section 6, P3's calibrated shares for Math-Verify are reported as miscalibrated and are not
+  a headline; for Math-Verify only the odds bound and the label-free bounds are. xVerify's are kept.

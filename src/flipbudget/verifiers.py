@@ -32,7 +32,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEAD_UTILS = ROOT / "vendor" / "leaderboard_math" / "utils.py"
 RECORDED_UTILS = ROOT / "provenance" / "verifier" / "lmeval_leaderboard_math_utils_3c8db1bb7b.py"
-IS_EQUIV_DEADLINE = {"head": 1.0, "recorded": 5.0}  # seconds, from each file's timeout(seconds=)
+# MATH task version 2.0: Hugging Face's fork at 594001943a, the same text as upstream 77c811ead5
+V2_UTILS = ROOT / "provenance" / "verifier" / "lmeval_leaderboard_math_utils_77c811ead5.py"
+IS_EQUIV_DEADLINE = {"head": 1.0, "recorded": 5.0, "v2": 1.0}  # seconds, from each file's timeout(seconds=)
 MV_DEADLINE = 5.0  # math-verify 0.9.0 defaults: parsing_timeout=5, timeout_seconds=5
 
 
@@ -72,7 +74,7 @@ _MODULES: dict[str, types.ModuleType] = {}
 
 def utils(version: str):
     if version not in _MODULES:
-        _MODULES[version] = _load(HEAD_UTILS if version == "head" else RECORDED_UTILS, f"lb_math_{version}")
+        _MODULES[version] = _load({"head": HEAD_UTILS, "recorded": RECORDED_UTILS, "v2": V2_UTILS}[version], f"lb_math_{version}")
     return _MODULES[version]
 
 
@@ -95,6 +97,19 @@ def em_recorded(response: str, gold: str) -> dict:
     m = utils("recorded")
     answer = m.normalize_final_answer(m.get_unnormalized_answer(response))
     verdict, timed_out = _timed_is_equiv("recorded", answer, gold)
+    return {"verdict": int(verdict), "timed_out": timed_out}
+
+
+def em_v2(response: str, gold: str) -> dict:
+    """The leaderboard's MATH scorer from November 2024 (task version 2.0): version 1.0 plus string equality."""
+    m = utils("v2")
+    answer = m.normalize_final_answer(m.get_unnormalized_answer(response))
+    if answer == m.INVALID_ANSWER:
+        return {"verdict": 0, "timed_out": False}
+    gold = m.normalize_final_answer(gold)  # process_docs compares with the normalized reference
+    if answer.strip() == gold.strip():
+        return {"verdict": 1, "timed_out": False}
+    verdict, timed_out = _timed_is_equiv("v2", answer, gold)
     return {"verdict": int(verdict), "timed_out": timed_out}
 
 

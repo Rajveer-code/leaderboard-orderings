@@ -1,0 +1,169 @@
+{
+ "config": {
+  "seed": 20261211,
+  "refits": 200,
+  "draws": 2000,
+  "bootstrap": 2000,
+  "call": 0.975
+ },
+ "mathverify": {
+  "pairs": 231,
+  "called": 99,
+  "called_wrong": 5,
+  "called_human_tie": 0,
+  "wrong_share": 0.050505050505050504,
+  "wrong_share_ci95": [
+   0.0,
+   0.12598779882244446
+  ],
+  "naive_score_order_wrong": 35,
+  "naive_pairs": 231
+ },
+ "xverify": {
+  "pairs": 231,
+  "called": 110,
+  "called_wrong": 0,
+  "called_human_tie": 0,
+  "wrong_share": 0.0,
+  "wrong_share_ci95": [
+   0.0,
+   0.0
+  ],
+  "naive_score_order_wrong": 18,
+  "naive_pairs": 231
+ },
+ "models": {
+  "DeepSeek-R1": {
+   "items": 101,
+   "human": 0.9406,
+   "mathverify": 0.4356,
+   "xverify": 0.8218
+  },
+  "DeepSeek-R1-Distill-Qwen-32B": {
+   "items": 92,
+   "human": 0.837,
+   "mathverify": 0.3478,
+   "xverify": 0.6196
+  },
+  "DeepSeek-R1-Distill-Qwen-7B": {
+   "items": 85,
+   "human": 0.7176,
+   "mathverify": 0.2235,
+   "xverify": 0.6
+  },
+  "DeepSeek-V3-0324": {
+   "items": 80,
+   "human": 0.825,
+   "mathverify": 0.2875,
+   "xverify": 0.7
+  },
+  "Llama-3.3-70B-Instruct": {
+   "items": 84,
+   "human": 0.5238,
+   "mathverify": 0.2381,
+   "xverify": 0.4881
+  },
+  "Meta-Llama-3-8B-Instruct": {
+   "items": 117,
+   "human": 0.1795,
+   "mathverify": 0.0085,
+   "xverify": 0.3675
+  },
+  "QwQ-32B": {
+   "items": 120,
+   "human": 0.9167,
+   "mathverify": 0.425,
+   "xverify": 0.75
+  },
+  "Qwen2.5-72B-Instruct": {
+   "items": 86,
+   "human": 0.593,
+   "mathverify": 0.2442,
+   "xverify": 0.5581
+  },
+  "Qwen2.5-7B-Instruct": {
+   "items": 82,
+   "human": 0.4146,
+   "mathverify": 0.1951,
+   "xverify": 0.378
+  },
+  "Qwen2.5-Math-1.5B-Instruct": {
+   "items": 86,
+   "human": 0.2791,
+   "mathverify": 0.1977,
+   "xverify": 0.2558
+  },
+  "Qwen2.5-Math-72B-Instruct": {
+   "items": 77,
+   "human": 0.7273,
+   "mathverify": 0.4805,
+   "xverify": 0.6494
+  },
+  "Qwen2.5-Math-7B-Instruct": {
+   "items": 83,
+   "human": 0.4578,
+   "mathverify": 0.3253,
+   "xverify": 0.4096
+  },
+  "Yi-1.5-34B-Chat": {
+   "items": 74,
+   "human": 0.3649,
+   "mathverify": 0.0811,
+   "xverify": 0.5135
+  },
+  "Yi-1.5-9B-Chat-16K": {
+   "items": 92,
+   "human": 0.2609,
+   "mathverify": 0.0326,
+   "xverify": 0.337
+  },
+  "anthropic.claude-3.7-sonnet": {
+   "items": 50,
+   "human": 0.58,
+   "mathverify": 0.22,
+   "xverify": 0.5
+  },
+  "deepseek-math-7b-instruct": {
+   "items": 107,
+   "human": 0.1776,
+   "mathverify": 0.0561,
+   "xverify": 0.3084
+  },
+  "deepseek-math-7b-rl": {
+   "items": 92,
+   "human": 0.3043,
+   "mathverify": 0.1196,
+   "xverify": 0.3696
+  },
+  "gemma-3-12b-it": {
+   "items": 87,
+   "human": 0.6092,
+   "mathverify": 0.2529,
+   "xverify": 0.6322
+  },
+  "gemma-3-1b-it": {
+   "items": 148,
+   "human": 0.1216,
+   "mathverify": 0.0541,
+   "xverify": 0.2297
+  },
+  "gemma-3-4b-it": {
+   "items": 87,
+   "human": 0.4253,
+   "mathverify": 0.1264,
+   "xverify": 0.4598
+  },
+  "gpt-4o-2024-11-20": {
+   "items": 91,
+   "human": 0.5385,
+   "mathverify": 0.1429,
+   "xverify": 0.5714
+  },
+  "gpt-4o-mini": {
+   "items": 79,
+   "human": 0.4937,
+   "mathverify": 0.2532,
+   "xverify": 0.519
+  }
+ }
+}
