@@ -155,6 +155,30 @@ def oll_v1_gsm8k(repo: str) -> list[dict]:
     return out
 
 
+# ---------------------------------------------------------------- published summary tables of both leaderboards
+# v2: the last table before Hugging Face re-graded MATH with Math-Verify (scores change between 2025-02-12 and -14)
+TABLES = {"oll_v2": ("open-llm-leaderboard/contents", "9e16a3296a", "MATH Lvl 5", "open-llm-leaderboard/{}-details"),
+          "oll_v1_gsm8k": ("open-llm-leaderboard-old/contents", "791ca1c841030008c6c266562c2b88c9b7196550", "GSM8K", "open-llm-leaderboard-old/details_{}")}
+
+
+def native_top_candidates(order: str, k: int = 20) -> list[str]:
+    """Detail repos of the k models with the highest published score (a model listed twice counts once)."""
+    repo, rev, col, pattern = TABLES[order]
+
+    def build():
+        import pyarrow.parquet as pq
+        from huggingface_hub import HfApi
+        info = HfApi().dataset_info(repo, revision=rev)
+        fname = next(s.rfilename for s in info.siblings if s.rfilename.endswith(".parquet"))
+        path = fetch(HF + f"{repo}/resolve/{info.sha}/{fname}", f"listings/{order}_table_{info.sha[:10]}.parquet")
+        rows = pq.read_table(path, columns=["fullname", col]).to_pylist()
+        best = {}
+        for r in rows:
+            best[r["fullname"]] = max(r[col], best.get(r["fullname"], -1.0))
+        return [[pattern.format(m.replace("/", "__")), s] for m, s in sorted(best.items(), key=lambda kv: (-kv[1], kv[0]))]
+    return [r for r, _ in _cached_json(f"listings/{order}_native_ranking.json", build)[:k]]
+
+
 # ---------------------------------------------------------------- HELM Lite (GSM8K, MATH)
 def _gcs_prefixes(prefix: str) -> list[str]:
     out, token = [], None

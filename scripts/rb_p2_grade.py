@@ -4,6 +4,7 @@ Open LLM Leaderboard models run in one seeded random order, so any prefix is a s
 file per model in DATA/verdicts/<source>/ (a string of 0/1/- per grader, '-' = timeout), so a stopped run resumes.
 
 Run: python scripts/rb_p2_grade.py <source> <how many models of the order>
+     python scripts/rb_p2_grade.py <source> 20 top     the 20 models with the highest published score
      sources: oll_v2 (MATH-Hard and IFEval), oll_v1_gsm8k, helm. IndiaFinBench ships both its scores.
 """
 import os
@@ -98,13 +99,15 @@ def save(source: str, key: str, recs: list[dict], pool) -> None:
     tmp.replace(path)
 
 
-def jobs(source: str) -> list[tuple[str, list]]:
-    """(key, [(source name, loader)]) in processing order."""
+def jobs(source: str, top: bool = False) -> list[tuple[str, list]]:
+    """(key, [(source name, loader)]) in processing order; with top, the highest published scores first."""
     if source == "helm":
         return [(m, [("helm_lite_gsm", lambda m=m: S.helm_gsm(m)), ("helm_lite_math", lambda m=m: S.helm_math(m))])
                 for m in sorted(S.helm_runs())]
     repos = list(S.oll_v2_repos() if source == "oll_v2" else S.oll_v1_repos())
     random.Random(SEED).shuffle(repos)
+    if top:
+        repos = S.native_top_candidates(source)
     if source == "oll_v2":
         return [(r, [("oll_v2_mathhard", lambda r=r: S.oll_v2_mathhard(r)), ("oll_v2_ifeval", lambda r=r: S.oll_v2_ifeval(r))]) for r in repos]
     return [(r, [("oll_v1_gsm8k", lambda r=r: S.oll_v1_gsm8k(r))]) for r in repos]
@@ -121,7 +124,7 @@ def main() -> None:
     skipped = {(d["key"], d["source"]) for d in map(json.loads, log.read_text(encoding="utf-8").splitlines())} if log.exists() else set()
     t0, done = time.time(), 0
     with ProcessPool(max_workers=WORKERS, max_tasks=3000, initializer=_cache_repeated_work) as pool:  # restart now and then: sympy caches grow
-        for n, (key, parts) in enumerate(jobs(source)[:target]):
+        for n, (key, parts) in enumerate(jobs(source, top="top" in sys.argv[3:])[:target]):
             for name, loader in parts:
                 path = S.DATA / "verdicts" / name / (S._safe(key.replace("/", "__")) + ".json")
                 if path.exists() or (key, name) in skipped:

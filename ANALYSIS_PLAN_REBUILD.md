@@ -131,3 +131,16 @@ leaderboards are assumptions, stated as such wherever a called share appears.
   recorded score under both graders, as in that repository's own comparison.
 - While finding this, both rankings and their rank correlation (-0.27), already published in that repository,
   were seen. The IndiaFinBench comparison is therefore descriptive, not blind. No other P2 source was seen.
+
+**A2, 2026-12-11, before any P2 or P3 result.** Which models are the "native top 10", and what "recorded" means.
+- Hugging Face re-graded MATH on the v2 leaderboard with Math-Verify: scores in its published table change
+  between the revisions of 2025-02-12 and 2025-02-14. The last table before the change (3,827 models, revision
+  `9e16a3296a`) gives the native ranking for MATH-Hard; the final table gives it for v1 GSM8K. The 20 highest
+  models of each are graded as well, and the native top 10 is the 10 highest among them by the score recorded in
+  their answer files, ties by name. They enter the random sample only if the random order reaches them.
+- Models evaluated after the change may carry a different recorded grader. Before P2 is read for MATH-Hard, the
+  recorded verdicts of five models run after 2025-02-13 are compared with the 2024 verifier recomputed on the
+  same answers. If they differ on more than 1% of items, models run after that date are left out of every
+  comparison that uses the recorded score, and their number is reported.
+- For IFEval the recorded scores compared are the prompt-level strict and loose ones; the leaderboard itself
+  displayed the instruction-level strict score.

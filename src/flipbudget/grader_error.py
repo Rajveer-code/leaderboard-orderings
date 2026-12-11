@@ -109,13 +109,16 @@ def bootstrap_fits(x, n, reps, rng) -> list[dict]:
     return out
 
 
-def accuracy_draws(scores, n_items, fits_t, fits_b, type_weights, rng):
+def accuracy_draws(scores, n_items, fits_t, fits_b, type_weights, rng, corr=0.0):
     """(models, draws) human accuracies implied by the scores: each draw takes one calibration refit, gives
-    every model its own error rates, redraws its score, and inverts q = A t + (1 - A) b. nan where t <= b."""
+    every model its own error rates, redraws its score, and inverts q = A t + (1 - A) b. nan where t <= b.
+    corr: correlation between a model's effects on the two error sides."""
     q, w = np.asarray(scores, float), np.asarray(type_weights, float)
     out = np.empty((len(q), len(fits_t)), dtype=np.float32)
     for d, (ft, fb) in enumerate(zip(fits_t, fits_b)):
-        t, b = (expit(f["mu"][None, :] + f["sigma"] * rng.standard_normal((len(q), 1))) @ w for f in (ft, fb))
+        z = rng.standard_normal((len(q), 1))
+        z_b = corr * z + np.sqrt(1 - corr ** 2) * rng.standard_normal((len(q), 1))
+        t, b = (expit(f["mu"][None, :] + f["sigma"] * e) @ w for f, e in ((ft, z), (fb, z_b)))
         a = (rng.binomial(n_items, q) / n_items - b) / np.where(t > b, t - b, np.nan)
         out[:, d] = np.clip(a, 0, 1)
     return out
