@@ -1,0 +1,11 @@
+{
+ "n_items": 307,
+ "item_ids_match": true,
+ "mismatches": {
+  "harness": 0,
+  "mathverify": 0,
+  "xverify": 0
+ },
+ "mismatch_examples": {},
+ "identical": true
+}

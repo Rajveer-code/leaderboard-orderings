@@ -3,6 +3,7 @@
 # On machines where certifi rejects the TLS chain, first upgrade pip to >= 24.2 (uses the OS trust store).
 # torch comes from the CUDA 12.4 index:
 --extra-index-url https://download.pytorch.org/whl/cu124
+accelerate==1.16.0
 antlr4-python3-runtime==4.11.0
 certifi==2026.11.20
 charset-normalizer==3.5.3
