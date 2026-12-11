@@ -18,7 +18,7 @@ import time  # noqa: E402
 from concurrent.futures import TimeoutError as FutureTimeout  # noqa: E402
 
 import psutil  # noqa: E402
-from pebble import ProcessPool  # noqa: E402
+from pebble import ProcessExpired, ProcessPool  # noqa: E402
 from pebble.common.types import CONSTS  # noqa: E402
 
 from flipbudget import graders as G  # noqa: E402
@@ -26,6 +26,7 @@ from flipbudget import sources as S  # noqa: E402
 
 # ---- CONFIG ----
 SEED, WORKERS, CHUNK, CHUNK_TIMEOUT_S, ITEM_TIMEOUT_S = 20261211, 2, 60, 120, 30
+WORKER_MAX_GB = 1.5
 GRADERS = {"oll_v2_mathhard": ["native", "em_2024", "em_v2", "boxed", "mathverify"], "oll_v2_ifeval": ["native", "ifeval_loose"],
            "oll_v1_gsm8k": ["native", "gsm_strict", "gsm_flexible", "mathverify"],
            "helm_lite_gsm": ["native", "gsm_flexible", "mathverify"], "helm_lite_math": ["native", "boxed", "mathverify"]}
@@ -40,9 +41,25 @@ def _end_run(args) -> None:
     """threading.excepthook: a crashed pool thread leaves every pending result waiting forever, so end the run.
     Finished models are on disk; running the same command again resumes."""
     threading.__excepthook__(args)
-    for p in psutil.Process().children(recursive=True):
-        p.kill()
-    os._exit(1)
+    try:
+        for p in psutil.Process().children(recursive=True):
+            p.kill()
+    finally:
+        os._exit(1)
+
+
+def _cap_worker_memory() -> None:
+    """Some answers make sympy write out an astronomically large number (seen: x^(3^100), 8.5 GB in 2.5 minutes).
+    End a worker that passes the cap; its items are then graded one by one and the one at fault gets no verdict,
+    like a timeout. Reaching the cap takes longer than the graders' own 5 s deadline."""
+    while True:
+        for p in psutil.Process().children():
+            try:
+                if p.memory_info().private > WORKER_MAX_GB * 2**30:
+                    p.kill()
+            except psutil.Error:  # it ended by itself
+                pass
+        time.sleep(1)
 
 
 def _cache_repeated_work() -> None:
@@ -83,7 +100,7 @@ def grade_all(recs: list[dict], name: str, pool) -> str:
             try:
                 for i, v in zip(g, f.result()):
                     out[i] = "-" if v == -1 else str(v)
-            except FutureTimeout:
+            except (FutureTimeout, ProcessExpired):  # too slow, or ended by the memory cap
                 late.append(g)
         return late
 
@@ -132,6 +149,7 @@ def jobs(source: str, top: bool = False) -> list[tuple[str, list]]:
 def main() -> None:
     import truststore
     threading.excepthook = _end_run
+    threading.Thread(target=_cap_worker_memory, daemon=True).start()
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
     truststore.inject_into_ssl()
     source, target = sys.argv[1], int(sys.argv[2])
