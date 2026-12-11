@@ -144,3 +144,10 @@ leaderboards are assumptions, stated as such wherever a called share appears.
   comparison that uses the recorded score, and their number is reported.
 - For IFEval the recorded scores compared are the prompt-level strict and loose ones; the leaderboard itself
   displayed the instruction-level strict score.
+
+**A3, 2026-12-11, before any P2 or P3 result; no analysis changes.** Prior work found after freezing.
+- The odds bound is the odds-scale form of a result in epidemiology (VanderWeele and Li, arXiv 1811.00638,
+  Theorem 1 and Corollary 1, risk-ratio scale). It is credited to them and not claimed as new.
+- Model-dependent error has already been shown for LLM judges: 35 coding-agent submissions with execution
+  outcomes (arXiv 2609.34198), and trajectory-dependent error with reversal conditions (arXiv 2611.30742).
+  P1 is therefore presented as evidence for rule-based graders, not as the first such finding.

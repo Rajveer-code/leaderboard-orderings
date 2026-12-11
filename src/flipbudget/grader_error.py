@@ -8,7 +8,9 @@ differ by at most Gamma: odds(t_j) <= Gamma odds(t_k) and odds(b_j) <= Gamma odd
 If A_j <= A_k then odds(q_j) <= Gamma odds(q_k).
 Proof. f(p) = Gamma p / (1 + (Gamma - 1) p) is increasing and, for Gamma >= 1, concave. So
 q_j <= A_k t_j + (1 - A_k) b_j <= A_k f(t_k) + (1 - A_k) f(b_k) <= f(q_k).  QED
-The bound is attained at A_j = A_k = 1. Consequences:
+The bound is attained at A_j = A_k = 1. This is the odds-scale form of a known result: VanderWeele and Li
+(arXiv 1811.00638, Corollary 1) bound an observed risk ratio by max(t_j / t_k, b_j / b_k) when there is no true
+effect. The odds scale treats accepting and rejecting alike. Consequences:
   certificate   a score odds ratio above Gamma implies A_j > A_k;
   label-free    if graders g and h order j, k oppositely, one of them is wrong about the pair, so the larger
                 of their two Gammas is at least min(OR_g, OR_h).
