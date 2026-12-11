@@ -13,10 +13,13 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # else each spawned worker c
 import json  # noqa: E402
 import random  # noqa: E402
 import sys  # noqa: E402
+import threading  # noqa: E402
 import time  # noqa: E402
 from concurrent.futures import TimeoutError as FutureTimeout  # noqa: E402
 
+import psutil  # noqa: E402
 from pebble import ProcessPool  # noqa: E402
+from pebble.common.types import CONSTS  # noqa: E402
 
 from flipbudget import graders as G  # noqa: E402
 from flipbudget import sources as S  # noqa: E402
@@ -28,6 +31,18 @@ GRADERS = {"oll_v2_mathhard": ["native", "em_2024", "em_v2", "boxed", "mathverif
            "helm_lite_gsm": ["native", "gsm_flexible", "mathverify"], "helm_lite_math": ["native", "boxed", "mathverify"]}
 INSTANT = {"native", "ifeval_loose", "gsm_strict", "gsm_flexible"}  # no symbolic maths: graded in this process
 N_ITEMS = {"oll_v2_mathhard": 1324, "oll_v2_ifeval": 541, "oll_v1_gsm8k": 1319, "helm_lite_gsm": 1000, "helm_lite_math": 437}
+
+
+CONSTS.term_timeout = 60  # pebble allows 3 s; with little free memory Windows can need longer to end a killed worker
+
+
+def _end_run(args) -> None:
+    """threading.excepthook: a crashed pool thread leaves every pending result waiting forever, so end the run.
+    Finished models are on disk; running the same command again resumes."""
+    threading.__excepthook__(args)
+    for p in psutil.Process().children(recursive=True):
+        p.kill()
+    os._exit(1)
 
 
 def _cache_repeated_work() -> None:
@@ -115,8 +130,8 @@ def jobs(source: str, top: bool = False) -> list[tuple[str, list]]:
 
 
 def main() -> None:
-    import psutil
     import truststore
+    threading.excepthook = _end_run
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
     truststore.inject_into_ssl()
     source, target = sys.argv[1], int(sys.argv[2])
