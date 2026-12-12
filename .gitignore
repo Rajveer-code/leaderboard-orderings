@@ -33,3 +33,11 @@ PLAN_REVIEW_HARDENING.md
 PLAN_REVIEW2.md
 PLAN_ARCHIVE_INTEGRITY.md
 PLAN_ARXIV_DMLR.md
+manuscript/rebuild/*.aux
+manuscript/rebuild/*.log
+manuscript/rebuild/*.out
+manuscript/rebuild/*.bbl
+manuscript/rebuild/*.blg
+manuscript/rebuild/*.fls
+manuscript/rebuild/*.fdb_latexmk
+manuscript/rebuild/main.pdf

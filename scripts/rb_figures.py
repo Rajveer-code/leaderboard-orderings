@@ -1,0 +1,158 @@
+"""Figures of the rebuild paper, from results/rebuild/*.json only.
+
+Palette: Okabe-Ito blue, vermillion, green, purple (validated with the dataviz skill's validate_palette.js, light
+mode: all checks pass; the green/purple pair is 7.6 Delta E under deuteranopia, so every series also has its own
+marker shape). Serif text, 300 dpi, no titles inside figures (captions carry them).
+
+Run: python scripts/rb_figures.py      Out: manuscript/rebuild/figures/fig*.pdf and .png
+"""
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RES, FIG = ROOT / "results" / "rebuild", ROOT / "manuscript" / "rebuild" / "figures"
+BLUE, VERM, GREEN, PURPLE, GREY, INK = "#0072B2", "#D55E00", "#009E73", "#CC79A7", "#8C8C8C", "#222222"
+plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": GREY, "axes.linewidth": 0.6,
+                     "xtick.color": INK, "ytick.color": INK, "axes.labelcolor": INK, "legend.frameon": False,
+                     "savefig.dpi": 300, "savefig.bbox": "tight"})
+NAMES = {"native": "recorded", "em_2024": "v1.0", "em_v2": "v2.0", "boxed": "boxed", "mathverify": "Math-Verify",
+         "xverify": "xVerify", "gsm_flexible": "flexible", "ifeval_loose": "loose", "judge": "LLM judge"}
+FIG1 = [("oll_v2_mathhard", "OLL MATH-Hard", ["em_2024 vs mathverify", "em_2024 vs boxed", "native vs mathverify",
+                                               "boxed vs mathverify", "em_2024 vs em_v2"], ["em_2024 vs xverify", "mathverify vs xverify"]),
+        ("oll_v1_gsm8k", "OLL GSM8K", ["native vs gsm_flexible", "native vs mathverify", "gsm_flexible vs mathverify"],
+         ["mathverify vs xverify"]),
+        ("helm_lite_gsm", "HELM GSM8K", ["native vs gsm_flexible", "native vs mathverify"], ["mathverify vs xverify"]),
+        ("helm_lite_math", "HELM MATH", ["native vs boxed", "native vs mathverify"], ["mathverify vs xverify"]),
+        ("oll_v2_ifeval", "OLL IFEval", ["native vs ifeval_loose"], []),
+        ("indiafinbench", "IndiaFinBench", ["native vs judge"], [])]
+
+
+def load(name: str):
+    return json.loads((RES / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def save(fig, name: str) -> None:
+    FIG.mkdir(parents=True, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(FIG / f"{name}.{ext}")
+    plt.close(fig)
+
+
+def style(ax) -> None:
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.grid(axis="x", color="#E6E6E6", linewidth=0.5)
+    ax.set_axisbelow(True)
+
+
+def fig1() -> None:
+    p2, rows = load("p2_reversals"), []
+    for src, label, full, xv in FIG1:
+        for block, pairs in (("comparisons", full), ("xverify_sample", xv)):
+            for pair in pairs:
+                c = p2[src]["comparisons" if block == "comparisons" else "xverify_sample"]
+                c = c[pair] if block == "comparisons" else c["comparisons"][pair]
+                a, b = pair.split(" vs ")
+                tag = " (xVerify sample)" if block == "xverify_sample" else ""
+                rows.append((f"{label}: {NAMES[a]} vs {NAMES[b]}{tag}", c))
+    fig, ax = plt.subplots(figsize=(6.5, 0.2 * len(rows) + 0.6))
+    y = np.arange(len(rows))[::-1]
+    for yi, (_, c) in zip(y, rows):
+        lo, hi = (100 * v for v in c["reversed_share_ci95"])
+        ax.plot([lo, hi], [yi, yi], color=BLUE, linewidth=1.2, solid_capstyle="round")
+    ax.scatter([100 * c["reversed_share"] for _, c in rows], y, s=18, color=BLUE, zorder=3, label="reversed",
+               edgecolors="white", linewidths=0.6)
+    ax.scatter([100 * c["beyond_noise_share"] for _, c in rows], y, s=20, marker="D", color=VERM, zorder=4,
+               label="reversed beyond noise", edgecolors="white", linewidths=0.6)
+    ax.set_yticks(y, [r for r, _ in rows])
+    ax.set_xlabel("untied model pairs reversed (%)")
+    ax.set_xlim(0, None)
+    style(ax)
+    ax.legend(loc="upper right")
+    save(fig, "fig1_reversals")
+
+
+def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    p, d = k / n, 1 + z * z / n
+    c, h = (p + z * z / (2 * n)) / d, z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return c - h, c + h
+
+
+def fig2() -> None:
+    by = load("p1_heterogeneity")["tests"]["all_three_reject_right/all_types"]["by_model"]
+    rows = sorted(by.items(), key=lambda kv: kv[1]["events"] / kv[1]["trials"])
+    fig, ax = plt.subplots(figsize=(6.5, 3.6))
+    y = np.arange(len(rows))
+    for yi, (_, r) in zip(y, rows):
+        lo, hi = wilson(r["events"], r["trials"])
+        ax.plot([100 * lo, 100 * hi], [yi, yi], color=BLUE, linewidth=1.2, solid_capstyle="round")
+    ax.scatter([100 * r["events"] / r["trials"] for _, r in rows], y, s=18, color=BLUE, zorder=3,
+               edgecolors="white", linewidths=0.6, label="observed")
+    ax.scatter([100 * r["expected_if_equal"] / r["trials"] for _, r in rows], y, s=40, marker="|", color=INK,
+               zorder=4, label="expected if equal")
+    ax.set_yticks(y, [m for m, _ in rows])
+    ax.set_xlabel("right answers rejected by all three graders (%)")
+    style(ax)
+    ax.legend(loc="lower right")
+    save(fig, "fig2_heterogeneity")
+
+
+def fig3() -> None:
+    p5 = load("p5_evidence")
+    keys = [k for k in p5 if k != "config"]
+    fig, ax = plt.subplots(figsize=(6.5, 2.6))
+    x = np.arange(len(keys))
+    for off, g, color, marker, name in ((-0.15, "mathverify", BLUE, "o", "Math-Verify"),
+                                        (0.15, "xverify", VERM, "s", "xVerify")):
+        med = [p5[k][g]["gamma_cal"]["median"] for k in keys]
+        lo = [p5[k][g]["gamma_cal"]["p2.5"] for k in keys]
+        hi = [p5[k][g]["gamma_cal"]["p97.5"] for k in keys]
+        for xi, a, b in zip(x + off, lo, hi):
+            ax.plot([xi, xi], [a, b], color=color, linewidth=1.2, solid_capstyle="round")
+        ax.scatter(x + off, med, s=16, color=color, marker=marker, zorder=3, edgecolors="white", linewidths=0.5, label=name)
+        ax.axhline(p5["22xall"][g]["gamma_cal"]["median"], color=color, linewidth=0.8, linestyle="--", zorder=1)
+    ax.set_yscale("log")
+    ax.set_xticks(x, [k.replace("x", "×") for k in keys], rotation=45, ha="right")
+    ax.set_xlabel("models × labels per model")
+    ax.set_ylabel(r"calibrated $\Gamma$")
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.grid(axis="y", color="#E6E6E6", linewidth=0.5)
+    ax.legend(loc="upper right", ncol=2)
+    save(fig, "fig3_evidence_cost")
+
+
+def fig4() -> None:
+    path = RES / "a11_proxy_reader.json"
+    if not path.exists():
+        return
+    r = load("a11_proxy_reader")["xverify_as_incorrect"]["models"]
+    rows = sorted(r.items(), key=lambda kv: kv[1]["E4"][0])
+    fig, ax = plt.subplots(figsize=(6.5, 4.2))
+    y = np.arange(len(rows))
+    for off, key, color, marker, name in ((0.2, "E1", GREEN, "^", "labels only"), (0.0, "E4", BLUE, "o", "reader + labels (PPI)")):
+        for yi, (_, v) in zip(y + off, rows):
+            ax.plot([100 * v[key][1], 100 * v[key][2]], [yi, yi], color=color, linewidth=1.1, solid_capstyle="round")
+        ax.scatter([100 * v[key][0] for _, v in rows], y + off, s=16, color=color, marker=marker, zorder=3,
+                   edgecolors="white", linewidths=0.5, label=name)
+    ax.scatter([100 * v["E2"] for _, v in rows], y - 0.2, s=18, color=INK, marker="x", linewidths=0.8, zorder=3,
+               label="reader only")
+    ax.scatter([100 * v["E3"] for _, v in rows], y - 0.2, s=16, color=PURPLE, marker="D", zorder=3,
+               edgecolors="white", linewidths=0.5, label="corrected with VerifyBench rates")
+    ax.set_yticks(y, [m.split("/")[-1] for m, _ in rows])
+    ax.set_xlabel("MATH-Hard accuracy by the human reference (%)")
+    style(ax)
+    ax.legend(loc="lower right")
+    save(fig, "fig4_reader")
+
+
+if __name__ == "__main__":
+    for f in (fig1, fig2, fig3, fig4):
+        f()
+    print("figures written to", FIG)

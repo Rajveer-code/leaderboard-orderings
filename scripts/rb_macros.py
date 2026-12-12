@@ -1,0 +1,238 @@
+"""Every number the rebuild paper states, as a LaTeX macro, and a claim ledger naming each macro's source.
+
+Values are read from results/rebuild/*.json, plus the audit's labeller agreement (results/flipbudget); nothing is
+typed by hand. Shares are printed as percentages with
+one decimal, p-values with three, Gamma with two. Macro names use letters only (LaTeX rule): sources, graders and
+P5 settings are spelled out (see CODES).
+
+Run: python scripts/rb_macros.py      Out: manuscript/rebuild/macros.tex, CLAIM_LEDGER_REBUILD.md
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results" / "rebuild"
+OUT, LEDGER = ROOT / "manuscript" / "rebuild" / "macros.tex", ROOT / "CLAIM_LEDGER_REBUILD.md"
+CODES = {"oll_v2_mathhard": "MH", "oll_v2_ifeval": "IF", "oll_v1_gsm8k": "GSM", "helm_lite_gsm": "HG",
+         "helm_lite_math": "HM", "indiafinbench": "IFB", "native": "Nat", "em_2024": "EmOne", "em_v2": "EmTwo",
+         "boxed": "Box", "mathverify": "MV", "xverify": "XV", "gsm_strict": "Strict", "gsm_flexible": "Flex",
+         "ifeval_loose": "Loose", "judge": "Judge", 5: "Five", 10: "Ten", 15: "Fifteen", 20: "Twenty", 22: "TwentyTwo",
+         40: "Forty", "all": "All"}
+_files: dict = {}
+ROWS: list[tuple[str, str, str]] = []
+
+
+def J(name: str):
+    if name not in _files:
+        _files[name] = json.loads((RES / f"{name}.json").read_text(encoding="utf-8"))
+    return _files[name]
+
+
+def get(name: str, path: str):
+    """Value at a '/'-separated path; a key may itself contain '/' (P1 tests, P3 sources), so the longest
+    matching key is taken at each level."""
+    x, parts = J(name), path.split("/")
+    while parts:
+        if isinstance(x, list):
+            x, parts = x[int(parts[0])], parts[1:]
+            continue
+        n = next(n for n in range(len(parts), 0, -1) if "/".join(parts[:n]) in x)
+        x, parts = x["/".join(parts[:n])], parts[n:]
+    return x
+
+
+def pct(x, d=1):
+    return f"{100 * x:.{d}f}"
+
+
+def num(x):
+    return f"{int(x):,}".replace(",", "{,}")
+
+
+def dec(d):
+    return lambda x: f"{x:.{d}f}"
+
+
+def pval(x):
+    """Relation included, so the text writes $p\\Macro$: p<0.001 or p=0.254."""
+    return "\\ensuremath{<0.001}" if x < 0.001 else f"\\ensuremath{{={x:.3f}}}"
+
+
+def add(macro: str, name: str, path: str, fmt=str) -> None:
+    if not macro.isalpha():
+        raise ValueError(f"macro name must be letters only: {macro}")
+    if any(m == macro for m, _, _ in ROWS):
+        raise ValueError(f"duplicate macro {macro}")
+    ROWS.append((macro, fmt(get(name, path)), f"`{name}.json`: `{path}`"))
+
+
+def p2() -> None:
+    for src, v in J("p2_reversals").items():
+        if not isinstance(v, dict) or "comparisons" not in v:
+            continue
+        s = CODES[src]
+        add(f"Models{s}", "p2_reversals", f"{src}/models", num)
+        add(f"Excluded{s}", "p2_reversals", f"{src}/excluded", num)
+        add(f"Items{s}", "p2_reversals", f"{src}/items", num)
+        blocks = [("", "comparisons")] + ([("XVS", "xverify_sample/comparisons")] if "xverify_sample" in v else [])
+        if "xverify_sample" in v:
+            add(f"XVSModels{s}", "p2_reversals", f"{src}/xverify_sample/models", num)
+        for tag, key in blocks:
+            for pair, c in get("p2_reversals", f"{src}/{key}").items():
+                a, b = pair.split(" vs ")
+                m, base = f"{tag}{s}{CODES[a]}{CODES[b]}", f"{src}/{key}/{pair}"
+                add(f"Untied{m}", "p2_reversals", f"{base}/untied_pairs", num)
+                add(f"Rev{m}", "p2_reversals", f"{base}/reversed_share", pct)
+                add(f"RevLo{m}", "p2_reversals", f"{base}/reversed_share_ci95/0", pct)
+                add(f"RevHi{m}", "p2_reversals", f"{base}/reversed_share_ci95/1", pct)
+                add(f"Beyond{m}", "p2_reversals", f"{base}/beyond_noise_share", lambda x: pct(x, 2))
+                add(f"BeyondLo{m}", "p2_reversals", f"{base}/beyond_noise_share_ci95/0", lambda x: pct(x, 2))
+                add(f"BeyondHi{m}", "p2_reversals", f"{base}/beyond_noise_share_ci95/1", lambda x: pct(x, 2))
+                if c.get("label_free_gamma_beyond_noise"):
+                    add(f"GammaMed{m}", "p2_reversals", f"{base}/label_free_gamma_beyond_noise/50", dec(1))
+                    add(f"GammaNinety{m}", "p2_reversals", f"{base}/label_free_gamma_beyond_noise/90", dec(1))
+    for k, f in (("models", num), ("pairs", num), ("mixed_pairs", num), ("run_before_switch", num), ("run_after_switch", num)):
+        add("Mixed" + "".join(w.title() for w in k.split("_")), "p2_mixed_board", k, f)
+    ROWS.append(("MixedShare", pct(get("p2_mixed_board", "mixed_pairs") / get("p2_mixed_board", "pairs")),
+                 "`p2_mixed_board.json`: `mixed_pairs / pairs`"))
+    add("MixedRev", "p2_mixed_board", "reversed_under_uniform_em_2024/pairs", num)
+    add("MixedRevShare", "p2_mixed_board", "reversed_under_uniform_em_2024/share_of_mixed", lambda x: pct(x, 2))
+    add("MixedRevLo", "p2_mixed_board", "reversed_under_uniform_em_2024/ci95/0", lambda x: pct(x, 2))
+    add("MixedRevHi", "p2_mixed_board", "reversed_under_uniform_em_2024/ci95/1", lambda x: pct(x, 2))
+
+
+def p1(name="p1_heterogeneity", tag="") -> None:
+    t = "tests/all_three_reject_right/all_types"
+    add(f"{tag}PoneModels", name, f"{t}/models", num)
+    add(f"{tag}PoneP", name, f"{t}/p_value", pval)
+    add(f"{tag}PoneSigma", name, f"{t}/sigma_mle", dec(2))
+    if get(name, f"{t}/sigma_ci95") is not None:
+        add(f"{tag}PoneSigmaLo", name, f"{t}/sigma_ci95/0", dec(2))
+        add(f"{tag}PoneSigmaHi", name, f"{t}/sigma_ci95/1", dec(2))
+    add(f"{tag}PonePNumExpr", name, "tests/all_three_reject_right/numeric_and_expression/p_value", pval)
+    for test, code in (("mathverify_rejects_right", "MVFR"), ("boxed_rejects_right", "BoxFR"),
+                       ("xverify_rejects_right", "XVFR"), ("xverify_accepts_wrong", "XVFA")):
+        add(f"{tag}PoneHolm{code}", name, f"holm_secondary/{test}", pval)
+        add(f"{tag}PoneSigma{code}", name, f"tests/{test}/all_types/sigma_mle", dec(2))
+
+
+def p3(name="p3_certified", tag="") -> None:
+    for key, v in J(name).items():
+        if key == "config" or not isinstance(v, dict) or "gamma_cal" not in v:
+            continue
+        src, g = key.split("/")
+        m, base = f"{tag}{CODES[src]}{CODES[g]}", key
+        add(f"GammaCal{m}", name, f"{base}/gamma_cal", dec(2))
+        add(f"Called{m}", name, f"{base}/independent/called_share", pct)
+        add(f"CalledLo{m}", name, f"{base}/independent/called_share_ci95/0", pct)
+        add(f"CalledHi{m}", name, f"{base}/independent/called_share_ci95/1", pct)
+        add(f"CalledAgainst{m}", name, f"{base}/independent/called_against_native", num)
+        add(f"CalledPairs{m}", name, f"{base}/independent/pairs", num)
+        add(f"GammaRule{m}", name, f"{base}/gamma_rule_share", pct)
+        add(f"TopInOrder{m}", name, f"{base}/top/adjacent_called_in_order", num)
+        add(f"TopAgainst{m}", name, f"{base}/top/adjacent_called_against", num)
+        add(f"TopRule{m}", name, f"{base}/top/adjacent_gamma_rule", num)
+
+
+def p4() -> None:
+    for g in ("mathverify", "xverify"):
+        c = CODES[g]
+        for k in ("pairs", "called", "called_wrong", "naive_score_order_wrong"):
+            add(f"Pfour{c}" + "".join(w.title() for w in k.split("_")), "p4_validation", f"{g}/{k}", num)
+        add(f"PfourWrongShare{c}", "p4_validation", f"{g}/wrong_share", lambda x: pct(x, 2))
+        add(f"PfourWrongHi{c}", "p4_validation", f"{g}/wrong_share_ci95/1", pct)
+
+
+def transport() -> None:
+    for name, c, pred in (("p4_transport", "MV", "predicted"), ("a10_xverify_transport", "XV", "predicted/primary")):
+        for side in ("t", "b"):
+            s = side.upper()
+            f = dec(3) if side == "t" else lambda x: pct(x, 2)
+            add(f"Tr{c}{s}", name, f"as_incorrect/estimate/{side}", f)
+            add(f"Tr{c}{s}Lo", name, f"as_incorrect/ci95/{side}/0", f)
+            add(f"Tr{c}{s}Hi", name, f"as_incorrect/ci95/{side}/1", f)
+            add(f"Tr{c}{s}PredLo", name, f"{pred}/{side}/range95/0", f)
+            add(f"Tr{c}{s}PredHi", name, f"{pred}/{side}/range95/1", f)
+        add(f"Tr{c}Labels", name, "as_incorrect/labels", num)
+        add(f"Tr{c}HumanRight", name, "as_incorrect/human_right", num)
+    add("TrXVAgreeMV", "a10_xverify_transport", "agree_with_mathverify", num)
+    add("TrXVPredBAEight", "a10_xverify_transport", "predicted/a8_final_answer/b/range95/0", lambda x: pct(x, 2))
+
+
+def p5() -> None:
+    for k in (5, 10, 15, 22):
+        for L in (10, 20, 40, "all"):
+            key = f"{k}x{L}"
+            for g in ("mathverify", "xverify"):
+                m = f"Pfive{CODES[k]}{CODES[L]}{CODES[g]}"
+                add(f"{m}Gamma", "p5_evidence", f"{key}/{g}/gamma_cal/median", dec(2))
+                add(f"{m}GammaLo", "p5_evidence", f"{key}/{g}/gamma_cal/p2.5", dec(2))
+                add(f"{m}GammaHi", "p5_evidence", f"{key}/{g}/gamma_cal/p97.5", lambda x: f"{x:,.0f}".replace(",", "{,}") if x >= 100 else f"{x:.2f}")
+                add(f"{m}Rule", "p5_evidence", f"{key}/{g}/gamma_rule_share/median", pct)
+                add(f"{m}Called", "p5_evidence", f"{key}/{g}/called_share/median", pct)
+            add(f"Pfive{CODES[k]}{CODES[L]}Labels", "p5_evidence", f"{key}/labels_median", num)
+
+
+def xverify_reference() -> None:
+    for ref, c in (("reference_field", "Field"), ("final_answer", "Final")):
+        for k, f in (("false_accept", pct), ("false_reject", pct), ("agreement", pct)):
+            add(f"AsixXV{c}" + "".join(w.title() for w in k.split("_")), "a6_xverify_final_answer", f"graders/{ref}/{k}", f)
+    add("AsixChanged", "a6_xverify_final_answer", "reference_changed", num)
+    add("AsixDiffers", "a6_xverify_final_answer", "verdict_differs", num)
+    p1("a8_p1_heterogeneity", "Aeight")
+    p3("a8_p3_certified", "Aeight")
+    for k in ("called", "called_wrong", "naive_score_order_wrong"):
+        add("AeightPfourXV" + "".join(w.title() for w in k.split("_")), "a8_p4_validation", f"xverify/{k}", num)
+
+
+def audit() -> None:
+    """Agreement of the second and third labellers with the first on the audit's reader verdict Y*."""
+    for who, c in (("two", "Two"), ("three", "Three")):
+        add(f"Audit{c}N", "../flipbudget/labeller_agreement", f"y_star/{who}/n", num)
+        add(f"Audit{c}Agree", "../flipbudget/labeller_agreement", f"y_star/{who}/agree", num)
+        add(f"Audit{c}Kappa", "../flipbudget/labeller_agreement", f"y_star/{who}/kappa", dec(2))
+
+
+def a11() -> None:
+    """The proxy reader (amendment A11): estimators E1-E5 on the rebuilt P14 frame."""
+    if not (RES / "a11_proxy_reader.json").exists():
+        return
+    n = "a11_proxy_reader"
+    add("AelevenFrame", n, "config/frame", num)
+    ROWS.append(("AelevenModels", num(len(get(n, "config/models"))), f"`{n}.json`: `len(config/models)`"))
+    est = {"E1": "EOne", "E4": "EFour", "E5": "EFive"}
+    for reader, r in (("xverify", "XV"), ("mathverify", "MV")):
+        for indet, i in (("as_incorrect", ""), ("drop", "Drop")):
+            k, m = f"{reader}_{indet}", f"Aeleven{r}{i}"
+            for f, v in (("labels", num), ("pairs", num), ("E3_outside_0_1", num), ("reader_agrees_with_human_on_labels", num),
+                         ("E4_vs_E1_opposite", num), ("E4_vs_E5_opposite", num)):
+                add(m + "".join(w.title() for w in f.replace("E3", "ethree").replace("E4", "efour").replace("E1", "eone")
+                                .replace("E5", "efive").replace("0_1", "unit").split("_")), n, f"{k}/{f}", v)
+            for e, c in est.items():
+                add(f"{m}Called{c}", n, f"{k}/called/{e}", num)
+                add(f"{m}Share{c}", n, f"{k}/called_share/{e}", pct)
+                add(f"{m}Against{c}", n, f"{k}/called_against_reader_order/{e}", num)
+            lab = get(n, f"{k}/labels_by_model")
+            ROWS.append((f"{m}LabelsMin", num(min(lab)), f"`{n}.json`: `min({k}/labels_by_model)`"))
+            ROWS.append((f"{m}LabelsMax", num(max(lab)), f"`{n}.json`: `max({k}/labels_by_model)`"))
+        for rule, ru in (("proportional", "Prop"), ("targeted", "Targ")):
+            for b, bw in ((50, "Fifty"), (100, "Hundred"), (200, "TwoHundred")):
+                base = f"{reader}_as_incorrect/evidence_cost/{rule}_{b}"
+                for q, qw in (("median", ""), ("p2.5", "Lo"), ("p97.5", "Hi")):
+                    add(f"Aeleven{r}{ru}{bw}Share{qw}", n, f"{base}/called_share/{q}", pct)
+                add(f"Aeleven{r}{ru}{bw}Width", n, f"{base}/mean_interval_width/median", pct)
+
+
+def main() -> None:
+    for step in (p2, p1, p3, p4, transport, p5, xverify_reference, audit, a11):
+        step()
+    OUT.write_text("% Generated by scripts/rb_macros.py from results/rebuild/*.json. Do not edit.\n" +
+                   "".join(f"\\newcommand{{\\{m}}}{{{v}}}\n" for m, v, _ in ROWS), encoding="utf-8")
+    LEDGER.write_text("# Claim ledger (rebuild paper)\n\nGenerated by `scripts/rb_macros.py`; every number in "
+                      "`manuscript/rebuild/` is one of these macros.\n\n| macro | value | source |\n|---|---|---|\n" +
+                      "".join(f"| `\\{m}` | {v} | {s} |\n" for m, v, s in ROWS), encoding="utf-8")
+    print(len(ROWS), "macros")
+
+
+if __name__ == "__main__":
+    main()
