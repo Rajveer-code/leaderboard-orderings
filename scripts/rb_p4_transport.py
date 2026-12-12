@@ -37,14 +37,15 @@ def weighted_rates(w, h, v) -> dict:
     return {"t": float((w * h * v).sum() / (w * h).sum()), "b": float((w * (1 - h) * v).sum() / (w * (1 - h)).sum())}
 
 
-def audit_rows(indeterminate: str):
-    """(cell, design weight, human label, Math-Verify verdict) per labelled response."""
+def audit_rows(indeterminate: str, verdict: dict | None = None):
+    """(cell, design weight, human label, grader verdict) per labelled response. Grader: Math-Verify from P14's
+    census, or verdict[uid] when given (amendment A10)."""
     key = {k["uid"]: k for k in json.loads(KEY.read_text(encoding="utf-8"))}
     frame = json.loads(FRAME.read_text(encoding="utf-8"))["targets_by_stratum"]
     items = json.loads(AUDIT.read_text(encoding="utf-8"))["items"]
     cells = [(key[i["uid"]]["stratum"], f'{key[i["uid"]]["subject"]}|q{key[i["uid"]]["quartile"]}') for i in items]
     n = Counter(cells)
-    rows = [(c, frame[c[0]]["population_by_cell"][c[1]] / n[c], 0 if i["indeterminate"] else i["ystar"]["sympy"], int(i["k3_sympy"][2]))
+    rows = [(c, frame[c[0]]["population_by_cell"][c[1]] / n[c], 0 if i["indeterminate"] else i["ystar"]["sympy"], int(i["k3_sympy"][2]) if verdict is None else verdict[i["uid"]])
             for c, i in zip(cells, items) if not (indeterminate == "drop" and i["indeterminate"])]
     return rows
 
@@ -78,21 +79,24 @@ def predicted_range(grader: str = "mathverify") -> dict:
     return out
 
 
+def estimate(rows, pred: dict) -> dict:
+    """Design-weighted t and b with bootstrap interval, and whether each falls in the predicted range."""
+    _, w, h, v = zip(*rows)
+    est = weighted_rates(w, h, v)
+    ci = bootstrap(rows, np.random.default_rng(SEED))
+    inside = {k: pred[k]["range95"][0] <= est[k] <= pred[k]["range95"][1] for k in est}
+    print(f"n={len(rows)} t={est['t']:.4f} {np.round(ci['t'], 4)} b={est['b']:.4f} {np.round(ci['b'], 4)} inside {inside}", flush=True)
+    return {"labels": len(rows), "human_right": int(sum(h)), "estimate": est, "ci95": ci,
+            "unweighted": weighted_rates(np.ones(len(rows)), h, v), "inside_range": inside, "transport_holds": all(inside.values())}
+
+
 def main() -> None:
     import truststore
     truststore.inject_into_ssl()
     pred = predicted_range()
     res = {"config": {"seed": SEED, "bootstrap": BOOT, "human_reference": "sympy (P14 primary)"}, "predicted": pred}
     for indet in ("as_incorrect", "drop"):
-        rows = audit_rows(indet)
-        _, w, h, v = zip(*rows)
-        est = weighted_rates(w, h, v)
-        ci = bootstrap(rows, np.random.default_rng(SEED))
-        inside = {k: pred[k]["range95"][0] <= est[k] <= pred[k]["range95"][1] for k in est}
-        res[indet] = {"labels": len(rows), "human_right": int(sum(h)), "estimate": est, "ci95": ci,
-                      "unweighted": weighted_rates(np.ones(len(rows)), h, v), "inside_range": inside, "transport_holds": all(inside.values())}
-        print(f"{indet:12s} n={len(rows)} t={est['t']:.4f} {np.round(ci['t'], 4)} b={est['b']:.4f} {np.round(ci['b'], 4)} "
-              f"inside {inside}", flush=True)
+        res[indet] = estimate(audit_rows(indet), pred)
     print("predicted", {k: (v if not isinstance(v, dict) else {kk: np.round(vv, 4) for kk, vv in v.items()}) for k, v in pred.items()})
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
 

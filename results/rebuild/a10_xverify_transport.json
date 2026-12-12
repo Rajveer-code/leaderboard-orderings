@@ -1,0 +1,115 @@
+{
+ "config": {
+  "seed": 20261211,
+  "bootstrap": 2000,
+  "human_reference": "sympy (P14 primary)",
+  "decides": "primary"
+ },
+ "empty_responses": 0,
+ "unparsed": [],
+ "agree_with_mathverify": 393,
+ "predicted": {
+  "primary": {
+   "numeric_weight": 0.6049848942598187,
+   "t": {
+    "sigma": 0.1482992895143885,
+    "range95": [
+     0.7644531450871284,
+     0.85271916883414
+    ],
+    "median_model": 0.8125341700489539
+   },
+   "b": {
+    "sigma": 0.40060426991472214,
+    "range95": [
+     0.12867192200634248,
+     0.4126648337669916
+    ],
+    "median_model": 0.24381063887009866
+   }
+  },
+  "a8_final_answer": {
+   "numeric_weight": 0.6049848942598187,
+   "t": {
+    "sigma": 0.2543447513991814,
+    "range95": [
+     0.7955885512949434,
+     0.9133770364764293
+    ],
+    "median_model": 0.8649740158703526
+   },
+   "b": {
+    "sigma": 0.0010000000000000002,
+    "range95": [
+     0.06294505806746573,
+     0.06317592789623487
+    ],
+    "median_model": 0.06306039474977637
+   }
+  }
+ },
+ "as_incorrect": {
+  "labels": 400,
+  "human_right": 158,
+  "estimate": {
+   "t": 0.9306337852311006,
+   "b": 0.008913981540955655
+  },
+  "ci95": {
+   "t": [
+    0.8395931470116096,
+    0.9940981886426998
+   ],
+   "b": [
+    0.004356667871443884,
+    0.01469164063466315
+   ]
+  },
+  "unweighted": {
+   "t": 0.9746835443037974,
+   "b": 0.0743801652892562
+  },
+  "inside_range": {
+   "t": false,
+   "b": false
+  },
+  "transport_holds": false,
+  "inside_range_a8": {
+   "t": false,
+   "b": false
+  },
+  "transport_holds_a8": false
+ },
+ "drop": {
+  "labels": 350,
+  "human_right": 158,
+  "estimate": {
+   "t": 0.9306337852311006,
+   "b": 0.0027524524291437547
+  },
+  "ci95": {
+   "t": [
+    0.8417326968438356,
+    0.9942036791999906
+   ],
+   "b": [
+    0.0005586110774330143,
+    0.0049912466819413285
+   ]
+  },
+  "unweighted": {
+   "t": 0.9746835443037974,
+   "b": 0.026041666666666668
+  },
+  "inside_range": {
+   "t": false,
+   "b": false
+  },
+  "transport_holds": false,
+  "inside_range_a8": {
+   "t": false,
+   "b": false
+  },
+  "transport_holds_a8": false
+ }
+}

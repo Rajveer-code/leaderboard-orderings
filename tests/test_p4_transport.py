@@ -14,3 +14,11 @@ def test_weighted_rates_weight_each_label_by_its_cell():
 def test_design_weights_add_up_to_the_population():
     rows = T.audit_rows("as_incorrect")
     assert len(rows) == 400 and abs(sum(w for _, w, _, _ in rows) - 35613) < 1e-6
+
+
+def test_audit_rows_take_a_given_verdict_per_uid():
+    import json
+    uids = [i["uid"] for i in json.loads(T.AUDIT.read_text(encoding="utf-8"))["items"]]
+    flip = {u: k % 2 for k, u in enumerate(uids)}
+    rows = T.audit_rows("as_incorrect", flip)
+    assert [v for *_, v in rows] == [k % 2 for k in range(len(uids))]
