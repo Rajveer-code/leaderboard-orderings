@@ -225,3 +225,20 @@ sensitivity analysis; the primary results stand.**
 - It is reported beside the primary results, labelled post hoc, and replaces none of them whichever way it falls.
   If it fails P4 (more than 5% of called orderings wrong), that is reported. If the two calibrations disagree on
   whether P4 passes, the xVerify called shares are described as sensitive to what xVerify is given as the reference.
+
+**A9, 2026-12-12, after the P4 transport result and before any P5 result. How P5 is run.**
+- P4 transport, for the record: on P14's 400 MATH-Hard labels, design-weighted, Math-Verify accepts 100% of
+  human-right answers (VerifyBench predicts 42% to 85% for 95% of models) and 0.93% of human-wrong ones (predicted
+  1.11% to 1.12%; sigma is estimated at 0.001 on that side). Both fall outside the range. By section 6, level
+  calibration is not carried to MATH-Hard and P3 for MATH-Hard uses the odds bound only. The rule names no grader
+  and only Math-Verify could be checked, so it is applied to both graders' MATH-Hard results.
+- Each P5 recalibration follows P4: 200 refits on models resampled with replacement, from which the 2,000 draws
+  are picked. P3 itself uses 2,000 refits; that many for 3,200 recalibrations would take about 14 hours here.
+- A subset: k models drawn without replacement from the 22, then for each model L of its labels drawn without
+  replacement (all of them for "all"). A subset in which some answer type has no human-right or no human-wrong label
+  cannot be fitted and is drawn again; redraws are counted. The same subsets serve both graders. Seed per subset:
+  (20261211, k, L, subset number).
+- Outcomes for each grader: Gamma_cal at the estimate (as in P1), the share of MATH-Hard pairs called by the
+  calibrated confidence (P3's primary), and, because MATH-Hard now uses the odds bound only, the share called by the
+  odds-bound rule at that Gamma_cal. Math-Verify on its 397 random-sample models, xVerify on its 90 (A7), xVerify
+  calibrated on its primary (reference-field) verdicts. Reported per setting: median, 2.5th and 97.5th percentiles.
