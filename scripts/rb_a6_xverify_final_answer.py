@@ -5,7 +5,7 @@ solution. The leaderboard run (T8) gives xVerify the final answer (graders.final
 the VerifyBench split P1 used with final-answer references and reports the error rates of both versions, overall,
 by answer type, and on the items whose reference changes. The calibration itself is not changed.
 
-Run: python scripts/rb_a6_xverify_final_answer.py      Out: results/rebuild/a6_xverify_final_answer.json
+Run: python scripts/rb_a6_xverify_final_answer.py      Out: results/rebuild/a6_xverify_final_answer.json (summary and per-item verdicts)
 """
 import os
 
@@ -47,7 +47,8 @@ def main() -> None:
     res = {"split": SPLIT, "n": len(recs), "reference_changed": int(changed.sum()),
            "graders": summarise(verdicts, recs, np.random.default_rng(SEED)),
            "changed_items": {k: confusion(np.array(v)[changed], h[changed]) for k, v in verdicts.items()},
-           "verdict_differs": int((np.array(verdicts["reference_field"]) != np.array(verdicts["final_answer"])).sum())}
+           "verdict_differs": int((np.array(verdicts["reference_field"]) != np.array(verdicts["final_answer"])).sum()),
+           "final_answer_verdicts": verdicts["final_answer"]}  # item order of S.verifybench(SPLIT); read by amendment A8
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
     for k, s in res["graders"].items():
         print(f"{k:16s} agreement {s['agreement']:.4f}  false accept {s['false_accept']:.4f}  false reject {s['false_reject']:.4f}  {s['confusion']}")

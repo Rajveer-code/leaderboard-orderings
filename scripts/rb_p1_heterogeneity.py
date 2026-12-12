@@ -76,8 +76,9 @@ def main() -> None:
         res[f"gamma_cal_{g}"] = {"sigma_t": sides["t"]["sigma_mle"], "sigma_b": sides["b"]["sigma_mle"],
                                  "sigma_t_ci95": sides["t"]["sigma_ci95"], "sigma_b_ci95": sides["b"]["sigma_ci95"],
                                  "at_estimate": float(np.exp(Z_GAMMA * max(s["sigma_mle"] for s in sides.values()))),
-                                 # None: the interval reaches the edge of the sigma grid, so the labels set no upper limit
-                                 "at_upper_limit": None if any(s["sigma_ci95"][1] >= E.SIGMA_GRID[-1] for s in sides.values())
+                                 # None: an interval reaches the edge of the sigma grid, so the labels set no upper limit, or is
+                                 # empty (sigma_ci95 None: models differ less than equal rates predict, at every sigma)
+                                 "at_upper_limit": None if any(s["sigma_ci95"] is None or s["sigma_ci95"][1] >= E.SIGMA_GRID[-1] for s in sides.values())
                                  else float(np.exp(Z_GAMMA * max(s["sigma_ci95"][1] for s in sides.values())))}
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
     for k, r in res["tests"].items():

@@ -20,6 +20,7 @@ from flipbudget import sources as S
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "rebuild" / "p4_validation.json"
 SEED, REFITS, DRAWS, BOOT, CALL = 20261211, 200, 2000, 2000, 0.975
+GRADERS, CACHE = ("mathverify", "xverify"), S.DATA / "p4_cache"
 
 
 def pair_confidence(acc, h, m, t, shape, j, k, rng):
@@ -56,8 +57,8 @@ def main() -> None:
     shape, M = (len(models), len(types)), len(models)
     human = np.array([h[m == i].mean() for i in range(M)])
     res = {"config": {"seed": SEED, "refits": REFITS, "draws": DRAWS, "bootstrap": BOOT, "call": CALL}}
-    for g in ("mathverify", "xverify"):
-        cache = S.DATA / "p4_cache" / f"{g}.jsonl"
+    for g in GRADERS:
+        cache = CACHE / f"{g}.jsonl"
         cache.parent.mkdir(parents=True, exist_ok=True)
         rows = [json.loads(x) for x in cache.read_text(encoding="utf-8").splitlines()] if cache.exists() else []
         done = {(r[0], r[1]) for r in rows}
