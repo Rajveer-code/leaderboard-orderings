@@ -10,7 +10,7 @@ accuracy $A_m = n^{-1} \sum_i Y^*_{mi}$. Grader error is described by two rates 
   t_m = P(V = 1 \mid Y^* = 1, m), \qquad b_m = P(V = 1 \mid Y^* = 0, m),
 \end{equation}
 the probability of accepting a right and a wrong answer. Then $q_m = A_m t_m + (1 - A_m) b_m$. When every model
-has the same $t$ and $b$, $q$ is increasing in $A$ and the grader preserves every ordering; when $t_m$ and $b_m$
+has the same $t$ and $b$ with $t > b$, $q$ is increasing in $A$ and the grader preserves every ordering; when $t_m$ and $b_m$
 differ between models, a grader can reverse $A_j > A_k$.
 
 \paragraph{Reversals.} For graders $g$ and $h$, a pair $(j, k)$ is \emph{reversed} when $q^g_j > q^g_k$ and

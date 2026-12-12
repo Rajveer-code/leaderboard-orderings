@@ -1,3 +1,15 @@
 \begin{abstract}
-[PLACEHOLDER: abstract, written after the A11 result]
+Leaderboards for free-text benchmarks rank models by a grader's verdicts, and graders disagree. We ask which
+pairwise orderings survive a change of grader, and what evidence decides it. On unchanged responses from six
+sources, replacing the Open LLM Leaderboard's original MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of
+untied model pairs, \BeyondMHEmOneMV\% with both score gaps significant; GSM8K and IFEval boards change far less.
+Against VerifyBench's human labels, the rate at which three graders all reject a right answer differs across
+\PoneModels{} models beyond what answer type explains ($p\PoneP$), so corrections that pool one error rate over
+models are an idealisation. We certify an ordering when its score odds ratio exceeds a calibrated bound on how much
+grader error odds can differ between two models. On held-out VerifyBench models, xVerify's certificate called
+\PfourXVCalled{} of \PfourXVPairs{} pairs with \PfourXVCalledWrong{} wrong. Error levels do not transfer: on \TrXVLabels{}
+human-labelled leaderboard responses, xVerify accepts \TrXVB\% of wrong answers, against \TrXVBPredLo--\TrXVBPredHi\%
+predicted from VerifyBench. Under the odds bound alone, \GammaRuleMHXV\% of MATH-Hard pairs survive under xVerify, and
+it certifies no adjacent pair in the top~10 of any of the four boards we certify. Corrected with VerifyBench's rates, xVerify's leaderboard scores imply impossible accuracies for \AelevenXVEthreeOutsideUnit{} of \AelevenModels{} models; combined with the leaderboard's own \AelevenXVLabels{} labels, its verdicts certify between \AelevenXVConsEFour{} and \AelevenXVCalledEFour{} of \AelevenXVPairs{} orderings, depending on how models without a single grader error among their labels are treated. The analysis plan
+and its dated amendments were committed before the results they govern.
 \end{abstract}

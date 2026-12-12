@@ -1,3 +1,71 @@
 \section{Evidence from the leaderboard itself}
 \label{sec:reader}
-[PLACEHOLDER: A11 proxy-reader results; written after scripts/rb\_a11\_proxy\_reader.py runs]
+
+VerifyBench bounds how much grader error varies between models but, as Section~\ref{sec:certify} showed, not how
+large it is on a given leaderboard. The MATH-Hard audit measures it there, but holds only
+\AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels per model. We therefore combine the two kinds of evidence: a
+grader, now used as a \emph{reader}, gives a verdict on every response, and the audit's labels correct it. The design
+was fixed in amendment A11 before any result.
+
+\paragraph{Estimators.} For each of the \AelevenModels{} audit models we estimate human accuracy on its responses in
+the audit's population (\AelevenFrame{} responses in all), with xVerify as the reader and Math-Verify as a second
+reader:
+\begin{description}
+  \item[E1, labels only:] the design-weighted (H\'ajek) mean of the model's human labels;
+  \item[E2, reader only:] the reader's acceptance rate on all of the model's responses;
+  \item[E3, corrected reader:] E2 corrected with VerifyBench's error rates for the median model,
+  $(\mathrm{E2} - b)/(t - b)$~\citep{rogan1978estimating};
+  \item[E4, prediction-powered:] E2 plus the design-weighted mean of (label $-$ verdict) over the model's own labelled
+  responses~\citep{angelopoulos2023ppi};
+  \item[E5, pooled rectifier:] E2 plus one design-weighted mean of (label $-$ verdict) over all labelled responses.
+\end{description}
+E4 needs no assumption about the reader: a poor reader only widens its interval. E5 assumes that the reader errs
+alike on every model, which Section~\ref{sec:heterogeneity} rejects; it is a comparison. Intervals come from 2,000
+resamples of labels within design cells, and an ordering is called when at least 97.5\% of resamples agree.
+
+\paragraph{Transported error rates fail.} Correcting xVerify with VerifyBench's median-model rates
+($t = \AelevenXVRGT$, $b = \AelevenXVRGB\%$) puts \AelevenXVEthreeOutsideUnit{} of the \AelevenModels{} models
+outside $[0, 1]$ (Figure~\ref{fig:reader}, diamonds): VerifyBench's false-accept rate exceeds most models' whole
+acceptance rate on MATH-Hard. E3 lies \AelevenXVEthreeGap{} percentage points from E4 on average. Math-Verify, whose
+VerifyBench false-accept rate is \AelevenMVRGB\%, fares better: \AelevenMVEthreeOutsideUnit{} models fall outside
+$[0, 1]$ and E3 lies \AelevenMVEthreeGap{} points from E4 on average. This is Section~\ref{sec:certify}'s transport
+failure seen model by model.
+
+\paragraph{Labels change orderings.} xVerify agrees with the human label on \AelevenXVReaderAgreesWithHumanOnLabels{}
+of the \AelevenXVLabels{} labelled responses, but where it errs the error matters: E4 calls \AelevenXVAgainstEFour{}
+pairs against xVerify's own order. Of the \AelevenXVPairs{} pairs, labels alone (E1) call \AelevenXVCalledEOne, E4
+\AelevenXVCalledEFour{} and the pooled rectifier (E5) \AelevenXVCalledEFive; E1 and E4 disagree in direction on
+\AelevenXVEfourVsEoneOpposite{} pair. E5 calls almost every pair only because it assumes one error rate for all
+models, which Section~\ref{sec:heterogeneity} rejects.
+
+\paragraph{But \AelevenXVLabels{} labels certify few orderings (post hoc).} The E1 and E4 shares are optimistic (amendment A12,
+added after these results were seen). For \AelevenXVDegenerateEFour{} models no labelled response disagrees with
+xVerify, so E4's correction is zero in every resample and its interval has zero width (open circles in
+Figure~\ref{fig:reader}); the same holds for E1 on the \AelevenXVDegenerateEOne{} models whose labels are all equal.
+Agreement on every one of a model's \AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels does not show that its reader
+error is negligible. Counting only calls in which neither model has a zero-width interval, E1 calls \AelevenXVConsEOne{} pairs
+and E4 \AelevenXVConsEFour. The pre-specified and conservative counts bracket what this audit can certify, and the
+bracket is wide. With Math-Verify as the reader the counts are \AelevenMVCalledEFour{} and \AelevenMVConsEFour; when
+indeterminate labels are dropped, E4 calls \AelevenXVDropCalledEFour{} pairs and \AelevenXVDropConsEFour{} under the
+conservative count.
+
+\paragraph{Where labels should go.} Subsampling the audit shows the same gap. Proportional subsamples of 50 and 200
+expected labels give E4 a median \AelevenXVPropFiftyShare\% and \AelevenXVPropTwoHundredShare\% of pairs called, and
+targeting labels at responses where xVerify disagrees with a rule-based grader raises these to
+\AelevenXVTargFiftyShare\% and \AelevenXVTargTwoHundredShare\% (an upper bound, since the targeting uses the labels).
+Under the conservative count the four settings call \AelevenXVPropFiftyCons\%, \AelevenXVPropTwoHundredCons\%,
+\AelevenXVTargFiftyCons\% and \AelevenXVTargTwoHundredCons\%. Labels from the leaderboard itself are the only evidence
+in this paper that fixes the level of grader error, and a reader carries them to every response; certifying
+orderings model by model needs more of them per model than a \AelevenXVLabels-response audit holds, placed where the reader can
+be wrong.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_reader.pdf}
+\caption{MATH-Hard accuracy of each audit model by the human reference, estimated from labels only (triangles),
+from xVerify's verdicts on every response corrected by the labels (circles, prediction-powered), from xVerify alone
+(crosses) and from xVerify corrected with VerifyBench's error rates (diamonds). Bars: 95\% intervals from
+resampling labels within design cells. Open circles: models with no labelled response on which xVerify and the human
+label disagree, whose prediction-powered interval has zero width (amendment A12).}
+\label{fig:reader}
+\end{figure}

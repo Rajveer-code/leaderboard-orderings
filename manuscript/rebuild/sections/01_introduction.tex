@@ -33,12 +33,15 @@ orderings rather than ranks or scores.
   \PfourMVCalled{} with \PfourMVCalledWrong{} wrong, above our pre-set limit (Section~\ref{sec:certify}).
   \item \textbf{What the evidence costs.} Error levels measured on VerifyBench do not carry to the leaderboard:
   on \TrMVLabels{} human-labelled MATH-Hard responses, both graders' error rates fall outside the ranges VerifyBench
-  predicts, and xVerify's false-accept rate is lower by more than an order of magnitude. Audits of a few models understate how much error varies, which makes certificates too
-  generous. Human labels drawn from the leaderboard itself, combined with a grader's verdicts by
-  prediction-powered estimation, are the evidence that works (Section~\ref{sec:reader}).
+  predicts, and xVerify's false-accept rate is lower by more than an order of magnitude; corrected with VerifyBench's rates,
+  xVerify's scores imply impossible accuracies for \AelevenXVEthreeOutsideUnit{} of \AelevenModels{} models. Audits of a
+  few models understate how much error varies, which makes certificates too generous. Human labels from the
+  leaderboard itself fix the level, and a grader's verdicts carry them to every response, but the \AelevenXVLabels-response audit
+  certifies between \AelevenXVConsEFour{} and \AelevenXVCalledEFour{} of \AelevenXVPairs{} orderings depending on how
+  models without a single reader error among their labels are treated (Section~\ref{sec:reader}).
 \end{itemize}
 
 The analysis plan, including the decision rules that turn each result into a claim, was committed before any
-per-model error rate, reversal share or certificate was computed; eleven dated amendments record every later
+per-model error rate, reversal share or certificate was computed; twelve dated amendments record every later
 change and what had been seen when it was made (Appendix~\ref{app:amendments}). No human labels were collected
-for this paper: it uses VerifyBench's published labels and a 400-response audit labelled earlier.
+for this paper: it uses VerifyBench's published labels and a \TrMVLabels-response audit labelled earlier.

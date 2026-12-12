@@ -212,6 +212,13 @@ def a11() -> None:
                 add(f"{m}Called{c}", n, f"{k}/called/{e}", num)
                 add(f"{m}Share{c}", n, f"{k}/called_share/{e}", pct)
                 add(f"{m}Against{c}", n, f"{k}/called_against_reader_order/{e}", num)
+            for e in ("E1", "E4"):  # A12 (post hoc): degenerate intervals
+                add(f"{m}Degenerate{est[e]}", n, f"{k}/degenerate_models/{e}", num)
+                add(f"{m}Cons{est[e]}", n, f"{k}/conservative_called/{e}", num)
+                add(f"{m}ConsShare{est[e]}", n, f"{k}/conservative_called_share/{e}", pct)
+            add(f"{m}RGT", n, f"{k}/rogan_gladen_rates/t", dec(2))
+            add(f"{m}RGB", n, f"{k}/rogan_gladen_rates/b", pct)
+            add(f"{m}EthreeGap", n, f"{k}/E3_minus_E4_mean_abs", pct)
             lab = get(n, f"{k}/labels_by_model")
             ROWS.append((f"{m}LabelsMin", num(min(lab)), f"`{n}.json`: `min({k}/labels_by_model)`"))
             ROWS.append((f"{m}LabelsMax", num(max(lab)), f"`{n}.json`: `max({k}/labels_by_model)`"))
@@ -221,6 +228,8 @@ def a11() -> None:
                 for q, qw in (("median", ""), ("p2.5", "Lo"), ("p97.5", "Hi")):
                     add(f"Aeleven{r}{ru}{bw}Share{qw}", n, f"{base}/called_share/{q}", pct)
                 add(f"Aeleven{r}{ru}{bw}Width", n, f"{base}/mean_interval_width/median", pct)
+                for q, qw in (("median", ""), ("p2.5", "Lo"), ("p97.5", "Hi")):
+                    add(f"Aeleven{r}{ru}{bw}Cons{qw}", n, f"{base}/conservative_called_share/{q}", pct)
 
 
 def main() -> None:

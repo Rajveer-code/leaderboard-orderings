@@ -141,6 +141,9 @@ def fig4() -> None:
             ax.plot([100 * v[key][1], 100 * v[key][2]], [yi, yi], color=color, linewidth=1.1, solid_capstyle="round")
         ax.scatter([100 * v[key][0] for _, v in rows], y + off, s=16, color=color, marker=marker, zorder=3,
                    edgecolors="white", linewidths=0.5, label=name)
+    flat = [yi for yi, (_, v) in zip(y, rows) if v["E4"][2] - v["E4"][1] < 1e-9]  # A12: zero-width E4 interval
+    ax.scatter([100 * rows[int(yi)][1]["E4"][0] for yi in flat], flat, s=34, facecolors="white", edgecolors=BLUE,
+               linewidths=0.9, zorder=4, label="reader + labels, zero-width interval")
     ax.scatter([100 * v["E2"] for _, v in rows], y - 0.2, s=18, color=INK, marker="x", linewidths=0.8, zorder=3,
                label="reader only")
     ax.scatter([100 * v["E3"] for _, v in rows], y - 0.2, s=16, color=PURPLE, marker="D", zorder=3,

@@ -42,10 +42,10 @@ reported.
 one judged wrong: \PfiveTwentyTwoAllLabels{} responses from \PoneModels{} models (we do not use its Hard split, which
 was selected on disagreement between judges). Because it is sampled on the human label, it identifies $t_m$ and
 $b_m$ but not accuracy. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
-27 Open LLM Leaderboard models, drawn by stratified random sampling on (boxed-grader outcome, subject, response-length
+\AelevenModels{} Open LLM Leaderboard models, drawn by stratified random sampling on (boxed-grader outcome, subject, response-length
 quartile). The author transcribed the final answer of every response, and a response counts as right when the
 transcription is symbolically equivalent to the reference; transcriptions that cannot be compared are indeterminate
 and count as wrong, and dropping them is a sensitivity analysis. Two further readers transcribed pre-specified
 overlaps of \AuditTwoN{} and \AuditThreeN{} responses, and the resulting verdicts agree with the author's on
 \AuditTwoAgree{} ($\kappa = \AuditTwoKappa$) and \AuditThreeAgree{} ($\kappa = \AuditThreeKappa$). Design weights
-make the audit a probability sample of the 35,613 responses of those models.
+make the audit a probability sample of the \AelevenFrame{} responses of those models.
