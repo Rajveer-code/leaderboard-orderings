@@ -293,3 +293,20 @@ sensitivity analysis; the primary results stand.**
   over the others. The targeted rule uses the labels to set pi, so it is reported as an upper bound on what
   targeting can gain, not as a usable design. Outcome: share of pairs called under E4 (median, 2.5th and 97.5th
   percentiles) and the mean interval width of theta.
+
+**A12, 2026-12-12, post hoc: after the A11 result was seen; no A12 result seen. Degenerate intervals.**
+- What was seen: for some models every labelled response agrees with the reader, so the E4 rectifier is zero in
+  every resample and E4's interval has zero width (for example zephyr-orpo-141b, 0.202 with interval [0.202,
+  0.202]); E1 has the same defect for a model whose labels are all equal. In the evidence-cost subsamples the median
+  interval width of theta is smaller at 50 labels than at 200, which is the same defect, more frequent when labels
+  are fewer. A zero-width interval understates uncertainty, so the A11 called shares are optimistic.
+- Definition: in a given sample of labels, a model is degenerate for E4 when none of its labelled responses has
+  label different from the reader's verdict, and degenerate for E1 when its labels are all 0 or all 1 (or it has
+  none). Conservative share: the share of all 351 pairs that the estimator calls and in which neither model is
+  degenerate. Pairs with a degenerate model count as not called.
+- Reported beside the A11 shares, for both readers and both treatments of indeterminate answers: the number of
+  degenerate models under E1 and E4 and the conservative E1 and E4 shares. For each evidence-cost setting, the
+  conservative E4 share (degeneracy judged in each subsample; median, 2.5th and 97.5th percentiles). Seeds and
+  resamples as in A11, so the A11 numbers are reproduced unchanged.
+- The A11 shares stay the pre-specified result. The paper reports the conservative shares beside them, labelled
+  post hoc, and does not state an A11 called share without its conservative counterpart.
