@@ -242,3 +242,21 @@ sensitivity analysis; the primary results stand.**
   calibrated confidence (P3's primary), and, because MATH-Hard now uses the odds bound only, the share called by the
   odds-bound rule at that Gamma_cal. Math-Verify on its 397 random-sample models, xVerify on its 90 (A7), xVerify
   calibrated on its primary (reference-field) verdicts. Reported per setting: median, 2.5th and 97.5th percentiles.
+
+**A10, 2026-12-12, after the P5 result and before any xVerify transport result. Post hoc: xVerify transport.**
+- Why: A9 applied the transport rule to xVerify's MATH-Hard results without testing xVerify, because only
+  Math-Verify had verdicts on P14's 400 labelled answers. This check gives xVerify those verdicts. It is decided
+  after the Math-Verify transport and P5 results were seen, so the paper labels it post hoc.
+- Verdicts: graders.xverify, settings as in T8 (greedy, same token budget), on the response P14 labelled
+  (fb_census_k3.load_rows, the census's own loader) with the question and the reference final answer
+  (graders.final_answer of the item's answer). Empty responses count as rejected without being sent, as in T8.
+  Unparsed outputs count as rejected and each one is listed. Check before use: the recorded exact match of every
+  loaded response equals the em field P14 stored for it.
+- Estimate: as in P4 transport. Same 400 labels, design weights, human reference (sympy, indeterminate as incorrect;
+  dropped as the sensitivity analysis), Hajek rates t and b, 2,000 within-cell bootstrap resamples, seed 20261211.
+- Ranges: the primary xVerify calibration (reference-field verdicts, P1) decides. The A8 calibration (final-answer
+  verdicts, which is how MATH-Hard was graded) is reported beside it and decides nothing.
+- Decision, per section 6, now per grader: if xVerify's t or b falls outside its primary range, A9 stands for
+  xVerify with direct evidence. If both fall inside, xVerify's calibrated MATH-Hard share (11.6%) is reported as
+  transport-checked beside the odds-bound share, and the paper states that the rule was applied before the check.
+  Math-Verify's MATH-Hard results are unchanged either way.
