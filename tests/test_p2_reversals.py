@@ -47,3 +47,19 @@ def test_jsonl_keeps_unicode_line_separators(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "fetch", lambda url, rel: tmp_path / "f.jsonl")
     (tmp_path / "f.jsonl").write_text('{"a": "x\u2028y"}\n{"a": "z"}\n', encoding="utf-8")
     assert S._jsonl("repo", "f.jsonl") == [{"a": "x\u2028y"}, {"a": "z"}]
+
+
+def test_xverify_sample_is_the_first_90_random_models(tmp_path, monkeypatch):
+    """Plan section 4: xVerify's random part is the first 90 models with verdict files; excluded ones are skipped."""
+    keys = [f"org/m{i:03d}" for i in range(100)]
+    monkeypatch.setattr(P, "jobs", lambda order: [(k, None) for k in keys])
+    monkeypatch.setattr(S, "DATA", tmp_path)
+    (tmp_path / "verdicts" / "oll_v1_gsm8k").mkdir(parents=True)
+    (tmp_path / "verdicts" / "excluded_oll_v1_gsm8k.jsonl").write_text(json.dumps({"source": "oll_v1_gsm8k", "key": keys[3]}) + "\n", encoding="utf-8")
+    for i, k in enumerate(keys):
+        if i != 3:
+            v = {g: "10" for g in P.GRADERS["oll_v1_gsm8k"]} | ({"xverify": "1-"} if i < 95 else {})
+            (tmp_path / "verdicts" / "oll_v1_gsm8k" / (S._safe(k.replace("/", "__")) + ".json")).write_text(json.dumps({"verdicts": v}), encoding="utf-8")
+    models, acc, counts = P.load_source("oll_v1_gsm8k", xverify=True)
+    assert models == [k for k in keys[:91] if k != keys[3]] and acc["xverify"].sum() == 90 and counts["timeouts"]["xverify"] == 90
+    assert len(P.load_source("oll_v1_gsm8k")[0]) == 99

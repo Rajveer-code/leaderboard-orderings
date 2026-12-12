@@ -37,3 +37,9 @@ def test_summary_counts_calls_and_calls_against_the_native_order():
     conf = np.array([[0, 0.99, 0.5], [0.01, 0, 0.98], [0.5, 0.02, 0]])
     s = P.summary(conf, np.array([0.9, 0.2, 0.4]), np.random.default_rng(0))
     assert (s["pairs"], s["called"], s["called_against_native"]) == (3, 2, 1)
+
+
+def test_numeric_share_reads_the_final_answer_of_a_worked_solution():
+    assert P.numeric_share("helm_lite_math", ["So $x \\cdot y = \\boxed{364}$.", "Hence \\boxed{\\frac{1}{2}}."]) == 0.5
+    assert P.numeric_share("oll_v2_mathhard", ["4.5", "\\frac{1}{2}"]) == 0.5
+    assert P.numeric_share("helm_lite_gsm", ["anything"]) == 1.0

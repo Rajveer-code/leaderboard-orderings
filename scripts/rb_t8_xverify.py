@@ -20,7 +20,7 @@ import sys  # noqa: E402
 import time  # noqa: E402
 
 import transformers  # noqa: E402,F401  before flipbudget.verifiers installs its stub 'datasets' module, which transformers rejects
-from rb_p2_grade import N_ITEMS, jobs  # noqa: E402
+from rb_p2_grade import N_ITEMS, XV_RANDOM_N, jobs  # noqa: E402
 from rb_t4_verifybench_errors import XV_TOKEN_BUDGET  # noqa: E402
 
 from flipbudget import graders as G  # noqa: E402
@@ -29,7 +29,7 @@ from flipbudget import sources as S  # noqa: E402
 # ---- CONFIG ----
 SOURCES = {"oll_v2_mathhard": ("oll_v2", S.oll_v2_mathhard), "oll_v1_gsm8k": ("oll_v1_gsm8k", S.oll_v1_gsm8k),
            "helm_lite_math": ("helm", S.helm_math), "helm_lite_gsm": ("helm", S.helm_gsm)}
-RANDOM_N, TOP_K, CHUNK = 90, 10, 10
+TOP_K, CHUNK = 10, 10
 CKPT = S.DATA / "xverify_ckpt"
 # this process's own CUDA context commits about 6 GB, so the default floor of 6 GB free commit stops it before it
 # starts; 3 GB still leaves the rest of the machine room. The free-RAM and GPU-temperature limits are unchanged.
@@ -49,7 +49,7 @@ def sample(source: str) -> list[str]:
     graded = [k for k in S.native_top_candidates(order) if verdict_path(source, k).exists()]
     native = {k: json.loads(verdict_path(source, k).read_text(encoding="utf-8"))["verdicts"]["native"].count("1") for k in graded}
     top = sorted(graded, key=lambda k: (-native[k], k))[:TOP_K]
-    rand = [k for k in keys if verdict_path(source, k).exists()][:RANDOM_N]
+    rand = [k for k in keys if verdict_path(source, k).exists()][:XV_RANDOM_N]
     return top + [k for k in rand if k not in top]
 
 

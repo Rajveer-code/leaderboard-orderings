@@ -200,3 +200,16 @@ the correct answer, and how its sample is read.
   skipped. A top-10 model already among them is counted once, so each Open LLM Leaderboard source has 99 models.
 - The run's memory guard allows down to 3 GB of free commit instead of 6 GB: the process's own CUDA context commits
   about 6 GB. Free-RAM and GPU-temperature limits are unchanged.
+
+**A7, 2026-12-12, after the first xVerify P2 and P3 results were seen. One correction of an error in this project's
+code, and how the xVerify sample enters P2 and P3; no other analysis choice changes.**
+- P3 weights the "numeric" answer type by the share of MATH gold answers that are plain numbers (section 5). The code
+  tested the whole reference, and HELM's references are worked solutions, so HELM MATH got a numeric weight of 0
+  instead of 0.762. The weight now reads the reference final answer (`graders.final_answer`), as amendment A6 does
+  for xVerify. MATH-Hard's references are already final answers, so its weight (0.605) does not change. The HELM MATH
+  Math-Verify result committed with A5 used the wrong weight and is replaced (called share 28.1% before, 33.7% after).
+  The error was found while reading the first xVerify P3 output, which used the same code.
+- Fixed before the first xVerify P2 and P3 run: on each Open LLM Leaderboard source, xVerify is compared with the
+  other graders on the sample's random part only (the first 90 random-order models with verdict files), so P2 and the
+  P3 called shares rest on a simple random sample. The native top 10 enter only P3's adjacent-pair outcome. HELM uses
+  all 94 models.

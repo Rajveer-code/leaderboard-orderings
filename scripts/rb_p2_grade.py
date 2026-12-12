@@ -32,6 +32,7 @@ GRADERS = {"oll_v2_mathhard": ["native", "em_2024", "em_v2", "boxed", "mathverif
            "helm_lite_gsm": ["native", "gsm_flexible", "mathverify"], "helm_lite_math": ["native", "boxed", "mathverify"]}
 INSTANT = {"native", "ifeval_loose", "gsm_strict", "gsm_flexible"}  # no symbolic maths: graded in this process
 N_ITEMS = {"oll_v2_mathhard": 1324, "oll_v2_ifeval": 541, "oll_v1_gsm8k": 1319, "helm_lite_gsm": 1000, "helm_lite_math": 437}
+XV_RANDOM_N = 90  # plan section 4: xVerify grades the first 90 random-order models with verdict files (all of HELM)
 
 
 CONSTS.term_timeout = 60  # pebble allows 3 s; with little free memory Windows can need longer to end a killed worker

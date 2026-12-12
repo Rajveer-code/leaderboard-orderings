@@ -1,0 +1,182 @@
+{
+ "split": "verify_bench",
+ "n": 2000,
+ "reference_changed": 824,
+ "graders": {
+  "reference_field": {
+   "n": 2000,
+   "confusion": {
+    "tp": 819,
+    "fp": 170,
+    "fn": 181,
+    "tn": 830,
+    "unparsed_human_true": 0,
+    "unparsed_human_false": 0
+   },
+   "agreement": 0.8245,
+   "false_accept": 0.17,
+   "false_reject": 0.181,
+   "ci95_cluster_bootstrap": {
+    "agreement": [
+     0.8089974469160769,
+     0.8401822809813494
+    ],
+    "false_accept": [
+     0.14711436381709742,
+     0.19326544728396808
+    ],
+    "false_reject": [
+     0.15677846302218162,
+     0.20561755832012166
+    ]
+   },
+   "by_answer_type": {
+    "A - Numeric Values": {
+     "n": 500,
+     "tp": 208,
+     "fp": 57,
+     "fn": 42,
+     "tn": 193,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.802,
+     "false_accept": 0.228,
+     "false_reject": 0.168
+    },
+    "B - Expressions": {
+     "n": 500,
+     "tp": 195,
+     "fp": 76,
+     "fn": 55,
+     "tn": 174,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.738,
+     "false_accept": 0.304,
+     "false_reject": 0.22
+    },
+    "C - Multi-choice": {
+     "n": 500,
+     "tp": 217,
+     "fp": 23,
+     "fn": 33,
+     "tn": 227,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.888,
+     "false_accept": 0.092,
+     "false_reject": 0.132
+    },
+    "D - String": {
+     "n": 500,
+     "tp": 199,
+     "fp": 14,
+     "fn": 51,
+     "tn": 236,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.87,
+     "false_accept": 0.056,
+     "false_reject": 0.204
+    }
+   }
+  },
+  "final_answer": {
+   "n": 2000,
+   "confusion": {
+    "tp": 853,
+    "fp": 53,
+    "fn": 147,
+    "tn": 947,
+    "unparsed_human_true": 0,
+    "unparsed_human_false": 0
+   },
+   "agreement": 0.9,
+   "false_accept": 0.053,
+   "false_reject": 0.147,
+   "ci95_cluster_bootstrap": {
+    "agreement": [
+     0.8869988047808766,
+     0.9127617148554337
+    ],
+    "false_accept": [
+     0.0391566265060241,
+     0.06759820249383375
+    ],
+    "false_reject": [
+     0.1252454496030878,
+     0.17002012072434608
+    ]
+   },
+   "by_answer_type": {
+    "A - Numeric Values": {
+     "n": 500,
+     "tp": 217,
+     "fp": 13,
+     "fn": 33,
+     "tn": 237,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.908,
+     "false_accept": 0.052,
+     "false_reject": 0.132
+    },
+    "B - Expressions": {
+     "n": 500,
+     "tp": 214,
+     "fp": 20,
+     "fn": 36,
+     "tn": 230,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.888,
+     "false_accept": 0.08,
+     "false_reject": 0.144
+    },
+    "C - Multi-choice": {
+     "n": 500,
+     "tp": 220,
+     "fp": 8,
+     "fn": 30,
+     "tn": 242,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.924,
+     "false_accept": 0.032,
+     "false_reject": 0.12
+    },
+    "D - String": {
+     "n": 500,
+     "tp": 202,
+     "fp": 12,
+     "fn": 48,
+     "tn": 238,
+     "unparsed_human_true": 0,
+     "unparsed_human_false": 0,
+     "agreement": 0.88,
+     "false_accept": 0.048,
+     "false_reject": 0.192
+    }
+   }
+  }
+ },
+ "changed_items": {
+  "reference_field": {
+   "tp": 327,
+   "fp": 138,
+   "fn": 85,
+   "tn": 274,
+   "unparsed_human_true": 0,
+   "unparsed_human_false": 0
+  },
+  "final_answer": {
+   "tp": 362,
+   "fp": 20,
+   "fn": 50,
+   "tn": 392,
+   "unparsed_human_true": 0,
+   "unparsed_human_false": 0
+  }
+ },
+ "verdict_differs": 213
+}

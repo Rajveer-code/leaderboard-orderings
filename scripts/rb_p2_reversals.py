@@ -10,7 +10,7 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
-from rb_p2_grade import GRADERS, jobs
+from rb_p2_grade import GRADERS, XV_RANDOM_N, jobs
 from scipy.stats import norm
 
 from flipbudget import grader_error as E
@@ -21,8 +21,9 @@ OUT = ROOT / "results" / "rebuild" / "p2_reversals.json"
 SEED, BOOT, ALPHA = 20261211, 2000, 0.05
 
 
-def load_source(name: str) -> tuple[list[str], dict, dict]:
-    """(models, {grader: models x items 0/1 matrix}, counts). A timeout counts as not accepted."""
+def load_source(name: str, xverify: bool = False) -> tuple[list[str], dict, dict]:
+    """(models, {grader: models x items 0/1 matrix}, counts). A timeout or unparsed output counts as not accepted.
+    With xverify: the xVerify sample's random part (plan section 4, amendment A6), xVerify included."""
     if name == "indiafinbench":
         recs = {m: sorted(S.indiafinbench(m), key=lambda r: r["item_id"]) for m in S.indiafinbench_models()}
         judged = {m: [r["extra"]["judge"] for r in rs] for m, rs in recs.items()}
@@ -31,8 +32,11 @@ def load_source(name: str) -> tuple[list[str], dict, dict]:
     order = {"oll_v2_mathhard": "oll_v2", "oll_v2_ifeval": "oll_v2", "oll_v1_gsm8k": "oll_v1_gsm8k"}.get(name, "helm")
     log = S.DATA / "verdicts" / f"excluded_{order}.jsonl"
     excluded = {d["key"] for d in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if d["source"] == name} if log.exists() else set()
+    graders = GRADERS[name] + ["xverify"] * xverify
     models, rows, n_excluded = [], [], 0
     for key, _ in jobs(order):
+        if xverify and order != "helm" and len(models) == XV_RANDOM_N:
+            break
         path = S.DATA / "verdicts" / name / (S._safe(key.replace("/", "__")) + ".json")
         if path.exists():
             d = json.loads(path.read_text(encoding="utf-8"))
@@ -42,9 +46,9 @@ def load_source(name: str) -> tuple[list[str], dict, dict]:
             n_excluded += 1
         else:
             break  # not processed yet: the prefix ends here
-    acc = {g: np.array([np.frombuffer(r[g].encode(), np.uint8) == ord("1") for r in rows], np.uint8) for g in GRADERS[name]}
+    acc = {g: np.array([np.frombuffer(r[g].encode(), np.uint8) == ord("1") for r in rows], np.uint8) for g in graders}
     return models, acc, {"models": len(models), "excluded": n_excluded,
-                         "timeouts": {g: sum(r[g].count("-") for r in rows) for g in GRADERS[name]}}
+                         "timeouts": {g: sum(r[g].count("-") for r in rows) for g in graders}}
 
 
 def compare(a: np.ndarray, b: np.ndarray, rng) -> dict:
@@ -98,6 +102,14 @@ def main() -> None:
             print(f"{name:16s} M={len(models):4d} {g + ' vs ' + h:30s} reversed {100 * r['reversed_share']:5.1f}% "
                   f"[{100 * r['reversed_share_ci95'][0]:.1f}, {100 * r['reversed_share_ci95'][1]:.1f}]  beyond noise {r['beyond_noise_pairs']} "
                   f"({100 * r['beyond_noise_share']:.2f}%)  gamma {r['label_free_gamma_beyond_noise']}", flush=True)
+        if name in GRADERS and "ifeval" not in name:  # IFEval has no reference answer for xVerify
+            models, acc, counts = load_source(name, xverify=True)
+            xs = res[name]["xverify_sample"] = {**counts, "comparisons": {}}
+            for g in GRADERS[name]:
+                r = xs["comparisons"][f"{g} vs xverify"] = compare(acc[g], acc["xverify"], np.random.default_rng(SEED))
+                print(f"{name:16s} M={len(models):4d} {g + ' vs xverify':30s} reversed {100 * r['reversed_share']:5.1f}% "
+                      f"[{100 * r['reversed_share_ci95'][0]:.1f}, {100 * r['reversed_share_ci95'][1]:.1f}]  beyond noise {r['beyond_noise_pairs']} "
+                      f"({100 * r['beyond_noise_share']:.2f}%)  gamma {r['label_free_gamma_beyond_noise']}", flush=True)
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
 
 

@@ -16,6 +16,7 @@ from rb_p2_grade import jobs
 from rb_p2_reversals import load_source
 
 from flipbudget import grader_error as E
+from flipbudget import graders as G
 from flipbudget import sources as S
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +27,12 @@ GRADERS = ("mathverify", "xverify")
 ORIGINAL = {"oll_v2_mathhard": "em_2024"}  # plan amendment A4: the recorded MATH score mixes three graders
 NUMERIC, EXPRESSION = "A - Numeric Values", "B - Expressions"  # VerifyBench answer types
 PLAIN_NUMBER = re.compile(r"-?\$?\d[\d,]*(\.\d+)?%?")
+
+
+def numeric_share(name: str, gold: list) -> float:
+    """Weight of the "numeric" answer type (plan P3): 1 for GSM8K; for MATH, the share of reference final answers that
+    are plain numbers. HELM's references are worked solutions, so the final answer is taken first (amendment A7)."""
+    return 1.0 if "gsm" in name else float(np.mean([bool(PLAIN_NUMBER.fullmatch(G.final_answer(str(g)).strip().strip("$"))) for g in gold]))
 
 
 def calibration(grader: str, rng) -> tuple[list, list]:
@@ -92,11 +99,11 @@ def main() -> None:
         types, fits_t, fits_b = calibration(grader, np.random.default_rng(SEED))
         gamma = p1[f"gamma_cal_{grader}"]["at_estimate"]
         for name in SOURCES:
-            models, acc, counts = load_source(name)
+            models, acc, counts = load_source(name, xverify=grader == "xverify")
             if grader not in acc or len(models) < 2:
                 continue
             gold = json.loads((S.DATA / "verdicts" / f"items_{name}.json").read_text(encoding="utf-8"))["gold"]
-            numeric = 1.0 if "gsm" in name else float(np.mean([bool(PLAIN_NUMBER.fullmatch(str(g).strip().strip("$"))) for g in gold]))
+            numeric = numeric_share(name, gold)
             weights = np.array([{NUMERIC: numeric, EXPRESSION: 1 - numeric}.get(t, 0.0) for t in types])
             assert abs(weights.sum() - 1) < 1e-9, types
             x, native = acc[grader], acc[ORIGINAL.get(name, "native")].mean(1)
