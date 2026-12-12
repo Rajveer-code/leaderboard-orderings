@@ -1,0 +1,35 @@
+\section{Setting}
+\label{sec:setting}
+
+A benchmark has items $i = 1, \dots, n$ and a model $m$ gives one response to each. A human reference label
+says whether a response is right, $Y^*_{mi} \in \{0, 1\}$; Section~\ref{sec:data} describes how each pool of labels
+was made. A grader $g$ returns a verdict
+$V^g_{mi} \in \{0, 1\}$, and the model's score is $q^g_m = n^{-1} \sum_i V^g_{mi}$. The target is the human
+accuracy $A_m = n^{-1} \sum_i Y^*_{mi}$. Grader error is described by two rates per model,
+\begin{equation}
+  t_m = P(V = 1 \mid Y^* = 1, m), \qquad b_m = P(V = 1 \mid Y^* = 0, m),
+\end{equation}
+the probability of accepting a right and a wrong answer. Then $q_m = A_m t_m + (1 - A_m) b_m$. When every model
+has the same $t$ and $b$, $q$ is increasing in $A$ and the grader preserves every ordering; when $t_m$ and $b_m$
+differ between models, a grader can reverse $A_j > A_k$.
+
+\paragraph{Reversals.} For graders $g$ and $h$, a pair $(j, k)$ is \emph{reversed} when $q^g_j > q^g_k$ and
+$q^h_j < q^h_k$. Pairs tied under either grader are excluded from the share and reported beside it. A reversal is
+\emph{beyond noise} when both score gaps are significant by a paired $z$-test on items, two-sided at 0.05 with a
+Bonferroni correction over all pairs and both graders.
+
+\paragraph{The odds bound.} Write the error odds ratio of two models as
+$\Gamma_{jk} = \max\{ \mathrm{odds}(t_j)/\mathrm{odds}(t_k), \mathrm{odds}(b_j)/\mathrm{odds}(b_k), \text{and
+reciprocals} \}$. If $\Gamma_{jk} \le \Gamma$ and the grader is better than chance, then a score odds ratio
+$\mathrm{odds}(q_j)/\mathrm{odds}(q_k) > \Gamma$ implies $A_j > A_k$. This is the odds-scale form of a sensitivity
+bound for differential measurement error~\citep[Theorem 1]{vanderweele2018differential}. When two graders order a
+pair oppositely, at least one of them has $\Gamma_{jk}$ no smaller than the smaller of the two score odds ratios;
+we call this the \emph{label-free} lower bound, since it needs no human labels.
+
+\paragraph{Calibration.} For each grader and each error side, we model
+$\mathrm{logit}\, P(\text{accept} \mid m, a) = \mu_a + \sigma z_m$ with answer type $a$ and $z_m \sim N(0, 1)$,
+fitted by maximum likelihood to human-labelled responses. For a random pair of models, both error odds ratios stay
+below $\Gcal = \exp(\sqrt{2}\, z_{0.9875} \max(\sigma_t, \sigma_b))$ with probability at least 0.975.
+\emph{Calibrated confidence} in $A_j > A_k$ is the share of 2,000 draws in which it holds, where each draw refits
+the model on resampled labelled models, gives every leaderboard model its own error rates, redraws its score and
+solves for $A$. An ordering is \emph{called} at confidence 0.975 or more; undefined draws and ties count against.

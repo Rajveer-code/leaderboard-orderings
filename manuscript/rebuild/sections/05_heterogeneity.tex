@@ -1,0 +1,26 @@
+\section{Grader error depends on the model}
+\label{sec:heterogeneity}
+
+If every model had the same $t$ and $b$, a single pooled correction would recover every ordering, and reversals
+would only reflect noise. We test this on VerifyBench, whose labels identify $t_m$ and $b_m$ directly. The
+pre-specified primary outcome is the rate at which Math-Verify, the boxed grader and xVerify \emph{all} reject a
+right answer, compared across the \PoneModels{} models given answer type. A Monte Carlo test with 10,000 draws
+under equal rates rejects homogeneity ($p\PoneP$); the model effect has $\hat\sigma = \PoneSigma$ on the logit
+scale (95\% interval \PoneSigmaLo--\PoneSigmaHi). Figure~\ref{fig:heterogeneity} shows the spread.
+
+Each grader alone shows the same pattern, Holm-corrected together: Math-Verify's false rejects
+($\hat\sigma = \PoneSigmaMVFR$, $p\PoneHolmMVFR$), the boxed grader's ($\hat\sigma = \PoneSigmaBoxFR$,
+$p\PoneHolmBoxFR$) and xVerify's false accepts ($\hat\sigma = \PoneSigmaXVFA$, $p\PoneHolmXVFA$). xVerify's
+false rejects are the exception ($p\PoneHolmXVFR$). Restricted to numeric and expression answers, where the
+test has less power, the primary outcome gives $p\PonePNumExpr$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_heterogeneity.pdf}
+\caption{VerifyBench: share of right answers rejected by all three graders, per model (95\% Wilson intervals),
+against the share expected if every model had the same rate given its answer-type mix (dashes).}
+\label{fig:heterogeneity}
+\end{figure}
+
+This result decides how the rest of the paper treats pooling. A pooled correction assumes $\sigma = 0$; we keep it only as a comparison. The bound of
+Section~\ref{sec:setting} instead allows each pair of models its own error, limited by $\Gamma$.

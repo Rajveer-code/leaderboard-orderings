@@ -1,0 +1,32 @@
+\section{How often a grader change reverses an ordering}
+\label{sec:prevalence}
+
+Figure~\ref{fig:prevalence} shows the share of untied model pairs that two graders order oppositely. On MATH-Hard,
+the leaderboard's own version~1.0 extractor and Math-Verify reverse \RevMHEmOneMV\% of
+\UntiedMHEmOneMV{} untied pairs (95\% CI \RevLoMHEmOneMV--\RevHiMHEmOneMV, from 2,000 resamples of models), and
+\BeyondMHEmOneMV\% reverse with both gaps significant. The two extractor versions almost never disagree on an
+ordering (\RevMHEmOneEmTwo\%), and Math-Verify and xVerify disagree on \RevXVSMHMVXV\% of pairs in the xVerify
+sample. The large reversals separate the harness's two extractors from the other three graders: version~2.0 against Math-Verify reverses \RevMHEmTwoMV\%, while the boxed grader and Math-Verify reverse \RevMHBoxMV\% and the boxed grader and xVerify \RevXVSMHBoxXV\%. GSM8K boards are
+far more stable: the flexible grader reverses \RevGSMNatFlex\% of pairs on the Open LLM Leaderboard and
+\RevHGNatFlex\% on HELM. IFEval's strict and loose scores reverse \RevIFNatLoose\%. IndiaFinBench's exact-match and
+judge scores reverse \RevIFBNatJudge\% of its \UntiedIFBNatJudge{} untied pairs; this comparison is descriptive, since
+both rankings were published before our plan (Appendix~\ref{app:amendments}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_reversals.pdf}
+\caption{Share of untied model pairs reversed by swapping one grader for another, with 95\% intervals from
+resampling models. Filled markers: reversals with both score gaps significant (Bonferroni over all pairs).
+Same responses throughout; only the grader changes.}
+\label{fig:prevalence}
+\end{figure}
+
+\paragraph{How large must grader error differ to explain a reversal?} For MATH-Hard reversals beyond noise, the
+label-free lower bound on $\Gamma$ has median \GammaMedMHEmOneMV{} and 90th percentile \GammaNinetyMHEmOneMV: at least
+one of the two graders makes errors whose odds differ between the two models by that factor.
+
+\paragraph{A board of mixed graders.} Of the \MixedModels{} models in our MATH-Hard sample that appear in the last
+leaderboard table before the February 2025 re-grade, \MixedRunBeforeSwitch{} were scored by version~1.0 and
+\MixedRunAfterSwitch{} by version~2.0. Re-scoring both models of every mixed pair with version~1.0 reverses the published
+order in \MixedRevShare\% of mixed pairs (95\% CI \MixedRevLo--\MixedRevHi): the version change itself moved few
+orderings, in line with the two extractors' near agreement.

@@ -1,0 +1,30 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Graders change scores.} That answer extraction and scoring choices move benchmark scores is well
+documented~\citep{biderman2024lessons,yu2024xfinder,kydlicek2025fixing}, and the scoring mode is among the fields
+public score records most often omit~\citep{psychias2026discrepancies}. Verifier benchmarks measure graders against
+human labels~\citep{li2025verifybench,liu2025compassverifier,chen2025xverify}. We take these error rates per model
+and ask what they imply for orderings.
+
+\paragraph{Correcting a grader with human labels.} Misclassification corrections go back to
+\citet{rogan1978estimating}; for LLM judges, \citet{lee2026judge} give a plug-in correction with intervals that
+account for the calibration labels. Prediction-powered inference combines a predictor on all items with a rectifier
+estimated on labelled ones~\citep{angelopoulos2023ppi}, with extensions to stratified samples~\citep{fisch2024stratified},
+active labelling~\citep{zrnic2024active}, model evaluation~\citep{boyeau2025autoeval} and rankings~\citep{chatzi2024ranking}.
+\citet{dorner2024limits} show that when the judge is no more accurate than the models it evaluates, debiasing saves at
+most half of the labels. Our Section~\ref{sec:reader} applies the prediction-powered estimator under the stratified
+design of an existing audit.
+
+\paragraph{Model-dependent grader error.} The closest results concern LLM judges. \citet{fiedler2026bias} shows that
+sharing one calibration across compared models can point a comparison the wrong way with high apparent confidence.
+\citet{li2026frozen} find version-dependent judge error for coding agents and that transported calibration raises
+comparison error, and \citet{ameur2026transport} derive the bias of a scalar correction under trajectory-dependent
+judge error and recommend audited estimators. We find the same phenomenon for rule-based and small-model graders of
+mathematics, on public leaderboards, and quantify both its effect on orderings and the evidence needed to bound it.
+The odds bound itself is a sensitivity analysis for differential measurement error~\citep{vanderweele2018differential}.
+
+\paragraph{Certifying comparisons.} \citet{lu2026contract} certify which comparisons survive changes of evaluation
+contract (gold version, scoring function, threshold) for relation extraction and an LLM-judge census, with
+distribution-free census certificates. We address the same question for graders of free-text answers, with a
+calibrated parametric bound validated on held-out models and checked against labels from the target leaderboard.

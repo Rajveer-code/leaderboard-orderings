@@ -1,0 +1,51 @@
+\section{Data}
+\label{sec:data}
+
+\paragraph{Leaderboards.} Table~\ref{tab:sources} lists the six sources. For the two Open LLM Leaderboard
+versions~\citep{fourrier2024openllm,openllmleaderboard} we downloaded per-item responses from the public details
+datasets and processed models in one fixed random order, so that every prefix is a simple random sample; the stopping
+point was set by machine time, never by results. Every model whose file held every item was graded; a model was
+excluded only when its file was missing, unreadable or incomplete. HELM Lite~\citep{liang2022helm} contributes all
+\ModelsHG{} models on GSM8K~\citep{cobbe2021gsm8k} and MATH~\citep{hendrycksmath2021}; IndiaFinBench contributes
+\ModelsIFB{} models graded by exact match and by an LLM judge.
+
+\begin{table}[t]
+\centering
+\caption{Sources. ``Graders'' are applied to the same stored responses. xVerify runs on the native top~10 and the
+first \XVSModelsMH{} models of the random order for each Open LLM Leaderboard source, and on every HELM model.}
+\label{tab:sources}
+\small
+\begin{tabular}{lrrp{5.2cm}}
+\toprule
+Source & Items & Models & Graders \\
+\midrule
+Open LLM Leaderboard v2, MATH-Hard & \ItemsMH & \ModelsMH & v1.0 extractor, v2.0 extractor, boxed, Math-Verify, xVerify \\
+Open LLM Leaderboard v2, IFEval & \ItemsIF & \ModelsIF & strict, loose \\
+Open LLM Leaderboard v1, GSM8K & \ItemsGSM & \ModelsGSM & recorded (strict), flexible, Math-Verify, xVerify \\
+HELM Lite, GSM8K & \ItemsHG & \ModelsHG & recorded, flexible, Math-Verify, xVerify \\
+HELM Lite, MATH & \ItemsHM & \ModelsHM & recorded, boxed, Math-Verify, xVerify \\
+IndiaFinBench & \ItemsIFB & \ModelsIFB & exact match, LLM judge \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Graders.} The MATH-Hard graders are the harness's version~1.0 and version~2.0 answer extractors (which
+reproduce the leaderboard's recorded verdicts for runs before and after November 2024), a last-\verb|\boxed{}|
+extractor with symbolic comparison, Math-Verify~0.9.0~\citep{kydlicek2025fixing} and
+xVerify-0.5B-I~\citep{chen2025xverify}, a small verifier model run locally with greedy decoding. xVerify is given the
+question, the response and the reference final answer. For GSM8K the recorded grader takes the first number after
+``\#\#\#\#''; the flexible grader takes the last number in the response. Timeouts count as not accepted and are
+reported.
+
+\paragraph{Human labels.} Two pools exist and neither was collected for this paper.
+\emph{VerifyBench}~\citep{li2025verifybench} pairs each question with one response that humans judged right and
+one judged wrong: \PfiveTwentyTwoAllLabels{} responses from \PoneModels{} models (we do not use its Hard split, which
+was selected on disagreement between judges). Because it is sampled on the human label, it identifies $t_m$ and
+$b_m$ but not accuracy. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
+27 Open LLM Leaderboard models, drawn by stratified random sampling on (boxed-grader outcome, subject, response-length
+quartile). The author transcribed the final answer of every response, and a response counts as right when the
+transcription is symbolically equivalent to the reference; transcriptions that cannot be compared are indeterminate
+and count as wrong, and dropping them is a sensitivity analysis. Two further readers transcribed pre-specified
+overlaps of \AuditTwoN{} and \AuditThreeN{} responses, and the resulting verdicts agree with the author's on
+\AuditTwoAgree{} ($\kappa = \AuditTwoKappa$) and \AuditThreeAgree{} ($\kappa = \AuditThreeKappa$). Design weights
+make the audit a probability sample of the 35,613 responses of those models.

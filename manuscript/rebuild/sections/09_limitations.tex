@@ -1,0 +1,27 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Human labels.} The MATH-Hard audit's labels are the author's transcriptions, checked on overlaps by two
+further readers ($\kappa = \AuditTwoKappa$ and \AuditThreeKappa); the audit predates this paper's plan, and the plan
+says so. VerifyBench's labels are independent
+but cover only \PoneModels{} models, which limits how precisely the spread of error across models can be estimated
+(Section~\ref{sec:certify}).
+
+\paragraph{Assumptions.} The calibration assumes normally distributed model effects on the logit scale and
+independent effects on the two error sides; perfectly correlated effects, in either direction, change the called
+shares little (Appendix~\ref{app:extra}). Applying $\Gcal$ estimated on VerifyBench to a leaderboard assumes that the
+\emph{spread} of grader error carries over even though its \emph{levels} do not; we could test levels only on
+MATH-Hard, and the GSM8K and HELM calibrated shares carry that untested assumption.
+
+\paragraph{Post hoc analyses.} Two analyses were added after related results were known: xVerify calibrated on
+final-answer references (amendment A8) and the xVerify transport check (A10). Both are labelled post hoc wherever
+they appear. Under A8, xVerify's calibrated confidence calls \CalledAeightMHXV\% of MATH-Hard pairs instead of
+\CalledMHXV\%, so calibrated shares for xVerify depend on what reference the grader is given.
+
+\paragraph{Scope.} The sources are mathematics, instruction following and one financial benchmark; the graders are
+rule-based or a small verifier model. Larger LLM judges, open-ended tasks and agent benchmarks are outside the
+evidence here, although the related work above suggests the same mechanism.
+
+\paragraph{Use of AI tools.} The experiments, code and text of this paper were produced with AI coding agents
+under the author's direction. The author is responsible for every claim; every number is generated from a released
+result file.

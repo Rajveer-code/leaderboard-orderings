@@ -1,0 +1,44 @@
+\section{Introduction}
+\label{sec:intro}
+
+A leaderboard for a free-text benchmark ranks models by a score, and the score is produced by a grader: a
+program, or another model, that decides whether each response contains the right answer. Graders disagree. On
+the same responses, an exact-match extractor, a symbolic checker and a small verifier model accept different
+answers, so they can put two models in different orders. The Open LLM Leaderboard illustrates the stakes. Its
+MATH-Hard column was graded by three different graders depending on when a model was run: the harness's
+version~1.0 extractor, a version~2.0 extractor from November 2024 that added string equality, and Math-Verify
+from February 2025~\citep{kydlicek2025fixing}. In a random sample of \MixedModels{} models from the board as it
+stood just before the February re-grade, \MixedShare\% of model pairs compared two models scored by different
+graders (Section~\ref{sec:prevalence}).
+
+This paper asks which orderings of a leaderboard survive a change of grader, and what evidence decides it. A
+pairwise ordering is the unit a reader acts on (``model A is better than model B''), so we measure and certify
+orderings rather than ranks or scores.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \textbf{Prevalence.} On unchanged responses from six sources (\ModelsMH{} MATH-Hard models, \ModelsGSM{}
+  GSM8K models, \ModelsIF{} IFEval models, \ModelsHG{} HELM models and \ModelsIFB{} IndiaFinBench models),
+  replacing the leaderboard's original MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of untied pairs
+  (95\% CI \RevLoMHEmOneMV--\RevHiMHEmOneMV), and \BeyondMHEmOneMV\% reverse with both gaps significant
+  (Section~\ref{sec:prevalence}).
+  \item \textbf{Grader error depends on the model.} Against VerifyBench's human labels~\citep{li2025verifybench},
+  the rate at which three graders all reject a correct answer varies across \PoneModels{} models beyond what
+  answer type explains ($p\PoneP$; Section~\ref{sec:heterogeneity}). Corrections that pool one error rate
+  over models are therefore an idealisation.
+  \item \textbf{A certificate, validated on held-out models.} An ordering survives if its score odds ratio exceeds
+  the largest ratio by which grader error odds can differ between two models, a bound we credit
+  to~\citet{vanderweele2018differential}. Calibrated on human labels, xVerify's certificate called
+  \PfourXVCalled{} of \PfourXVPairs{} held-out pairs with \PfourXVCalledWrong{} wrong; Math-Verify's called
+  \PfourMVCalled{} with \PfourMVCalledWrong{} wrong, above our pre-set limit (Section~\ref{sec:certify}).
+  \item \textbf{What the evidence costs.} Error levels measured on VerifyBench do not carry to the leaderboard:
+  on \TrMVLabels{} human-labelled MATH-Hard responses, both graders' error rates fall outside the ranges VerifyBench
+  predicts, and xVerify's false-accept rate is lower by more than an order of magnitude. Audits of a few models understate how much error varies, which makes certificates too
+  generous. Human labels drawn from the leaderboard itself, combined with a grader's verdicts by
+  prediction-powered estimation, are the evidence that works (Section~\ref{sec:reader}).
+\end{itemize}
+
+The analysis plan, including the decision rules that turn each result into a claim, was committed before any
+per-model error rate, reversal share or certificate was computed; eleven dated amendments record every later
+change and what had been seen when it was made (Appendix~\ref{app:amendments}). No human labels were collected
+for this paper: it uses VerifyBench's published labels and a 400-response audit labelled earlier.

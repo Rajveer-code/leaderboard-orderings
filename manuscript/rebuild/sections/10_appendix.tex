@@ -1,0 +1,92 @@
+\appendix
+
+\section{Amendments to the analysis plan}
+\label{app:amendments}
+
+The plan was committed on 2026-12-11 before any per-model error rate, reversal share or certificate was computed.
+Each amendment is dated and committed before the results it governs; what had been seen when it was written is part
+of its text, which is released with the code.
+
+\begin{description}
+  \item[A1] (before any reversal result). The IndiaFinBench loader read an outdated copy of the predictions and now
+  reads the files behind its published table. Both of that benchmark's published rankings were seen while finding
+  this, so its comparison is descriptive, not blind.
+  \item[A2] (before any reversal or certificate result). Which models form each native top~10, and which IFEval
+  scores are compared.
+  \item[A3] (before any reversal or certificate result; no analysis change). Credits prior work found after the
+  plan was frozen: the odds bound~\citep{vanderweele2018differential} and model-dependent judge
+  error~\citep{li2026frozen,ameur2026transport}.
+  \item[A4] (after the heterogeneity test and held-out validation, before any reversal result). The recorded
+  MATH-Hard verdicts come from three graders, depending on the run date, so all three are applied to every model;
+  version~1.0 against Math-Verify becomes the primary MATH-Hard comparison, and the mixed-board description is
+  added. Math-Verify's calibrated confidence, having failed validation, is not a headline.
+  \item[A5] (after the first reversal and certificate runs). Corrections of errors in this project's code: the
+  recorded GSM8K grader's definition, a file reader that split lines at Unicode separators, the mixed-board
+  description's model set, the reporting of infinite label-free bounds, and a memory cap per grading worker.
+  \item[A6] (before the xVerify leaderboard run). xVerify is given the reference final answer; a check on
+  VerifyBench compares this with VerifyBench's own reference field.
+  \item[A7] (after the first xVerify results). A correction of the answer-type weight for HELM MATH, and xVerify
+  compared on each Open LLM Leaderboard sample's random part only.
+  \item[A8] (post hoc). Sensitivity analysis: xVerify calibrated on its final-answer verdicts
+  (Appendix~\ref{app:extra}).
+  \item[A9] (after the Math-Verify transport check, before the evidence-cost analysis). MATH-Hard results use the
+  odds bound only; how the evidence-cost analysis is run.
+  \item[A10] (post hoc). The xVerify transport check.
+  \item[A11] (before any proxy-reader result). The design of Section~\ref{sec:reader}.
+\end{description}
+
+\section{Additional results}
+\label{app:extra}
+
+\paragraph{All grader comparisons.} Table~\ref{tab:p2all} lists every comparison of Section~\ref{sec:prevalence}.
+``Recorded'' is the verdict stored by the leaderboard; on MATH-Hard it mixes graders by run date.
+
+\begin{table}[h]
+\centering
+\caption{Reversals for every pair of graders. Intervals from 2,000 resamples of models. Beyond noise: both score
+gaps significant (Bonferroni). Label-free $\Gamma$: median of the lower bound over reversals beyond noise.}
+\label{tab:p2all}
+\scriptsize
+\resizebox{\linewidth}{!}{\input{tab_p2_all}}
+\end{table}
+
+\paragraph{Correlated error sides.} Calibrated confidence assumes the model effects on $t$ and $b$ are independent.
+Table~\ref{tab:p3sens} repeats it with perfectly correlated effects in either direction; called shares change by at
+most two percentage points.
+
+\begin{table}[h]
+\centering
+\caption{Share of pairs called (\%) under three assumptions about the two error sides, and by the odds bound.}
+\label{tab:p3sens}
+\small
+\input{tab_p3_sensitivity}
+\end{table}
+
+\paragraph{Evidence cost.} Table~\ref{tab:p5} gives every setting of Figure~\ref{fig:evidence}.
+
+\begin{table}[h]
+\centering
+\caption{Recalibration on random VerifyBench subsets: median $\Gcal$ with its 2.5th and 97.5th percentiles over 100
+subsets, and the median share of MATH-Hard pairs the odds bound certifies at that $\Gcal$.}
+\label{tab:p5}
+\small
+\resizebox{\linewidth}{!}{\input{tab_p5}}
+\end{table}
+
+\paragraph{xVerify's reference (A6, A8; post hoc).} On VerifyBench, xVerify given the reference final answer makes
+fewer errors than given VerifyBench's reference field: false accepts \AsixXVFinalFalseAccept\% against
+\AsixXVFieldFalseAccept\%, false rejects \AsixXVFinalFalseReject\% against \AsixXVFieldFalseReject\%. Calibrated on
+the final-answer verdicts, xVerify's $\Gcal$ is \GammaCalAeightMHXV{} (against \GammaCalMHXV), held-out validation
+calls \AeightPfourXVCalled{} pairs with \AeightPfourXVCalledWrong{} wrong, and its false-accept rate no longer
+varies detectably across models ($p\AeightPoneHolmXVFA$). The calibrated shares rise to \CalledAeightGSMXV\% on
+OLL GSM8K, \CalledAeightHGXV\% on HELM GSM8K and \CalledAeightHMXV\% on HELM MATH (primary: \CalledGSMXV,
+\CalledHGXV{} and \CalledHMXV\%). Calibrated shares therefore depend on what the grader is given as the reference.
+
+\section{Reproducibility}
+\label{app:repro}
+
+Every number in this paper is a macro generated from a result file by one script, and a ledger maps each macro
+to its source. Seeds, resampling counts and thresholds are fixed in the plan. xVerify ran locally on one laptop GPU
+(8~GB) with greedy decoding; the rule-based graders ran on CPU. Code, result files, per-response verdicts and the
+plan with its amendments are released at [PLACEHOLDER: repository URL; an anonymised mirror for double-blind
+review].
