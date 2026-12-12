@@ -97,6 +97,19 @@ def called(draws: np.ndarray) -> dict:
     return out
 
 
+def degenerate(y, f, mi, m: int) -> dict:
+    """A12: models whose bootstrap interval has zero width in this label sample. E1: no labels, or all labels
+    equal. E4: no labelled response where label and reader verdict differ."""
+    n = np.bincount(mi, minlength=m)
+    pos, dis = np.bincount(mi, y, m), np.bincount(mi, (y != f).astype(float), m)
+    return {"E1": (n == 0) | (pos == 0) | (pos == n), "E4": (n == 0) | (dis == 0)}
+
+
+def conservative(calls: dict, deg: np.ndarray) -> int:
+    """A12: calls in which neither model is degenerate."""
+    return sum(not deg[j] and not deg[k] for j, k in calls)
+
+
 def poisson_pi(w, sd_group, group, n: float) -> np.ndarray:
     """Inclusion probabilities proportional to w * sd of the row's group, summing to n, capped at 1."""
     raw = w * np.array([sd_group[g] for g in group])
@@ -117,17 +130,21 @@ def evidence_cost(rows, w, f, y, mi, fbar, disagree, rng) -> dict:
     for rule in ("proportional", "targeted"):
         for n in BUDGETS:
             pi = np.full(len(w), n / len(w)) if rule == "proportional" else poisson_pi(w, sd, disagree, n)
-            share, width = [], []
+            share, width, cons = [], [], []
+            pairs = len(fbar) * (len(fbar) - 1) / 2
             for _ in range(SUBSETS):
                 keep = rng.random(len(w)) < pi
                 c = boot_counts([x for x, k in zip(cells, keep) if k], rng)
                 e4 = estimates(c, (w / pi)[keep], y[keep], f[keep], mi[keep], fbar)["E4"]
-                share.append(len(called(e4)) / (len(fbar) * (len(fbar) - 1) / 2))
+                calls = called(e4)
+                share.append(len(calls) / pairs)
+                cons.append(conservative(calls, degenerate(y[keep], f[keep], mi[keep], len(fbar))["E4"]) / pairs)
                 lo, hi = np.nanpercentile(e4, [2.5, 97.5], axis=0)
                 width.append(float(np.nanmean(hi - lo)))
             out[f"{rule}_{n}"] = {"expected_labels": n, "sd_by_group": {"disagree": sd[True], "agree": sd[False]},
                                   **{k: dict(zip(("median", "p2.5", "p97.5"), map(float, np.percentile(v, [50, 2.5, 97.5]))))
-                                     for k, v in (("called_share", share), ("mean_interval_width", width))}}
+                                     for k, v in (("called_share", share), ("mean_interval_width", width),
+                                                  ("conservative_called_share", cons))}}
     return out
 
 
@@ -157,6 +174,10 @@ def analyse(reader: str, models, fr, cell, keys, labelled, indeterminate: str, r
            "E3_outside_0_1": int(((e3 < 0) | (e3 > 1)).sum()),
            "E3_minus_E4_mean_abs": float(np.mean(np.abs(e3 - point["E4"][0]))),
            "reader_agrees_with_human_on_labels": int((f == y).sum())}
+    deg = degenerate(y, f, mi, len(models))  # A12
+    res["degenerate_models"] = {k: int(v.sum()) for k, v in deg.items()}
+    res["conservative_called"] = {k: conservative(calls[k], deg[k]) for k in deg}
+    res["conservative_called_share"] = {k: v / pairs for k, v in res["conservative_called"].items()}
     if cost:
         res["evidence_cost"] = evidence_cost(rows, w, f, y, mi, fbar, fr["disagree"][reader][pos], rng)
     return res

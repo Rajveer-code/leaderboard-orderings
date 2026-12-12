@@ -29,3 +29,13 @@ def test_poisson_pi_hits_the_budget_and_caps_at_one():
 def test_boot_counts_keep_each_cell_size():
     c = A.boot_counts(["a", "a", "b", "a", "b"], np.random.default_rng(0), boot=50)
     assert np.all(c[:, [0, 1, 3]].sum(1) == 3) and np.all(c[:, [2, 4]].sum(1) == 2)
+
+
+def test_degenerate_flags_zero_width_models():
+    y = np.array([1, 1, 0, 1, 0, 0], float)
+    f = np.array([1, 1, 0, 0, 0, 0], float)
+    mi = np.array([0, 0, 0, 1, 1, 2])
+    d = A.degenerate(y, f, mi, 4)
+    assert d["E4"].tolist() == [True, False, True, True]  # model 1 has one disagreement; model 3 has no labels
+    assert d["E1"].tolist() == [False, False, True, True]  # model 2 all labels 0
+    assert A.conservative({(0, 1): 0, (1, 2): 1}, np.array([False, False, True, True])) == 1
