@@ -213,3 +213,15 @@ code, and how the xVerify sample enters P2 and P3; no other analysis choice chan
   other graders on the sample's random part only (the first 90 random-order models with verdict files), so P2 and the
   P3 called shares rest on a simple random sample. The native top 10 enter only P3's adjacent-pair outcome. HELM uses
   all 94 models.
+
+**A8, 2026-12-12, post hoc: after the xVerify P2 and P3 results and the A6 check were seen; no A8 result seen. A
+sensitivity analysis; the primary results stand.**
+- The A6 check showed that xVerify given the reference final answer, as on the leaderboards, errs less on
+  VerifyBench than the version P1 and P4 calibrated: false accepts 5.3% against 17.0%, false rejects 14.7% against
+  18.1%. The calibration therefore describes a noisier grader than the one P3 applies.
+- Sensitivity analysis: P1 (all tests and Gamma_cal), P4 for xVerify and P3 for xVerify are rerun with xVerify's
+  final-answer verdicts on VerifyBench in place of its reference-field verdicts. Seeds, draws, thresholds and
+  leaderboard samples are those of the primary analysis; P4 uses the same random stream for each pair.
+- It is reported beside the primary results, labelled post hoc, and replaces none of them whichever way it falls.
+  If it fails P4 (more than 5% of called orderings wrong), that is reported. If the two calibrations disagree on
+  whether P4 passes, the xVerify called shares are described as sensitive to what xVerify is given as the reference.
