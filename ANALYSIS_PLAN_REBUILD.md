@@ -185,3 +185,18 @@ leaderboards are assumptions, stated as such wherever a called share appears.
 - Grading: each worker is capped at 1.5 GB, because one answer (an exponent of 3^100) made sympy use 8.5 GB. An
   answer the cap stops gets no verdict, like a timeout (section 4). In the MATH-Hard sample the most such items for
   one grader is 76 of 525,628 (Math-Verify).
+
+**A6, 2026-12-12, before the xVerify leaderboard run (T8); no xVerify P2 or P3 result seen.** What xVerify is given as
+the correct answer, and how its sample is read.
+- xVerify is given the reference final answer: the last `\boxed{}` of the reference for MATH and its final number
+  for GSM8K, the same extraction the rule graders use (`graders.final_answer`, `graders.gold_number`). HELM's
+  references are whole worked solutions, and in a test on two HELM models xVerify, given those, accepted wrong
+  answers (300 for 350, 2 for 4, 2^-2 for 1, 12 1/4 for 137 1/2). Open LLM Leaderboard references are already final
+  answers, so their input is unchanged and the T3 parity still holds.
+- The calibration is not changed: P1 and P4 used VerifyBench's own reference field, of which 1,112 of 3,000 hold a
+  worked solution. As a secondary check, xVerify is re-run on VerifyBench with `final_answer` references and the
+  error rates of both versions are reported.
+- "The first 90 models of the random order" means the first 90 that have verdict files; excluded models are
+  skipped. A top-10 model already among them is counted once, so each Open LLM Leaderboard source has 99 models.
+- The run's memory guard allows down to 3 GB of free commit instead of 6 GB: the process's own CUDA context commits
+  about 6 GB. Free-RAM and GPU-temperature limits are unchanged.
