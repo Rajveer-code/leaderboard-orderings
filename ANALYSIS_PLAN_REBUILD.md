@@ -260,3 +260,36 @@ sensitivity analysis; the primary results stand.**
   xVerify with direct evidence. If both fall inside, xVerify's calibrated MATH-Hard share (11.6%) is reported as
   transport-checked beside the odds-bound share, and the paper states that the rule was applied before the check.
   Math-Verify's MATH-Hard results are unchanged either way.
+
+**A11, 2026-12-12, after A10 and before any proxy-reader result. The proxy reader (RQ3).**
+- Seen before this amendment: xVerify's and Math-Verify's verdicts on P14's 400 labelled answers and their error
+  rates there (P4 transport, A10); xVerify's verdicts on the 99 MATH-Hard models of T8. No per-model estimate of
+  human-judged accuracy for P14's 27 models has been computed in this rebuild.
+- Reader: xVerify-0.5B-I, the only LLM judge run here and the grader with the highest VerifyBench agreement
+  (T4: 0.8245). No other judge is measured: P4 transport and A10 show that VerifyBench error rates do not carry to
+  MATH-Hard, so VerifyBench agreement is a weak way to choose a reader for it, and the correction below is valid
+  whatever the reader's quality. Math-Verify is run as a second, rule-based reader.
+- Population: P14's audit frame, 35,613 responses of 27 models, each response's design cell rebuilt with P14's own
+  frame script (knowledgeshift scripts/62); the rebuilt counts equal `mathhard_frame.json` in all 84 cells.
+  xVerify grades every frame response as in A10 (the response P14 labelled, question, reference final answer).
+- Target: theta_m, the share of model m's frame responses that are right by the human reference (sympy;
+  indeterminate as incorrect, dropped as the sensitivity analysis).
+- Estimators, per model: E1 labels only (Hajek, design weights w = population / labels in the cell, within the
+  model's labelled responses); E2 reader only (the reader's mean over the model's frame responses); E3 Rogan-Gladen
+  with VerifyBench rates ((q - b) / (t - b), t and b the median-model rates P4 transport predicts, primary
+  calibration; point estimate only); E4 prediction-powered (E2 plus the model's Hajek mean of human label minus
+  reader verdict over its labelled responses); E5 as E4 with one rectifier pooled over all 27 models, the pooling
+  P14 used. Own code, because ppi_py assumes independent labels and this sample is stratified.
+- Uncertainty: 2,000 bootstrap resamples of labels within design cells, seed 20261211; reader verdicts are a census
+  and stay fixed. Ordering confidence for a pair is the share of resamples with theta_j > theta_k (ties against);
+  called at 0.975, as in section 3.
+- Outcomes: theta per model with 95% intervals; for the 351 pairs, the share called under E1, E4 and E5, and how many
+  calls contradict the reader's own order (E2) or each other; E3 against E4, and how many E3 values fall outside
+  [0, 1].
+- Evidence cost: second-phase Poisson subsamples of the 400 labels at expected budgets 50, 100 and 200, 100
+  subsamples each, weights w / pi. Proportional: pi = n / 400. Targeted: pi proportional to w times the standard
+  deviation of (label - verdict) among labelled responses in two groups, those where the reader disagrees with any
+  of the 2024 grader, the boxed grader (sympy) and Math-Verify, and the rest; capped at 1 with the excess spread
+  over the others. The targeted rule uses the labels to set pi, so it is reported as an upper bound on what
+  targeting can gain, not as a usable design. Outcome: share of pairs called under E4 (median, 2.5th and 97.5th
+  percentiles) and the mean interval width of theta.
