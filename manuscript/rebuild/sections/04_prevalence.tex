@@ -1,17 +1,19 @@
 \section{How often a grader change reverses an ordering}
 \label{sec:prevalence}
 
-Figure~\ref{fig:prevalence} shows the share of untied model pairs that two graders order oppositely. On MATH-Hard,
-the leaderboard's own version~1.0 extractor and Math-Verify reverse \RevMHEmOneMV\% of
+Swapping one grader for another on the same responses reverses many orderings on MATH-Hard and few on the other
+boards (Figure~\ref{fig:prevalence}). On MATH-Hard, the leaderboard's own version~1.0 extractor and Math-Verify
+reverse \RevMHEmOneMV\% of
 \UntiedMHEmOneMV{} untied pairs (95\% CI \RevLoMHEmOneMV--\RevHiMHEmOneMV, from 2,000 resamples of models), and
 \BeyondMHEmOneMV\% reverse with both gaps significant. The two extractor versions almost never disagree on an
 ordering (\RevMHEmOneEmTwo\%), and Math-Verify and xVerify disagree on \RevXVSMHMVXV\% of pairs in the xVerify
-sample. The large reversals separate the harness's two extractors from the other three graders: version~2.0 against Math-Verify reverses \RevMHEmTwoMV\%, while the boxed grader and Math-Verify reverse \RevMHBoxMV\% and the boxed grader and xVerify \RevXVSMHBoxXV\%. GSM8K boards are
-far more stable: the flexible grader reverses \RevGSMNatFlex\% of pairs on the Open LLM Leaderboard and
+sample. The large reversals separate the harness's two extractors from the other three graders: version~2.0 against
+Math-Verify reverses \RevMHEmTwoMV\%, while the boxed grader and Math-Verify reverse \RevMHBoxMV\% and the boxed
+grader and xVerify \RevXVSMHBoxXV\%. GSM8K boards are far more stable: the flexible grader reverses \RevGSMNatFlex\% of pairs on the Open LLM Leaderboard and
 \RevHGNatFlex\% on HELM. IFEval's strict and loose scores reverse \RevIFNatLoose\%.
 
 \paragraph{Where reversals come from (post hoc).} Two objections need answers: that the reversals are pairs too close
-to call, and that they only measure a poor original grader (amendment A17). On MATH-Hard, \AseventeenResolvedFrac\% of
+to call, and that they only reflect a poor original grader (amendment A17). Neither holds. On MATH-Hard, \AseventeenResolvedFrac\% of
 untied pairs have a gap the version~1.0 extractor resolves (paired test on items, unadjusted), and
 \AseventeenResolvedShare\% of those still reverse under Math-Verify. Nor is the extractor a poor grader on average: on the
 \TrMVLabels{} human-labelled responses it accepts \AseventeenVOneT{} of right answers and \AseventeenVOneB\% of wrong
@@ -32,17 +34,17 @@ Same responses throughout; only the grader changes. Comparisons are grouped by t
 \label{fig:prevalence}
 \end{figure}
 
-\paragraph{How large must grader error differ to explain a reversal?} For MATH-Hard reversals beyond noise, the
+\paragraph{How unequal must grader error be to explain a reversal?} For MATH-Hard reversals beyond noise, the
 label-free lower bound on $\Gamma$ has median \GammaMedMHEmOneMV{} and 90th percentile \GammaNinetyMHEmOneMV: at least
 one of the two graders makes errors whose odds differ between the two models by that factor.
 
 \paragraph{Stored verdicts mix graders.} The leaderboard re-scored its table when its grader changed, but not the
-per-sample verdicts it stores. Of the \MixedModels{} models in our MATH-Hard sample run before the February 2025
+per-sample verdicts it stores, which is what anyone recomputing scores would use. Of the \MixedModels{} models in our MATH-Hard sample run before the February 2025
 re-grade, \MixedRunBeforeSwitch{} carry version~1.0 verdicts and \MixedRunAfterSwitch{} version~2.0 verdicts, so
 \MixedShare\% of pairs compare models whose stored verdicts come from different graders. Scoring both models of every
 such pair with version~1.0 reverses their stored order in \MixedRevShare\% of them (95\% CI
 \MixedRevLo--\MixedRevHi): the version change itself moved few orderings, in line with the two extractors' near
-agreement. The published table was mixed only at its edges (amendment A13, post hoc). Among models run before the
+agreement. The published table itself was mixed for only a few models (amendment A13, post hoc). Among models run before the
 switch whose two grades differ, the last table before the re-grade showed the version~2.0 score for
 \MixedTableEarlyVTwo{} of \MixedTableEarlyDiffer{} and kept the version~1.0 score for \MixedTableEarlyVOne. Those rows
 make \MixedTablePairs{} mixed pairs in the table, of which \MixedTableRevShare\% (95\% CI

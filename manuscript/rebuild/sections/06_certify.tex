@@ -1,7 +1,12 @@
 \section{Which orderings survive}
 \label{sec:certify}
 
-\subsection{Does the certificate hold on models it has not seen?}
+This section first tests the calibration where the human ordering is known (Section~\ref{sec:heldout}) and whether it
+transports to the leaderboard (Section~\ref{sec:transport}). It then reports which orderings survive
+(Section~\ref{sec:certified}) and how many labels a calibration needs (Section~\ref{sec:evidence}).
+
+\subsection{Does the calibration hold on models it has not seen?}
+\label{sec:heldout}
 Before trusting calibrated confidence on a leaderboard, we test it where the truth is known. For every pair of
 VerifyBench models we calibrate on the other models, call the pair, and compare with the human ordering on the
 same items. With xVerify as the grader, \PfourXVCalled{} of \PfourXVPairs{} pairs are called and
@@ -11,26 +16,26 @@ just above the 5\% limit fixed in advance; raw Math-Verify scores get \PfourMVNa
 the plan's rule, Math-Verify's calibrated confidence is reported as failing, and for Math-Verify only the odds bound
 counts.
 
-\subsection{Does the calibration carry to the leaderboard?}
-Calibrated confidence uses VerifyBench's error \emph{levels} as well as their spread. The MATH-Hard audit lets us
-check the levels on leaderboard responses (Table~\ref{tab:transport}). Weighted by the audit design, Math-Verify
-accepts human-right answers at rate \TrMVT{} and human-wrong ones at \TrMVB\%; VerifyBench predicts
-\TrMVTPredLo--\TrMVTPredHi{} and \TrMVBPredLo--\TrMVBPredHi\% for 95\% of models. xVerify, run on the same
-\TrXVLabels{} responses, has rates \TrXVT{} and \TrXVB\% against predicted \TrXVTPredLo--\TrXVTPredHi{} and \TrXVBPredLo--\TrXVBPredHi\%. Every point
-estimate falls outside its range. Three do so clearly; Math-Verify's false-accept rate lies just below a range that is
-narrow because the model effect on that side is estimated near zero, and its interval covers the range. xVerify's false
-accepts are overstated by VerifyBench by more than an order of magnitude. VerifyBench's responses come from other models, prompts and benchmarks, and the error levels measured
-there do not describe the leaderboard's responses. By the plan's rule, calibrated confidence is not used on MATH-Hard, and MATH-Hard results rest on the odds
-bound alone. (The xVerify check was added after the Math-Verify result was known and is labelled post hoc.)
+\subsection{Does the calibration transport to the leaderboard?}
+\label{sec:transport}
+Calibrated confidence uses VerifyBench's error \emph{levels} as well as their spread, so we check the levels on the
+MATH-Hard audit's human-labelled responses, graded by both Math-Verify and xVerify (Table~\ref{tab:transport}). The
+levels do not transport. For both graders and both error sides, the design-weighted rate falls outside the range
+VerifyBench predicts for 95\% of models. Three of the four do so clearly; Math-Verify's false-accept rate lies just below a range that is
+narrow because the model effect on that side is estimated near zero, and its interval covers the range. VerifyBench overstates
+xVerify's false-accept rate by more than an order of magnitude. VerifyBench's responses come from other models,
+prompts and benchmarks, and the error levels measured there do not describe the leaderboard's responses. By the
+plan's rule, calibrated confidence is not used on MATH-Hard, and MATH-Hard results rest on the odds bound alone. (The xVerify check was added after the Math-Verify result was known and is labelled post hoc.)
 
-\paragraph{Does the spread carry over? (post hoc)} The odds bound still borrows VerifyBench's spread of error across
-models, so we test that too (amendment A15). Without labels: when Math-Verify and xVerify order a pair oppositely, both
-beyond noise, and the weaker of the two orderings is stronger than the larger $\Gcal$, one grader must exceed its own
-bound. No board has such a pair (\AfifteenMHProven{} on MATH-Hard), so transport is not contradicted, though the test is
-weak: such a violation could be detected on at most \AfifteenMHDetect\% of pairs. With labels: on the \AelevenModels{} audit models,
-the odds bound certifies \AfifteenXVCert{} pairs under xVerify and \AfifteenMVCert{} under Math-Verify, the valid label
-bounds of Section~\ref{sec:reader} contradict \AfifteenXVContra{} and \AfifteenMVContra, and the labels' point estimates
-agree in direction with \AfifteenXVAgreeShare\% and \AfifteenMVAgreeShare\% of the certified pairs, against
+\paragraph{Does the spread transport? (post hoc)} The odds bound needs only the spread, so the failure of the levels
+does not settle it; we test the spread too (amendment A15), first without labels and then with them. Without labels:
+if Math-Verify and xVerify order a pair oppositely, both beyond noise, and the smaller of the two score odds ratios
+exceeds the larger $\Gcal$, then one grader must break its own bound. No board has such a pair (\AfifteenMHProven{} on
+MATH-Hard), so transport is not contradicted, but the test is weak: it could detect a violation on at most
+\AfifteenMHDetect\% of pairs. With labels: on the \AelevenModels{} audit models, the odds bound certifies
+\AfifteenXVCert{} pairs under xVerify and \AfifteenMVCert{} under Math-Verify. The label bounds of
+Section~\ref{sec:reader}, which are valid but wide, contradict \AfifteenXVContra{} and \AfifteenMVContra{} of them, and
+the labels' point estimates agree in direction with \AfifteenXVAgreeShare\% and \AfifteenMVAgreeShare\% of the certified pairs, against
 \AfifteenXVUncAgreeShare\% and \AfifteenMVUncAgreeShare\% of the uncertified ones.
 
 \begin{table}[t]
@@ -51,18 +56,19 @@ xVerify & \TrXVT{} [\TrXVTLo, \TrXVTHi] & \TrXVTPredLo--\TrXVTPredHi & \TrXVB{} 
 \end{table}
 
 \subsection{Certified orderings}
-Table~\ref{tab:certified} gives, for each board, the share of all model pairs that survive. The odds-bound column
-needs only $\Gcal$ (\GammaCalMHMV{} for Math-Verify, \GammaCalMHXV{} for xVerify); the calibrated column also needs
-the levels and is shown only where it passed validation and was not contradicted by the transport check. On
-MATH-Hard, \GammaRuleMHXV\% of pairs survive under xVerify and \GammaRuleMHMV\% under Math-Verify. On the GSM8K
+\label{sec:certified}
+The odds bound certifies fewer than half of the pairs on every board except OLL GSM8K under xVerify, and no ordering
+at the top of any board (Table~\ref{tab:certified}). The odds-bound column needs only $\Gcal$ (\GammaCalMHMV{} for
+Math-Verify, \GammaCalMHXV{} for xVerify); the calibrated column also needs the levels and is shown only where it
+passed held-out validation and was not contradicted by the transport check. On MATH-Hard, \GammaRuleMHXV\% of pairs survive under xVerify and \GammaRuleMHMV\% under Math-Verify. On the GSM8K
 boards and HELM MATH, xVerify's calibrated confidence calls \CalledHMXV--\CalledHGXV\% of pairs; this assumes that
 VerifyBench's levels carry to those boards, which we cannot check because no human labels exist for them. At the top
 of every board, where readers look, the evidence is thinnest. Of the nine adjacent pairs in each native top~10, the
 odds bound certifies none on any board for either grader (for MATH-Hard, \TopRuleMHMV{} under Math-Verify and
 \TopRuleMHXV{} under xVerify), and calibrated confidence calls none in the published order.
 
-Each certificate is a per-pair statement: $\Gcal$ bounds a random pair's error odds ratios with probability 0.975, so
-up to about 2.5\% of pairs may exceed it (amendment A16, post hoc). Holding for every pair of a board at once needs the
+These certificates hold pair by pair, not for a whole board at once: $\Gcal$ bounds a random pair's error odds ratios
+with probability 0.975, so up to about 2.5\% of pairs may exceed it (amendment A16, post hoc). Holding for every pair of a board at once needs the
 largest ratio among all its models, $\Gamma_{\textrm{sim}}$ (\AsixteenMVMHGammaSim{} for Math-Verify and
 \AsixteenXVMHGammaSim{} for xVerify on MATH-Hard), and Bonferroni limits on the score odds ratios. Simultaneous
 certificates cover \AsixteenMVMHShare\% of MATH-Hard pairs under Math-Verify and \AsixteenXVMHShare\% under xVerify, at
@@ -89,6 +95,7 @@ HELM MATH & \GammaRuleHMMV & -- & \GammaRuleHMXV & \CalledHMXV{} [\CalledLoHMXV,
 \end{table}
 
 \subsection{How many labels does a calibration need?}
+\label{sec:evidence}
 $\Gcal$ is estimated from labelled models, so its error depends on the size of the audit. We recalibrated on random
 subsets of VerifyBench: $k$ models with $L$ labels each, 100 subsets per setting (Figure~\ref{fig:evidence}). Small
 audits mostly \emph{understate} how much error varies. With 5 models and 10 labels each, the median $\Gcal$ for

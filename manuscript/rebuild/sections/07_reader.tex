@@ -1,11 +1,13 @@
 \section{Evidence from the leaderboard itself}
 \label{sec:reader}
 
-VerifyBench bounds how much grader error varies between models but, as Section~\ref{sec:certify} showed, not how
-large it is on a given leaderboard. The MATH-Hard audit measures it there, but holds only
+VerifyBench measures the spread of grader error but, as Section~\ref{sec:certify} showed, not its level on a given
+leaderboard. The MATH-Hard audit measures it there, but holds only
 \AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels per model. We therefore combine the two kinds of evidence: a
 grader, now used as a \emph{reader}, gives a verdict on every response, and the audit's labels correct it. The design
-was fixed in amendment A11 before any result.
+was fixed in amendment A11 before any result. The section shows that corrections with VerifyBench's error rates fail
+model by model, that the audit's labels change orderings but, with valid intervals, call almost none, and that the
+order of the models is then decided by the spread one assumes.
 
 \paragraph{Estimators.} For each of the \AelevenModels{} audit models we estimate human accuracy on its responses in
 the audit's population (\AelevenFrame{} responses in all), with xVerify as the reader and Math-Verify as a second
@@ -36,9 +38,10 @@ of the \AelevenXVLabels{} labelled responses, but where it errs the error matter
 pairs against xVerify's own order. Of the \AelevenXVPairs{} pairs, labels alone (E1) call \AelevenXVCalledEOne, E4
 \AelevenXVCalledEFour{} and the pooled rectifier (E5) \AelevenXVCalledEFive; E1 and E4 disagree in direction on
 \AelevenXVEfourVsEoneOpposite{} pair. E5 calls almost every pair only because it assumes one error rate for all
-models, which Section~\ref{sec:heterogeneity} rejects.
+models, which Section~\ref{sec:heterogeneity} rejects. These are the pre-specified counts; the next paragraph shows
+that the intervals behind them are too narrow.
 
-\paragraph{But the audit certifies almost no ordering (post hoc).} The resampling intervals behind these counts are
+\paragraph{But valid intervals call almost no ordering (post hoc).} The resampling intervals behind these counts are
 too narrow (amendments A12 and A14, added after the counts were seen). For \AelevenXVDegenerateEFour{} models no
 labelled response disagrees with xVerify, so E4's correction is zero in every resample and its interval has zero
 width (open circles in Figure~\ref{fig:reader}); the same holds for E1 on the \AelevenXVDegenerateEOne{} models whose
@@ -62,19 +65,20 @@ E5 assumes it does not vary. An empirical-Bayes estimator between them, E6, shri
 pooled one by how much error is expected to vary (amendment A18). With VerifyBench's spread carried to the audit's error
 levels, a model's correction varies by about \AeighteenXVTransTau{} accuracy points, the correction is almost fully
 pooled, and E6 orders \AeighteenXVTransCalled{} of the \AelevenXVPairs{} pairs (\AeighteenXVTransShare\%), none against
-xVerify's order. Estimated from the \AelevenXVLabels{} labels alone, the spread is estimated at \AeighteenXVAuditTau{} points, so E6 becomes E5, with
-intervals of zero width again. The labels fix the level of grader error; the order of the models is then decided by the
+xVerify's order. The \AelevenXVLabels{} labels alone put the spread at \AeighteenXVAuditTau{} points, so E6 becomes
+E5, with intervals of zero width again. The labels fix the level of grader error; the order of the models is then decided by the
 assumed spread, which the labels cannot estimate at this size and which Section~\ref{sec:certify}'s checks do not
 contradict.
 
-\paragraph{Where labels should go.} Subsampling the audit shows the same gap. Proportional subsamples of 50 and 200
+\paragraph{Where labels should go.} Subsampling the audit shows the same gap between resampling and valid intervals,
+and shows where labels help most. Proportional subsamples of 50 and 200
 expected labels give E4 a median \AelevenXVPropFiftyShare\% and \AelevenXVPropTwoHundredShare\% of pairs called, and
 targeting labels at responses where xVerify disagrees with a rule-based grader raises these to
 \AelevenXVTargFiftyShare\% and \AelevenXVTargTwoHundredShare\% (an upper bound, since the targeting uses the labels).
 Under the conservative count the four settings call \AelevenXVPropFiftyCons\%, \AelevenXVPropTwoHundredCons\%,
 \AelevenXVTargFiftyCons\% and \AelevenXVTargTwoHundredCons\%, and with valid bounds no subsample in any setting calls
 a pair. Labels from the leaderboard itself are the only evidence
-in this paper that fixes the level of grader error, and a reader carries them to every response; certifying
+in this paper that fixes the level of grader error, and a reader carries them to every response; settling
 orderings model by model needs more of them per model than a \AelevenXVLabels-response audit holds, placed where the reader can
 be wrong.
 

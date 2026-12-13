@@ -1,35 +1,49 @@
 \section{Setting}
 \label{sec:setting}
 
+The study has four steps, one per results section. We grade the responses that leaderboards already store with
+several graders and count the model pairs that two graders order oppositely (Section~\ref{sec:prevalence}). Against
+human labels, we test whether each grader's error depends on the model whose responses it grades
+(Section~\ref{sec:heterogeneity}). We then certify the orderings that no plausible difference in grader error could
+reverse (Section~\ref{sec:certify}), and ask what human labels from the leaderboard itself add
+(Section~\ref{sec:reader}). This section defines the quantities and rules those steps use.
+
 A benchmark has items $i = 1, \dots, n$ and a model $m$ gives one response to each. A human reference label
 says whether a response is right, $Y^*_{mi} \in \{0, 1\}$; Section~\ref{sec:data} describes how each pool of labels
-was made. A grader $g$ returns a verdict
-$V^g_{mi} \in \{0, 1\}$, and the model's score is $q^g_m = n^{-1} \sum_i V^g_{mi}$. The target is the human
-accuracy $A_m = n^{-1} \sum_i Y^*_{mi}$. Grader error is described by two rates per model,
+was made. A grader $g$ returns a verdict $V^g_{mi} \in \{0, 1\}$, and the model's score is
+$q^g_m = n^{-1} \sum_i V^g_{mi}$. The target is the human accuracy $A_m = n^{-1} \sum_i Y^*_{mi}$. Grader error is
+described by two rates per model,
 \begin{equation}
   t_m = P(V = 1 \mid Y^* = 1, m), \qquad b_m = P(V = 1 \mid Y^* = 0, m),
 \end{equation}
-the probability of accepting a right and a wrong answer. Then $q_m = A_m t_m + (1 - A_m) b_m$. When every model
-has the same $t$ and $b$ with $t > b$, $q$ is increasing in $A$ and the grader preserves every ordering; when $t_m$ and $b_m$
-differ between models, a grader can reverse $A_j > A_k$.
+the probabilities of accepting a right answer and a wrong one. Then $q_m = A_m t_m + (1 - A_m) b_m$. When every model
+has the same $t$ and $b$ with $t > b$, $q$ increases with $A$ and the grader preserves every ordering. When $t_m$ and
+$b_m$ differ between models, a grader can reverse $A_j > A_k$. How much they differ is what this paper is about.
 
 \paragraph{Reversals.} For graders $g$ and $h$, a pair $(j, k)$ is \emph{reversed} when $q^g_j > q^g_k$ and
 $q^h_j < q^h_k$. Pairs tied under either grader are excluded from the share and reported beside it. A reversal is
 \emph{beyond noise} when both score gaps are significant by a paired $z$-test on items, two-sided at 0.05 with a
 Bonferroni correction over all pairs and both graders.
 
-\paragraph{The odds bound.} Write the error odds ratio of two models as
+\paragraph{The odds bound.} The bound answers one question: how unequal would grader error have to be between two
+models to reverse their ordering? Write the error odds ratio of two models as
 $\Gamma_{jk} = \max\{ \mathrm{odds}(t_j)/\mathrm{odds}(t_k), \mathrm{odds}(b_j)/\mathrm{odds}(b_k), \text{and
 reciprocals} \}$. If $\Gamma_{jk} \le \Gamma$ and the grader is better than chance, then a score odds ratio
 $\mathrm{odds}(q_j)/\mathrm{odds}(q_k) > \Gamma$ implies $A_j > A_k$. This is the odds-scale form of a sensitivity
-bound for differential measurement error~\citep[Theorem 1]{vanderweele2018differential}. When two graders order a
-pair oppositely, at least one of them has $\Gamma_{jk}$ no smaller than the smaller of the two score odds ratios;
-we call this the \emph{label-free} lower bound, since it needs no human labels.
+bound for differential measurement error~\citep[Theorem 1]{vanderweele2018differential}. We \emph{certify} an
+ordering when the paired lower 97.5\% limit of its score odds ratio exceeds a calibrated value $\Gcal$, defined
+below. When two graders order a pair oppositely, at least one of them has $\Gamma_{jk}$ no smaller than the smaller
+of the two score odds ratios; we call this the \emph{label-free} lower bound, since it needs no human labels.
 
-\paragraph{Calibration.} For each grader and each error side, we model
-$\mathrm{logit}\, P(\text{accept} \mid m, a) = \mu_a + \sigma z_m$ with answer type $a$ and $z_m \sim N(0, 1)$,
-fitted by maximum likelihood to human-labelled responses. For a random pair of models, both error odds ratios stay
-below $\Gcal = \exp(\sqrt{2}\, z_{0.9875} \max(\sigma_t, \sigma_b))$ with probability at least 0.975.
-\emph{Calibrated confidence} in $A_j > A_k$ is the share of 2,000 draws in which it holds, where each draw refits
-the model on resampled labelled models, gives every leaderboard model its own error rates, redraws its score and
-solves for $A$. An ordering is \emph{called} at confidence 0.975 or more; undefined draws and ties count against.
+\paragraph{Calibration.} $\Gcal$ has to come from human labels on other models. We describe each grader's error by
+its \emph{level}, the typical error rate, and its \emph{spread}, how far models depart from that level. For each grader
+and each error side, we model $\mathrm{logit}\, P(\text{accept} \mid m, a) = \mu_a + \sigma z_m$ with answer type $a$
+and $z_m \sim N(0, 1)$, fitted by maximum likelihood to human-labelled responses: $\mu_a$ sets the level and $\sigma$
+the spread. For a random pair of models, both error odds ratios stay below
+$\Gcal = \exp(\sqrt{2}\, z_{0.9875} \max(\sigma_t, \sigma_b))$ with probability at least 0.975, so a certificate needs
+the spread only. A second rule uses the level as well. \emph{Calibrated confidence} in $A_j > A_k$ is the share of
+2,000 draws in which it holds, where each draw refits the model on resampled labelled models, gives every leaderboard
+model its own error rates, redraws its score and solves for $A$. An ordering is \emph{called} at confidence 0.975 or
+more; undefined draws and ties count against. Both rules assume that the level and spread measured on labelled
+models describe the leaderboard's responses; we say they \emph{transport}, and Section~\ref{sec:certify} tests
+whether they do.

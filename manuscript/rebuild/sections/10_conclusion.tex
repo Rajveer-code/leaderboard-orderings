@@ -1,0 +1,20 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+A change of grader reverses many leaderboard orderings, and how often a grader errs does not predict which ones.
+Grader error differs from model to model, so an ordering survives only when its score gap is larger than that
+difference could produce. Measured this way, xVerify's certificate keeps \GammaRuleMHXV\% of MATH-Hard pairs and no
+adjacent pair in any top~10, and labels from the leaderboard itself fix the level of grader error without settling
+the order of the models.
+
+The results suggest three practices for leaderboards. Store each grader's per-sample verdicts with the grader's
+version, so that scores can be recomputed with a single grader (Section~\ref{sec:prevalence}). Report which orderings are
+certified, beside the ranks (Section~\ref{sec:certify}); the released verdicts and the \texttt{flipbudget certify}
+command provide both for the boards studied here. Spend human labels on many models and on the responses where graders
+disagree (Sections~\ref{sec:certify} and~\ref{sec:reader}), because the spread of grader error, not its level, decides
+which orderings survive. Measuring that spread on a leaderboard's own responses, at a cost a leaderboard can bear,
+is the open problem.
+
+\section*{Use of AI tools}
+The experiments, code and text of this paper were produced with AI coding agents under the author's direction. The
+author is responsible for every claim; every number is generated from a released result file.
