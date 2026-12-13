@@ -408,3 +408,31 @@ label corrections.**
   These are empirical-Bayes intervals, not valid certificates; the paper reports them as estimates under partial
   pooling, beside E4 (valid) and E5 (equal error). xVerify as reader, indeterminate answers counted wrong; Math-Verify
   and dropped indeterminates as sensitivity.
+
+**A19, 2026-12-14, release, no new inferential result: verdict dataset and a certify command.**
+- Dataset: for each source of Figure 1 (MATH-Hard, IFEval, OLL GSM8K, HELM GSM8K, HELM MATH), one row per analysed
+  model and item with each grader's verdict (1 accepted, 0 rejected, -1 not graded: timeout or unparsed output, which
+  the paper counts as rejected), plus xVerify for the xVerify sample. Model and item identifiers only: no prompts,
+  responses or reference answers. IndiaFinBench is left out.
+- Command: `flipbudget certify` reads a long file (model, item, verdict) for one grader and writes, for every pair,
+  both scores, the lower 97.5% limit of the log score odds ratio, the tipping-point Gamma (the largest Gamma at which
+  the pair is still certified: exp of that limit, 1 when it is not positive), and whether it is certified at the
+  chosen Gamma (Gamma_cal of Math-Verify or xVerify, or a number). An option uses the Bonferroni limit of A16.
+- Release rule: before any upload, the exported files must reproduce exactly every reversal share of Figure 1
+  (p2_reversals.json) and every per-pair certified share of Table 3, and the command must reproduce Table 3's per-pair
+  shares. Upload to the Hugging Face Hub waits for the author's approval at the arXiv posting.
+
+**A20, 2026-12-14, post hoc: after the Section 5 result (P1) was seen; no A20 result seen. Can label noise explain
+Section 5?**
+- Concern: when Math-Verify, the boxed grader and xVerify all reject an answer VerifyBench's annotators called right,
+  the label may be what is wrong, and label errors may differ by model.
+- (a) Split verdicts. On human-right answers, the event that the three graders split (at least one accepts and at
+  least one rejects). A mislabelled answer, being wrong, is accepted by a grader only through a false accept, so split
+  events come mainly from grader error. Same homogeneity test as P1 (answer types as strata, 10,000 null draws), seed
+  20261214. If p < 0.05, label noise alone does not explain why grader error differs across models.
+- (b) Tipping point. The number of P1's 125 events that must be label errors (removed from events and trials) for
+  P1's p-value to reach 0.05, found greedily: each step removes the event whose removal lowers the statistic most;
+  p from 10,000 null draws with the same seed at every step. Greedy removal gives an upper bound on the fewest
+  errors needed, so it measures fragility: it is reported as the number of well-placed label errors that suffice.
+- (c) The paper states VerifyBench's labelling procedure (two annotators per response, a third resolving
+  disagreements) and the authors' own caveat about annotation bias.
