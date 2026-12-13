@@ -310,3 +310,44 @@ sensitivity analysis; the primary results stand.**
   resamples as in A11, so the A11 numbers are reproduced unchanged.
 - The A11 shares stay the pre-specified result. The paper reports the conservative shares beside them, labelled
   post hoc, and does not state an A11 called share without its conservative counterpart.
+
+**A13, 2026-12-13, post hoc: written after the check below was run. The published table and the mixed board.**
+- What was seen: Amendment A4 described the MATH-Hard column before the February 2025 re-grade as a board of mixed
+  graders, from the per-sample files stored for each run: runs before 2024-10-30 carry version 1.0 verdicts, runs
+  from 2024-11-06 carry version 2.0. A check run on 2026-12-13 against the published summary table
+  (open-llm-leaderboard/contents at revision 9e16a3296a, the last before the re-grade, column "MATH Lvl 5") found
+  that the table had been re-scored: among sampled models run before the switch whose two grades differ, the table
+  shows the version 2.0 score for 108 of 116 and the version 1.0 score for 8. Hugging Face announced in December
+  2024 that the extractor fix was applied to existing results.
+- Change: `scripts/rb_p2_mixed_board.py` also reports, for every sampled model run before the re-grade, whether the
+  published score equals its version 1.0 or version 2.0 score (absolute difference below 0.01 points; models whose
+  two grades are equal match neither). Published-table mixed pairs: pairs in which one model's published score is
+  its version 1.0 score and the other's is its version 2.0 score. Reported: the counts above, the number of
+  published-table mixed pairs, and the share of them whose published order reverses when both models get version
+  2.0 (bootstrap over models as in A4).
+- The A4 numbers stay and are reported as what a re-analysis of the stored per-sample files gets, not as the
+  published table. The paper stops saying that the published column mixed graders by run date, except for the
+  residue of rows that kept the old score.
+
+**A14, 2026-12-13, post hoc: after the A11 and A12 results were seen; no A14 result seen. Valid intervals for
+models with few labels.**
+- Why: A11's resampling intervals have zero width for models whose labels show no disagreement with the reader
+  (E4) or are all equal (E1); A12's conservative count drops those models instead of giving them a valid interval.
+  Prediction-powered inference allows any valid interval for the rectifier (Angelopoulos et al. 2023, Theorem 1),
+  and the reader's mean is a census here, so it carries no sampling error.
+- Method, per model m, over its labelled responses with design weights w: Kish effective size
+  n_m = (sum w)^2 / sum w^2. For E4, the rectifier is p+ - p-, with p+ and p- the weighted shares of labelled
+  responses with label 1 and verdict 0, and label 0 and verdict 1. Each share gets a one-sided Clopper-Pearson
+  bound computed from the beta distribution with n_m trials and n_m times the share as successes (the
+  effective-size form used for survey proportions with few positives). A lower bound on the rectifier is
+  (lower p+) - (upper p-); an upper bound is (upper p+) - (lower p-). E4 bounds = reader mean plus rectifier
+  bounds. For E1, the same Clopper-Pearson bounds on the weighted share of labels equal to 1.
+- Call rule: j is called ahead of k when the lower bound for j exceeds the upper bound for k, each bound one-sided
+  at level 0.0125 (so the call errs with probability at most 0.025, the A11 level; the two shares inside an E4
+  bound get 0.00625 each). Simultaneous version: the same rule with 0.025 divided by the 351 pairs.
+- Reported for E1 and E4, both readers and both treatments of indeterminate answers: pairs called per pair and
+  simultaneously, calls against the reader's order, and opposite calls between E1 and E4. For each evidence-cost
+  setting, the median and 2.5th and 97.5th percentiles of the share called under the per-pair rule, computed on the
+  same subsamples as A11 (no extra random draws, so A11 and A12 numbers are reproduced unchanged).
+- The paper reports the A14 count as the valid version of the A11 call, beside the A11 and A12 counts, labelled post
+  hoc. E5 and E3 are unchanged.
