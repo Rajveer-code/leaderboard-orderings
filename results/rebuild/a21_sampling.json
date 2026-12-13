@@ -1,0 +1,164 @@
+{
+ "config": {
+  "gamma_cal": {
+   "mathverify": 5.317935098198566,
+   "xverify": 3.5602968540368716
+  },
+  "gamma_upper": {
+   "mathverify": null,
+   "xverify": 10.776486687275026
+  }
+ },
+ "oll_v2_mathhard/mathverify": {
+  "models": 397,
+  "items": 1324,
+  "pairs": 78606,
+  "separable_share": 0.8465893188815103,
+  "certified_share": 0.2892145637737577,
+  "kept_of_separable": 0.34162321366853504,
+  "certified_share_at_upper": null,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 8,
+   "separable_grader": 8,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 1,
+   "adjacent_certified": 0
+  }
+ },
+ "oll_v1_gsm8k/mathverify": {
+  "models": 383,
+  "items": 1319,
+  "pairs": 73153,
+  "separable_share": 0.8764370565800446,
+  "certified_share": 0.4154170027203259,
+  "kept_of_separable": 0.47398384128271515,
+  "certified_share_at_upper": null,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 17,
+   "separable_grader": 16,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 1,
+   "adjacent_certified": 0
+  }
+ },
+ "helm_lite_gsm/mathverify": {
+  "models": 94,
+  "items": 1000,
+  "pairs": 4371,
+  "separable_share": 0.9121482498284146,
+  "certified_share": 0.3202928391672386,
+  "kept_of_separable": 0.3511412089290193,
+  "certified_share_at_upper": null,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 12,
+   "separable_grader": 13,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 0,
+   "adjacent_certified": 0
+  }
+ },
+ "helm_lite_math/mathverify": {
+  "models": 94,
+  "items": 437,
+  "pairs": 4371,
+  "separable_share": 0.8821779913063372,
+  "certified_share": 0.303363074811256,
+  "kept_of_separable": 0.34387966804979253,
+  "certified_share_at_upper": null,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 21,
+   "separable_grader": 24,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 2,
+   "adjacent_certified": 0
+  }
+ },
+ "oll_v2_mathhard/xverify": {
+  "models": 90,
+  "items": 1324,
+  "pairs": 4005,
+  "separable_share": 0.8559300873907616,
+  "certified_share": 0.38377028714107364,
+  "kept_of_separable": 0.4483663943990665,
+  "certified_share_at_upper": 0.12559300873907617,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 8,
+   "separable_grader": 20,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 3,
+   "adjacent_certified": 0
+  }
+ },
+ "oll_v1_gsm8k/xverify": {
+  "models": 90,
+  "items": 1319,
+  "pairs": 4005,
+  "separable_share": 0.9328339575530586,
+  "certified_share": 0.5538077403245942,
+  "kept_of_separable": 0.5936830835117773,
+  "certified_share_at_upper": 0.317852684144819,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 17,
+   "separable_grader": 13,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 1,
+   "adjacent_certified": 0
+  }
+ },
+ "helm_lite_gsm/xverify": {
+  "models": 94,
+  "items": 1000,
+  "pairs": 4371,
+  "separable_share": 0.9169526424159231,
+  "certified_share": 0.4506977808281858,
+  "kept_of_separable": 0.49151696606786427,
+  "certified_share_at_upper": 0.20132692747654998,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 12,
+   "separable_grader": 16,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 0,
+   "adjacent_certified": 0
+  }
+ },
+ "helm_lite_math/xverify": {
+  "models": 94,
+  "items": 437,
+  "pairs": 4371,
+  "separable_share": 0.8750857927247769,
+  "certified_share": 0.39327385037748797,
+  "kept_of_separable": 0.44941176470588234,
+  "certified_share_at_upper": 0.18165179592770533,
+  "top": {
+   "models": 10,
+   "pairs": 45,
+   "separable_native": 21,
+   "separable_grader": 25,
+   "certified": 0,
+   "adjacent_separable_native": 0,
+   "adjacent_separable_grader": 1,
+   "adjacent_certified": 0
+  }
+ }
+}
