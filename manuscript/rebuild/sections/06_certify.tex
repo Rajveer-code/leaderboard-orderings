@@ -78,12 +78,26 @@ $\Gcal$, \AtwentyoneGammaUpXV, the odds bound keeps \AtwentyoneUpMHXV\% of MATH-
 \GammaRuleMHXV\% (amendment A22, post hoc; Table~\ref{tab:certified}). For Math-Verify the labels set no upper limit at
 all: it accepts so few wrong answers that the spread of its false accepts is not identified.
 
+The shares also depend on which models $\Gcal$ is measured on. We repeated the calibration on VAR, a second set of
+human labels from other models (amendment A23, with its reading fixed before the results). By that reading the spread
+of false rejects does not replicate for either grader (Table~\ref{tab:var}). For Math-Verify the miss is narrow, VAR's
+estimate falling just below VerifyBench's interval, and $\Gcal$ drops from \GammaCalMHMV{} to \AtwentythreeGammaMV, so
+the odds bound keeps slightly more pairs. For xVerify the two intervals do not overlap: $\Gcal$ rises to
+\AtwentythreeGammaXV{} and the bound keeps almost nothing. Calibrated on both label sets, xVerify's certificate keeps
+\AtwentythreeCertPoolMinXV--\AtwentythreeCertPoolMaxXV\% of pairs instead of
+\AtwentythreeCertVBMinXV--\AtwentythreeCertVBMaxXV\% (\AtwentythreeCertPoolMHXV\% of MATH-Hard pairs), and
+\AtwentythreeCertPoolUpMinXV--\AtwentythreeCertPoolUpMaxXV\% at the upper 95\% limit of that $\Gcal$,
+\AtwentythreePoolGammaUpXV. VAR alone sets no upper limit for either grader, and neither does the pooled fit for
+Math-Verify. The
+certificate is calibrated on a population of models, and it holds for a leaderboard only as far as the leaderboard's
+models resemble that population.
+
 These certificates hold pair by pair, not for a whole board at once: $\Gcal$ bounds a random pair's error odds ratios
 with probability 0.975, so up to about 2.5\% of pairs may exceed it (amendment A16, post hoc). Holding for every pair of a board at once needs the
 largest ratio among all its models, $\Gamma_{\textrm{sim}}$ (\AsixteenMVMHGammaSim{} for Math-Verify and
 \AsixteenXVMHGammaSim{} for xVerify on MATH-Hard), and Bonferroni limits on the score odds ratios. Simultaneous
 certificates cover \AsixteenMVMHShare\% of MATH-Hard pairs under Math-Verify and \AsixteenXVMHShare\% under xVerify, at
-most \AsixteenXVGSMShare\% on any board, and no adjacent pair in any top~10.
+most \AsixteenXVGSMShare\% on any board, and, like the pairwise certificates, none in any top~10.
 
 \begin{table}[t]
 \centering
@@ -104,6 +118,31 @@ OLL v2 MATH-Hard & \AtwentyoneSepMHMV & \GammaRuleMHMV & \AtwentyoneSepMHXV & \G
 OLL v1 GSM8K & \AtwentyoneSepGSMMV & \GammaRuleGSMMV & \AtwentyoneSepGSMXV & \GammaRuleGSMXV & \AtwentyoneUpGSMXV & \CalledGSMXV{} [\CalledLoGSMXV, \CalledHiGSMXV] \\
 HELM GSM8K & \AtwentyoneSepHGMV & \GammaRuleHGMV & \AtwentyoneSepHGXV & \GammaRuleHGXV & \AtwentyoneUpHGXV & \CalledHGXV{} [\CalledLoHGXV, \CalledHiHGXV] \\
 HELM MATH & \AtwentyoneSepHMMV & \GammaRuleHMMV & \AtwentyoneSepHMXV & \GammaRuleHMXV & \AtwentyoneUpHMXV & \CalledHMXV{} [\CalledLoHMXV, \CalledHiHMXV] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Spread of grader error across models ($\hat\sigma$ on the logit scale, with 95\% interval), the $\Gcal$ it
+implies, and the share of pairs the odds bound certifies (\%, lowest to highest of the four boards in
+Table~\ref{tab:certified}), by the human labels used for calibration. VerifyBench: \PoneModels{} models, answer types
+as strata. VAR: \AtwentythreeModels{} models, benchmarks as strata. Both: the two sets stacked, each keeping its own
+models and strata (amendment A23).}
+\label{tab:var}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Grader & Labels & False rejects & False accepts & $\Gcal$ & Certified \\
+\midrule
+Math-Verify & VerifyBench & \AtwentythreePoneMVSigmaT{} [\AtwentythreePoneMVSigmaTLo, \AtwentythreePoneMVSigmaTHi] & \AtwentythreePoneMVSigmaB{} [\AtwentythreePoneMVSigmaBLo, \AtwentythreePoneMVSigmaBHi] & \GammaCalMHMV & \AtwentythreeCertVBMinMV--\AtwentythreeCertVBMaxMV \\
+ & VAR & \AtwentythreeMVSigmaT{} [\AtwentythreeMVSigmaTLo, \AtwentythreeMVSigmaTHi] & \AtwentythreeMVSigmaB{} [\AtwentythreeMVSigmaBLo, \AtwentythreeMVSigmaBHi] & \AtwentythreeGammaMV & \AtwentythreeCertVarMinMV--\AtwentythreeCertVarMaxMV \\
+ & Both & \AtwentythreePoolMVSigmaT{} [\AtwentythreePoolMVSigmaTLo, \AtwentythreePoolMVSigmaTHi] & \AtwentythreePoolMVSigmaB{} [\AtwentythreePoolMVSigmaBLo, \AtwentythreePoolMVSigmaBHi] & \AtwentythreePoolGammaMV & \AtwentythreeCertPoolMinMV--\AtwentythreeCertPoolMaxMV \\
+\midrule
+xVerify & VerifyBench & \AtwentythreePoneXVSigmaT{} [\AtwentythreePoneXVSigmaTLo, \AtwentythreePoneXVSigmaTHi] & \AtwentythreePoneXVSigmaB{} [\AtwentythreePoneXVSigmaBLo, \AtwentythreePoneXVSigmaBHi] & \GammaCalMHXV & \AtwentythreeCertVBMinXV--\AtwentythreeCertVBMaxXV \\
+ & VAR & \AtwentythreeXVSigmaT{} [\AtwentythreeXVSigmaTLo, \AtwentythreeXVSigmaTHi] & \AtwentythreeXVSigmaB{} [\AtwentythreeXVSigmaBLo, \AtwentythreeXVSigmaBHi] & \AtwentythreeGammaXV & \AtwentythreeCertVarMinXV--\AtwentythreeCertVarMaxXV \\
+ & Both & \AtwentythreePoolXVSigmaT{} [\AtwentythreePoolXVSigmaTLo, \AtwentythreePoolXVSigmaTHi] & \AtwentythreePoolXVSigmaB{} [\AtwentythreePoolXVSigmaBLo, \AtwentythreePoolXVSigmaBHi] & \AtwentythreePoolGammaXV & \AtwentythreeCertPoolMinXV--\AtwentythreeCertPoolMaxXV \\
 \bottomrule
 \end{tabular}
 \end{table}

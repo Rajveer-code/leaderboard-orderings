@@ -37,7 +37,8 @@ measure.
   \AseventeenTwoMed\% of untied pairs; Section~\ref{sec:prevalence}).
   \item \textbf{Grader error depends on the model.} Against VerifyBench's human labels~\citep{yan2026verifybench},
   the rate at which three graders all reject a right answer varies across \PoneModels{} models beyond what answer type
-  explains ($p\PoneP$; Section~\ref{sec:heterogeneity}). Corrections that pool one error rate over all models are
+  explains ($p\PoneP$; Section~\ref{sec:heterogeneity}), and on a second human-labelled set, VAR, false rejects
+  differ across models for both graders. Corrections that pool one error rate over all models are
   therefore an idealisation.
   \item \textbf{A certificate for orderings.} An ordering is certified when its score odds ratio exceeds the largest
   ratio by which grader error odds can differ between two models, a bound we credit
@@ -48,7 +49,9 @@ measure.
   direction with \AfifteenXVAgreeShare\% of xVerify's certified pairs against \AfifteenXVUncAgreeShare\% of the rest.
   Grader error, not the number of items, limits what can be certified: the bound keeps
   \AtwentyoneKeptMin--\AtwentyoneKeptMax\% of the pairs a board's items could separate, and none of those in any
-  top~10 (Section~\ref{sec:certify}).
+  top~10. It also depends on the models it is calibrated on: adding VAR's labels raises xVerify's $\Gcal$ from
+  \GammaCalMHXV{} to \AtwentythreePoolGammaXV{} and cuts its MATH-Hard share from \GammaRuleMHXV\% to
+  \AtwentythreeCertPoolMHXV\% (Section~\ref{sec:certify}).
   \item \textbf{Labels fix the level of grader error, not the order of models.} Error levels measured on VerifyBench
   do not describe the leaderboard: on \TrMVLabels{} human-labelled MATH-Hard responses both graders' error rates fall
   outside the ranges VerifyBench predicts, and corrected with VerifyBench's rates, xVerify's scores imply impossible

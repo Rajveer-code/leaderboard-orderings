@@ -3,8 +3,9 @@
 
 A change of grader reverses many leaderboard orderings, and how often a grader errs does not predict which ones.
 Grader error differs from model to model, so an ordering survives only when its score gap is larger than that
-difference could produce. Measured this way, xVerify's certificate keeps \GammaRuleMHXV\% of MATH-Hard pairs and none of
-the top-10 pairs that the items could separate, and labels from the leaderboard itself fix the level of grader error without settling
+difference could produce. Measured this way, xVerify's certificate keeps \GammaRuleMHXV\% of MATH-Hard pairs, or
+\AtwentythreeCertPoolMHXV\% when a second set of human labels joins the calibration, and none of the top-10 pairs that
+the items could separate, and labels from the leaderboard itself fix the level of grader error without settling
 the order of the models.
 
 The results suggest three practices for leaderboards. Store each grader's per-sample verdicts with the grader's

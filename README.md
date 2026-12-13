@@ -34,6 +34,12 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   84.7-93.3% of pairs, and the certificate keeps 34.2-59.4% of those. In each top 10 the items
   separate 8 to 25 of the 45 pairs and the certificate keeps none (A21, post hoc). At the upper 95%
   limit of xVerify's calibration (Gamma 10.78) it keeps 12.6% of MATH-Hard pairs (A22, post hoc).
+- The calibration does not replicate on a second set of human labels (VAR; reading fixed before the
+  results, A23). xVerify's false rejects differ far more across VAR's 15 models (sigma 1.45, against
+  0.15 on VerifyBench), from 0.0% to 23.1% by model. Calibrated on both label sets, its certificate
+  keeps 14.7-34.9% of pairs instead of 38.4-55.4%. VAR's licence (CC-BY-NC-ND-4.0) allows aggregate
+  results only, so `scripts/rb_a23_var.py` downloads it at a pinned revision and no VAR verdicts are
+  released.
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to

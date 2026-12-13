@@ -52,6 +52,7 @@ several disagreeing judges~\citep{wang2026apte}; and an estimand-aware procedure
 which agent is selected~\citep{huang2026agent}. Most of these methods need human labels on the models being ranked or assume that
 judge error is explained by observed features; conformal Elo, like our calibration, carries evidence across models,
 but to a rating rather than to a bound on differential error. Our certificate bounds how far grader error may differ between two
-models, calibrates that bound on other models, and holds for any error within it. The bound is a sensitivity
+models, calibrates that bound on other models, and holds for any grader whose error stays within it, not only for an
+enumerated set of graders or contracts as census certificates do~\citep{lu2026contract}. The bound is a sensitivity
 analysis for differential measurement error~\citep{vanderweele2018differential}, in the spirit of curves that ask how
 much hidden selection a leaderboard margin can absorb~\citep{yang2026hidden}.

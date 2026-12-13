@@ -5,20 +5,25 @@
 further readers ($\kappa = \AuditTwoKappa$ and \AuditThreeKappa); the audit predates this paper's plan, and the plan
 says so. VerifyBench's labels are independent
 but cover only \PoneModels{} models, which limits how precisely the spread of error across models can be estimated
-(Section~\ref{sec:certify}), and they may contain annotation errors, which Section~\ref{sec:heterogeneity} examines.
+(Section~\ref{sec:certify}), and they may contain annotation errors, which Section~\ref{sec:heterogeneity} examines. VAR's labels followed two
+rounds of GPT-4o annotation, and xVerify was trained on VAR's training split; its licence lets us release aggregate
+results only, so VAR verdicts are not in the released data.
 
 \paragraph{Assumptions.} The calibration assumes normally distributed model effects on the logit scale and
 independent effects on the two error sides; perfectly correlated effects, in either direction, change the called
 shares little (Appendix~\ref{app:extra}). Applying $\Gcal$ estimated on VerifyBench to a leaderboard assumes that the
-\emph{spread} of grader error carries over even though its \emph{levels} do not; we could test levels only on
-MATH-Hard, and the GSM8K and HELM calibrated shares carry that untested assumption.
+\emph{spread} of grader error carries over even though its \emph{levels} do not. VAR shows that the spread need not
+carry over either: xVerify's false rejects spread far more over VAR's models (Section~\ref{sec:certify}). We could test
+levels only on MATH-Hard, and the GSM8K and HELM calibrated shares carry that untested assumption.
 
-\paragraph{Post hoc analyses.} Ten analyses were added after related results were known: xVerify calibrated on
+\paragraph{Post hoc analyses.} Twelve analyses were added after related results were known: xVerify calibrated on
 final-answer references (amendment A8); the xVerify transport check (A10); the check of the published MATH-Hard table
 (A13); the conservative count, valid bounds and partial pooling of Section~\ref{sec:reader} (A12, A14, A18); the spread
 checks and simultaneous certificates of Section~\ref{sec:certify} (A15, A16); the split of reversals by role and
-resolution (A17); and the label-noise checks of Section~\ref{sec:heterogeneity} (A20). All are labelled post hoc
-wherever they appear, and the pre-specified results are reported beside them. Under A8, xVerify's calibrated confidence calls \CalledAeightMHXV\% of MATH-Hard pairs instead of
+resolution (A17); the label-noise checks of Section~\ref{sec:heterogeneity} (A20); and the item-sampling baseline and
+the upper limit of $\Gcal$ in Section~\ref{sec:certify} (A21, A22). The VAR replication (A23) was also added late,
+but its reading was fixed before its results. All are labelled wherever they appear, and the pre-specified results are
+reported beside them. Under A8, xVerify's calibrated confidence calls \CalledAeightMHXV\% of MATH-Hard pairs instead of
 \CalledMHXV\%, so calibrated shares for xVerify depend on what reference the grader is given.
 
 \paragraph{Scope.} The boards cover mathematics and instruction following, plus one financial benchmark; the graders are

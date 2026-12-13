@@ -39,11 +39,17 @@ question, the response and the reference final answer. For GSM8K the recorded gr
 ``\#\#\#\#''; the flexible grader takes the last number in the response. Timeouts count as not accepted and are
 reported.
 
-\paragraph{Human labels.} Two pools exist and neither was collected for this paper.
+\paragraph{Human labels.} Three pools exist and none was collected for this paper.
 \emph{VerifyBench}~\citep{yan2026verifybench} pairs each question with one response that humans judged right and
 one judged wrong: \PfiveTwentyTwoAllLabels{} responses from \PoneModels{} models (we do not use its Hard split, which
 was selected on disagreement between judges). Because it is sampled on the human label, it identifies $t_m$ and
-$b_m$ but not accuracy. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
+$b_m$ but not accuracy. \emph{VAR}~\citep{chen2025xverify}, released with xVerify, holds human verdicts on
+\AtwentythreeRows{} math responses from \AtwentythreeModels{} models on \AtwentythreeStrata{} benchmarks (test split;
+its generalization split adds \AtwentythreeGenRows{} responses from \AtwentythreeGenModels{} models). Every test
+response was labelled by humans in a third round, after two rounds of GPT-4o annotation~\citep{chen2025xverify}.
+xVerify was trained on VAR's training split, which shares the test split's models and benchmarks but not the
+generalization split's benchmarks. We use it only as a
+second calibration set (amendment A23); its licence allows us to release aggregate results only. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
 \AelevenModels{} Open LLM Leaderboard models, drawn by stratified random sampling on (boxed-grader outcome, subject, response-length
 quartile). The author transcribed the final answer of every response, and a response counts as right when the
 transcription is symbolically equivalent to the reference; transcriptions that cannot be compared are indeterminate
