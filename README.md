@@ -1,14 +1,18 @@
 # Which Leaderboard Orderings Survive a Change of Grader?
 
 Code, data and results for the paper by Rajveer Singh Pall (Gyan Ganga Institute of Technology
-and Sciences, Jabalpur). Status: draft (`manuscript/rebuild/`), not yet submitted.
+and Sciences, Jabalpur). Status: preprint draft (`manuscript/rebuild/`), not yet posted or submitted.
 
 A leaderboard for a free-text benchmark ranks models by a grader's verdicts: an answer extractor, a
 symbolic checker or a small verifier model. Graders disagree, so they can put two models in
-different orders. This repository measures how often that happens on five public leaderboard
-sources (Open LLM Leaderboard v2 MATH-Hard and IFEval, Open LLM Leaderboard v1 GSM8K, HELM Lite GSM8K
-and MATH; IndiaFinBench is reported in an appendix), tests on VerifyBench's human labels whether grader error depends on the model, and
-certifies the orderings that survive any grader error within a calibrated bound.
+different orders. This repository does three things:
+
+1. measures how often a change of grader reverses an ordering, on five public boards (Open LLM
+   Leaderboard v2 MATH-Hard and IFEval, Open LLM Leaderboard v1 GSM8K, HELM Lite GSM8K and MATH);
+2. tests on VerifyBench's human labels whether grader error depends on the model;
+3. certifies the orderings that survive any difference in grader error within a calibrated bound.
+
+IndiaFinBench, a financial benchmark with an LLM judge, is reported in an appendix.
 
 Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
 
@@ -22,18 +26,31 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   noise (2 well-placed label errors among its 125 events lift p to 0.051), but split verdicts, which
   label noise cannot produce without a false accept, differ across models clearly (p < 0.001; A20,
   post hoc).
-- On held-out VerifyBench models, xVerify's certificate called 110 of 231 pairs, none wrong. On the
-  leaderboard's own audit labels, none of its 120 certified pairs is contradicted (A15, post hoc). It
-  certifies 38.4% of MATH-Hard pairs and no adjacent pair in any board's top 10; holding for all
-  pairs of a board at once, 4.6% (A16, post hoc).
+- Calibrated on the remaining VerifyBench models, xVerify called 110 of 231 held-out pairs, none
+  wrong. On the leaderboard's own audit labels, none of its 120 certified pairs is contradicted (A15,
+  post hoc). Its certificate keeps 38.4% of MATH-Hard pairs and no adjacent pair in any board's top
+  10; holding for all pairs of a board at once, 4.6% (A16, post hoc).
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
-  certify 304 of 351 MATH-Hard orderings (the pre-specified count). The resampling intervals behind
-  that count have zero width for most models; with valid intervals the same audit certifies 0
-  (amendments A12 and A14, post hoc). Partial pooling with VerifyBench's spread of grader error
+  order 304 of 351 MATH-Hard pairs (the pre-specified count). The resampling intervals behind that
+  count have zero width for most models; with valid intervals the same audit orders 0 (amendments
+  A12 and A14, post hoc). Partial pooling with VerifyBench's spread of grader error
   orders 297 (A18, post hoc). An audit of this size fixes the level of grader error; the order of
   the models is decided by its assumed spread.
+
+## Certify your own board
+
+Given one grader's verdicts on a board, as a CSV with columns `model, item, verdict` (1 accepted),
+the `flipbudget certify` command returns every pair's certificate and its tipping-point Gamma, the
+largest bound on the error odds ratio the ordering survives. `--grader` uses the bound calibrated
+for Math-Verify or xVerify, `--gamma` takes any bound, and `--simultaneous` covers all pairs at
+once:
+
+    flipbudget certify verdicts.csv --grader xverify --out certified.csv
+
+The verdicts behind the paper are in `release/verdicts/` and on the Hugging Face Hub at
+https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts.
 
 ## Contents
 
@@ -92,18 +109,13 @@ public per-item details from the Hugging Face Hub and cache them outside the rep
     python scripts/rb_a20_label_noise.py         # A20 (post hoc): label-noise checks for P1
     python scripts/rb_a19_release.py             # A19: verdict dataset and its reproduction checks
 
-Certify the orderings of any board from one grader's verdicts (CSV with columns model, item,
-verdict); `--gamma` takes any bound instead of a calibrated grader, `--simultaneous` covers all
-pairs at once:
-
-    flipbudget certify verdicts.csv --grader xverify --out certified.csv
-
-Paper:
+Paper and arXiv package:
 
     python scripts/rb_macros.py
     python scripts/rb_tables.py
     python scripts/rb_figures.py
     cd manuscript/rebuild && latexmk -pdf main.tex
+    python scripts/rb_arxiv.py                   # source package, compiled and checked in a clean folder
 
 The grading and xVerify scripts checkpoint their output and pause when free memory or GPU
 temperature cross the limits set in `src/flipbudget/graders.py` (`wait_until_safe`), so they can
@@ -114,8 +126,7 @@ be stopped and resumed.
 VerifyBench (MIT). MATH-Hard problems and reference solutions (`lighteval/MATH-Hard`, MIT). HELM
 Lite per-instance outputs from Stanford CRFM's public release, which states no licence for them:
 this repository stores none of them, only verdicts, identifiers and aggregate results computed
-from them. Open LLM
-Leaderboard per-model details datasets on the Hugging Face Hub, whose cards declare no licence:
+from them. Open LLM Leaderboard per-model details datasets on the Hugging Face Hub, whose cards declare no licence:
 this repository stores only verdicts and identifiers for them, and the responses shown to the
 audit's labellers, for research use. IndiaFinBench predictions from its public repository. Code,
 verdicts and labels: Apache 2.0 (`LICENSE`).
