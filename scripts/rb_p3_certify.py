@@ -48,15 +48,20 @@ def confidence(scores, n_items, fits_t, fits_b, weights, rng, corr=0.0) -> np.nd
     return np.stack([E.ordering_confidence(d[i], d) for i in range(len(d))])
 
 
-def gamma_rule(x: np.ndarray, gamma: float) -> np.ndarray:
-    """Row beats column when the paired lower 97.5% limit of the score odds ratio exceeds gamma."""
+def lor_lower(x: np.ndarray, crit: float = 1.959964) -> np.ndarray:
+    """(models x models) paired lower limit of the log score odds ratio of row over column; -inf where undefined."""
     q = x.mean(1, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
         z = ((x - q[:, None]) / (q * (1 - q))[:, None]).astype(np.float32)
         s = z @ z.T
         var = np.maximum(np.diag(s)[:, None] + np.diag(s)[None, :] - 2 * s, 0) / x.shape[1] ** 2
         lor = np.log(E.score_odds_ratio(q[:, None], q[None, :]))
-        return np.nan_to_num(lor - 1.959964 * np.sqrt(var), nan=-np.inf) > np.log(gamma)
+        return np.nan_to_num(lor - crit * np.sqrt(var), nan=-np.inf)
+
+
+def gamma_rule(x: np.ndarray, gamma: float, crit: float = 1.959964) -> np.ndarray:
+    """Row beats column when the paired lower limit (97.5% by default) of the score odds ratio exceeds gamma."""
+    return lor_lower(x, crit) > np.log(gamma)
 
 
 def summary(conf: np.ndarray, native: np.ndarray, rng) -> dict:

@@ -1,0 +1,157 @@
+{
+ "config": {
+  "seed": 20261213,
+  "sim_draws": 20000,
+  "limit": 0.05,
+  "gamma_cal": {
+   "mathverify": 5.317935098198566,
+   "xverify": 3.5602968540368716
+  }
+ },
+ "a15a": {
+  "oll_v2_mathhard": {
+   "models": 90,
+   "pairs": 4005,
+   "detectable": 45,
+   "proven": 0,
+   "detectable_share": 0.011235955056179775,
+   "proven_share": 0.0,
+   "contradicted": false
+  },
+  "oll_v1_gsm8k": {
+   "models": 90,
+   "pairs": 4005,
+   "detectable": 0,
+   "proven": 0,
+   "detectable_share": 0.0,
+   "proven_share": 0.0,
+   "contradicted": false
+  },
+  "helm_lite_gsm": {
+   "models": 94,
+   "pairs": 4371,
+   "detectable": 11,
+   "proven": 0,
+   "detectable_share": 0.0025165865934568747,
+   "proven_share": 0.0,
+   "contradicted": false
+  },
+  "helm_lite_math": {
+   "models": 94,
+   "pairs": 4371,
+   "detectable": 0,
+   "proven": 0,
+   "detectable_share": 0.0,
+   "proven_share": 0.0,
+   "contradicted": false
+  }
+ },
+ "a16": {
+  "oll_v2_mathhard/mathverify": {
+   "models": 397,
+   "pairs": 78606,
+   "gamma_cal": 5.317935098198566,
+   "gamma_sim": 42.618147365769026,
+   "crit": 4.979926652573978,
+   "per_pair_share": 0.2892145637737577,
+   "simultaneous_share": 0.0,
+   "adjacent_top10_simultaneous": 0
+  },
+  "oll_v1_gsm8k/mathverify": {
+   "models": 383,
+   "pairs": 73153,
+   "gamma_cal": 5.317935098198566,
+   "gamma_sim": 41.95469083252617,
+   "crit": 4.965994485825672,
+   "per_pair_share": 0.4154170027203259,
+   "simultaneous_share": 0.03883641135701885,
+   "adjacent_top10_simultaneous": 0
+  },
+  "helm_lite_gsm/mathverify": {
+   "models": 94,
+   "pairs": 4371,
+   "gamma_cal": 5.317935098198566,
+   "gamma_sim": 27.80063098183762,
+   "crit": 4.3880142174073224,
+   "per_pair_share": 0.3202928391672386,
+   "simultaneous_share": 0.06726149622512011,
+   "adjacent_top10_simultaneous": 0
+  },
+  "helm_lite_math/mathverify": {
+   "models": 94,
+   "pairs": 4371,
+   "gamma_cal": 5.317935098198566,
+   "gamma_sim": 27.854122061473127,
+   "crit": 4.3880142174073224,
+   "per_pair_share": 0.303363074811256,
+   "simultaneous_share": 0.023335621139327384,
+   "adjacent_top10_simultaneous": 0
+  },
+  "oll_v2_mathhard/xverify": {
+   "models": 90,
+   "pairs": 4005,
+   "gamma_cal": 3.5602968540368716,
+   "gamma_sim": 12.23416695799287,
+   "crit": 4.368952446660182,
+   "per_pair_share": 0.38377028714107364,
+   "simultaneous_share": 0.04644194756554307,
+   "adjacent_top10_simultaneous": 0
+  },
+  "oll_v1_gsm8k/xverify": {
+   "models": 90,
+   "pairs": 4005,
+   "gamma_cal": 3.5602968540368716,
+   "gamma_sim": 12.306270946990564,
+   "crit": 4.368952446660182,
+   "per_pair_share": 0.5538077403245942,
+   "simultaneous_share": 0.22671660424469414,
+   "adjacent_top10_simultaneous": 0
+  },
+  "helm_lite_gsm/xverify": {
+   "models": 94,
+   "pairs": 4371,
+   "gamma_cal": 3.5602968540368716,
+   "gamma_sim": 12.51581153291466,
+   "crit": 4.3880142174073224,
+   "per_pair_share": 0.4506977808281858,
+   "simultaneous_share": 0.1416151910318005,
+   "adjacent_top10_simultaneous": 0
+  },
+  "helm_lite_math/xverify": {
+   "models": 94,
+   "pairs": 4371,
+   "gamma_cal": 3.5602968540368716,
+   "gamma_sim": 12.58609074299528,
+   "crit": 4.3880142174073224,
+   "per_pair_share": 0.39327385037748797,
+   "simultaneous_share": 0.10272248913292154,
+   "adjacent_top10_simultaneous": 0
+  }
+ },
+ "a15b": {
+  "mathverify": {
+   "items": 1189,
+   "gamma_cal": 5.317935098198566,
+   "certified": 100,
+   "contradicted": 0,
+   "certified_agree_E1": 100,
+   "uncertified_untied": 247,
+   "uncertified_agree_E1": 149,
+   "certified_agree_share": 1.0,
+   "uncertified_agree_share": 0.6032388663967612,
+   "contradicts_certificate": false
+  },
+  "xverify": {
+   "items": 1189,
+   "gamma_cal": 3.5602968540368716,
+   "certified": 120,
+   "contradicted": 0,
+   "certified_agree_E1": 119,
+   "uncertified_untied": 227,
+   "uncertified_agree_E1": 131,
+   "certified_agree_share": 0.9916666666666667,
+   "uncertified_agree_share": 0.5770925110132159,
+   "contradicts_certificate": false
+  }
+ }
+}
