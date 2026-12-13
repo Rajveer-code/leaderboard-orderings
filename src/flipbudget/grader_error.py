@@ -21,6 +21,8 @@ import numpy as np
 from scipy.optimize import brentq, minimize
 from scipy.special import expit, logit
 
+from .odds_bound import score_odds_ratio  # noqa: F401  (re-exported)
+
 _X, _W = np.polynomial.hermite_e.hermegauss(40)
 _W = _W / _W.sum()
 SIGMA_GRID = np.round(np.arange(0, 4.01, 0.05), 2)
@@ -29,12 +31,6 @@ SIGMA_GRID = np.round(np.arange(0, 4.01, 0.05), 2)
 def odds_map(p, gamma):
     """The largest probability whose odds are at most gamma times the odds of p."""
     return gamma * p / (1 + (gamma - 1) * p)
-
-
-def score_odds_ratio(qj, qk):
-    """Odds ratio of two scores; inf when qj = 1 or qk = 0, nan when both scores are 0 or both are 1."""
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return (np.asarray(qj) * (1 - np.asarray(qk))) / (np.asarray(qk) * (1 - np.asarray(qj)))
 
 
 def label_free_gamma(qg_j, qg_k, qh_j, qh_k):

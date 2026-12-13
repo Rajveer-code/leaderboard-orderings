@@ -18,6 +18,7 @@ from rb_p2_reversals import load_source
 from flipbudget import grader_error as E
 from flipbudget import graders as G
 from flipbudget import sources as S
+from flipbudget.odds_bound import gamma_rule, lor_lower  # noqa: F401  (rb_a15 and rb_p5 use P3.*)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT, P1 = ROOT / "results" / "rebuild" / "p3_certified.json", ROOT / "results" / "rebuild" / "p1_heterogeneity.json"
@@ -46,22 +47,6 @@ def confidence(scores, n_items, fits_t, fits_b, weights, rng, corr=0.0) -> np.nd
     """(models x models) share of draws in which the row model is more accurate than the column model."""
     d = E.accuracy_draws(scores, n_items, fits_t, fits_b, weights, rng, corr)
     return np.stack([E.ordering_confidence(d[i], d) for i in range(len(d))])
-
-
-def lor_lower(x: np.ndarray, crit: float = 1.959964) -> np.ndarray:
-    """(models x models) paired lower limit of the log score odds ratio of row over column; -inf where undefined."""
-    q = x.mean(1, dtype=float)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = ((x - q[:, None]) / (q * (1 - q))[:, None]).astype(np.float32)
-        s = z @ z.T
-        var = np.maximum(np.diag(s)[:, None] + np.diag(s)[None, :] - 2 * s, 0) / x.shape[1] ** 2
-        lor = np.log(E.score_odds_ratio(q[:, None], q[None, :]))
-        return np.nan_to_num(lor - crit * np.sqrt(var), nan=-np.inf)
-
-
-def gamma_rule(x: np.ndarray, gamma: float, crit: float = 1.959964) -> np.ndarray:
-    """Row beats column when the paired lower limit (97.5% by default) of the score odds ratio exceeds gamma."""
-    return lor_lower(x, crit) > np.log(gamma)
 
 
 def summary(conf: np.ndarray, native: np.ndarray, rng) -> dict:
