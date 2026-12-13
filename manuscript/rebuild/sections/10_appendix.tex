@@ -38,7 +38,18 @@ of its text, which is released with the code.
   per-sample verdicts.
   \item[A14] (post hoc, before any A14 result). Clopper--Pearson bounds on effective label counts for E1 and E4,
   called when bounds separate, per pair and simultaneously over pairs.
+  \item[A15] (post hoc, before any A15 result). A label-free test and a test on the audit labels of whether
+  VerifyBench's spread of grader error carries to the leaderboard.
+  \item[A16] (post hoc). Simultaneous certificates over all pairs of a board.
+  \item[A17] (post hoc, descriptive). Reversals split by the graders' roles and by resolved gaps; the version~1.0
+  extractor's error rates on the audit. Version~2.0 verdicts do not exist on the audit's responses, so only
+  version~1.0 is reported.
+  \item[A18] (post hoc, before any A18 result). Partial pooling of label corrections (E6).
 \end{description}
+
+\paragraph{A financial benchmark.} IndiaFinBench's \ModelsIFB{} models, graded by exact match and by an LLM judge, reverse
+\RevIFBNatJudge\% of \UntiedIFBNatJudge{} untied pairs. The comparison is descriptive, since both rankings were published
+before our plan (amendment A1), and it is not part of the main results.
 
 \section{Additional results}
 \label{app:extra}

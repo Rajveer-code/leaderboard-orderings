@@ -8,16 +8,27 @@ the leaderboard's own version~1.0 extractor and Math-Verify reverse \RevMHEmOneM
 ordering (\RevMHEmOneEmTwo\%), and Math-Verify and xVerify disagree on \RevXVSMHMVXV\% of pairs in the xVerify
 sample. The large reversals separate the harness's two extractors from the other three graders: version~2.0 against Math-Verify reverses \RevMHEmTwoMV\%, while the boxed grader and Math-Verify reverse \RevMHBoxMV\% and the boxed grader and xVerify \RevXVSMHBoxXV\%. GSM8K boards are
 far more stable: the flexible grader reverses \RevGSMNatFlex\% of pairs on the Open LLM Leaderboard and
-\RevHGNatFlex\% on HELM. IFEval's strict and loose scores reverse \RevIFNatLoose\%. IndiaFinBench's exact-match and
-judge scores reverse \RevIFBNatJudge\% of its \UntiedIFBNatJudge{} untied pairs; this comparison is descriptive, since
-both rankings were published before our plan (Appendix~\ref{app:amendments}).
+\RevHGNatFlex\% on HELM. IFEval's strict and loose scores reverse \RevIFNatLoose\%.
+
+\paragraph{Where reversals come from (post hoc).} Two objections need answers: that the reversals are pairs too close
+to call, and that they only measure a poor original grader (amendment A17). On MATH-Hard, \AseventeenResolvedFrac\% of
+untied pairs have a gap the version~1.0 extractor resolves (paired test on items, unadjusted), and
+\AseventeenResolvedShare\% of those still reverse under Math-Verify. Nor is the extractor a poor grader on average: on the
+\TrMVLabels{} human-labelled responses it accepts \AseventeenVOneT{} of right answers and \AseventeenVOneB\% of wrong
+ones, levels close to xVerify's (Table~\ref{tab:transport}). Its reversals come from where its errors fall, the
+model-dependence Section~\ref{sec:heterogeneity} tests. Grouped by role, comparisons of a board's recorded grader with
+an alternative reverse a median \AseventeenOneMed\% of untied pairs (up to \AseventeenOneMax\%), and comparisons of two
+alternatives a median \AseventeenTwoMed\% (up to \AseventeenTwoMax\%). Among resolved pairs the medians are
+\AseventeenOneResMed\% and \AseventeenTwoResMed\%, and two alternatives never reverse more than \AseventeenTwoResMax\%;
+among unresolved pairs they are \AseventeenOneUnresMed\% and \AseventeenTwoUnresMed\%.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig1_reversals.pdf}
 \caption{Share of untied model pairs reversed by swapping one grader for another, with 95\% intervals from
 resampling models. Filled markers: reversals with both score gaps significant (Bonferroni over all pairs).
-Same responses throughout; only the grader changes.}
+Same responses throughout; only the grader changes. Comparisons are grouped by the graders' roles
+(Section~\ref{sec:prevalence}, amendment A17).}
 \label{fig:prevalence}
 \end{figure}
 

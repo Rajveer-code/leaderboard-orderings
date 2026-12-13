@@ -14,15 +14,19 @@ models whose stored verdicts come from different graders, so anyone who recomput
 
 This paper asks which orderings of a leaderboard survive a change of grader, and what evidence decides it. A
 pairwise ordering is the unit a reader acts on (``model A is better than model B''), so we measure and certify
-orderings rather than ranks or scores.
+orderings rather than ranks or scores. Our answer is that the evidence available today certifies a minority of
+orderings, and none at the top of a board, where readers look. What decides an ordering is not how often a grader errs
+but how unevenly its errors fall across models, and that spread is the quantity evaluations rarely measure.
 
 \paragraph{Contributions.}
 \begin{itemize}
-  \item \textbf{Prevalence.} On unchanged responses from six sources (\ModelsMH{} MATH-Hard models, \ModelsGSM{}
-  GSM8K models, \ModelsIF{} IFEval models, \ModelsHG{} HELM models and \ModelsIFB{} IndiaFinBench models),
-  replacing the leaderboard's original MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of untied pairs
-  (95\% CI \RevLoMHEmOneMV--\RevHiMHEmOneMV), and \BeyondMHEmOneMV\% reverse with both gaps significant
-  (Section~\ref{sec:prevalence}).
+  \item \textbf{Prevalence.} On unchanged responses from five leaderboard sources (\ModelsMH{} MATH-Hard models,
+  \ModelsGSM{} GSM8K models, \ModelsIF{} IFEval models and \ModelsHG{} HELM models), replacing the leaderboard's original
+  MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of untied pairs (95\% CI \RevLoMHEmOneMV--\RevHiMHEmOneMV)
+  and \AseventeenResolvedShare\% of the pairs whose gap the original grader resolves. That grader accepts
+  \AseventeenVOneT{} of right answers on human-labelled responses, close to xVerify; its reversals come from where its
+  errors fall. Between two alternative graders reversals are rarer (median \AseventeenTwoMed\% of untied pairs;
+  Section~\ref{sec:prevalence}).
   \item \textbf{Grader error depends on the model.} Against VerifyBench's human labels~\citep{yan2026verifybench},
   the rate at which three graders all reject a correct answer varies across \PoneModels{} models beyond what
   answer type explains ($p\PoneP$; Section~\ref{sec:heterogeneity}). Corrections that pool one error rate
@@ -31,19 +35,22 @@ orderings rather than ranks or scores.
   the largest ratio by which grader error odds can differ between two models, a bound we credit
   to~\citet{vanderweele2018differential}. Calibrated on human labels, xVerify's certificate called
   \PfourXVCalled{} of \PfourXVPairs{} held-out pairs with \PfourXVCalledWrong{} wrong; Math-Verify's called
-  \PfourMVCalled{} with \PfourMVCalledWrong{} wrong, above our pre-set limit (Section~\ref{sec:certify}).
+  \PfourMVCalled{} with \PfourMVCalledWrong{} wrong, above our pre-set limit. On the leaderboard's own labels, no
+  certified ordering is contradicted, and the labels agree in direction with \AfifteenXVAgreeShare\% of xVerify's
+  certified pairs against \AfifteenXVUncAgreeShare\% of the rest (Section~\ref{sec:certify}).
   \item \textbf{What the evidence costs.} Error levels measured on VerifyBench do not carry to the leaderboard:
   on \TrMVLabels{} human-labelled MATH-Hard responses, both graders' error rates fall outside the ranges VerifyBench
   predicts, and xVerify's false-accept rate is lower by more than an order of magnitude; corrected with VerifyBench's rates,
   xVerify's scores imply impossible accuracies for \AelevenXVEthreeOutsideUnit{} of \AelevenModels{} models. Audits of a
   few models understate how much error varies, which makes certificates too generous. Human labels from the
   leaderboard itself fix the level, and a grader's verdicts carry them to every response, but a
-  \AelevenXVLabels-response audit leaves each model a median of \AelevenXVEffLabelsMed{} effective labels: with valid
-  intervals it certifies \AelevenXVExactEFour{} of \AelevenXVPairs{} orderings, where resampling intervals of zero width
-  had suggested \AelevenXVCalledEFour{} (Section~\ref{sec:reader}).
+  \AelevenXVLabels-response audit leaves each model a median of \AelevenXVEffLabelsMed{} effective labels. What it says
+  about order is decided by the assumed spread of grader error: with valid intervals that assume nothing it certifies
+  \AelevenXVExactEFour{} of \AelevenXVPairs{} orderings, and with VerifyBench's spread, which no leaderboard check
+  contradicts, partial pooling orders \AeighteenXVTransCalled{} (Section~\ref{sec:reader}).
 \end{itemize}
 
 The analysis plan, including the decision rules that turn each result into a claim, was committed before any
-per-model error rate, reversal share or certificate was computed; fourteen dated amendments record every later
+per-model error rate, reversal share or certificate was computed; eighteen dated amendments record every later
 change and what had been seen when it was made (Appendix~\ref{app:amendments}). No human labels were collected
 for this paper: it uses VerifyBench's published labels and a \TrMVLabels-response audit labelled earlier.

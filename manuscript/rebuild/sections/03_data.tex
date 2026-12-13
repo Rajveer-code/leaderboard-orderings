@@ -1,13 +1,12 @@
 \section{Data}
 \label{sec:data}
 
-\paragraph{Leaderboards.} Table~\ref{tab:sources} lists the six sources. For the two Open LLM Leaderboard
+\paragraph{Leaderboards.} Table~\ref{tab:sources} lists the five leaderboard sources. For the two Open LLM Leaderboard
 versions~\citep{fourrier2024openllm,openllmleaderboard} we downloaded per-item responses from the public details
 datasets and processed models in one fixed random order, so that every prefix is a simple random sample; the stopping
 point was set by machine time, never by results. Every model whose file held every item was graded; a model was
 excluded only when its file was missing, unreadable or incomplete. HELM Lite~\citep{liang2022helm} contributes all
-\ModelsHG{} models on GSM8K~\citep{cobbe2021gsm8k} and MATH~\citep{hendrycksmath2021}; IndiaFinBench contributes
-\ModelsIFB{} models graded by exact match and by an LLM judge.
+\ModelsHG{} models on GSM8K~\citep{cobbe2021gsm8k} and MATH~\citep{hendrycksmath2021}. A financial benchmark with an LLM judge is reported in Appendix~\ref{app:amendments}.
 
 \begin{table}[t]
 \centering
@@ -24,7 +23,6 @@ Open LLM Leaderboard v2, IFEval & \ItemsIF & \ModelsIF & strict, loose \\
 Open LLM Leaderboard v1, GSM8K & \ItemsGSM & \ModelsGSM & recorded (strict), flexible, Math-Verify, xVerify \\
 HELM Lite, GSM8K & \ItemsHG & \ModelsHG & recorded, flexible, Math-Verify, xVerify \\
 HELM Lite, MATH & \ItemsHM & \ModelsHM & recorded, boxed, Math-Verify, xVerify \\
-IndiaFinBench & \ItemsIFB & \ModelsIFB & exact match, LLM judge \\
 \bottomrule
 \end{tabular}
 \end{table}

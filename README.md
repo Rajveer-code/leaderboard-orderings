@@ -5,32 +5,39 @@ and Sciences, Jabalpur). Status: draft (`manuscript/rebuild/`), not yet submitte
 
 A leaderboard for a free-text benchmark ranks models by a grader's verdicts: an answer extractor, a
 symbolic checker or a small verifier model. Graders disagree, so they can put two models in
-different orders. This repository measures how often that happens on six public sources (Open LLM
-Leaderboard v2 MATH-Hard and IFEval, Open LLM Leaderboard v1 GSM8K, HELM Lite GSM8K and MATH,
-IndiaFinBench), tests on VerifyBench's human labels whether grader error depends on the model, and
+different orders. This repository measures how often that happens on five public leaderboard
+sources (Open LLM Leaderboard v2 MATH-Hard and IFEval, Open LLM Leaderboard v1 GSM8K, HELM Lite GSM8K
+and MATH; IndiaFinBench is reported in an appendix), tests on VerifyBench's human labels whether grader error depends on the model, and
 certifies the orderings that survive any grader error within a calibrated bound.
 
 Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
 
 - On MATH-Hard, replacing the leaderboard's original grader with Math-Verify reverses 17.8% of
-  untied model pairs, 8.24% with both score gaps significant.
+  untied model pairs, 8.24% with both score gaps significant, and 16.2% of the pairs whose gap the
+  original grader resolves (amendment A17, post hoc). On 400 human-labelled responses that grader
+  accepts 0.905 of right answers and 0.31% of wrong ones, close to xVerify: its reversals come from
+  how its errors fall across models.
 - Against VerifyBench's human labels, the rate at which three graders all reject a right answer
   differs across 22 models beyond what answer type explains (p = 0.022).
-- On held-out VerifyBench models, xVerify's certificate called 110 of 231 pairs, none wrong.
+- On held-out VerifyBench models, xVerify's certificate called 110 of 231 pairs, none wrong. On the
+  leaderboard's own audit labels, none of its 120 certified pairs is contradicted (A15, post hoc). It
+  certifies 38.4% of MATH-Hard pairs and no adjacent pair in any board's top 10; holding for all
+  pairs of a board at once, 4.6% (A16, post hoc).
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
   certify 304 of 351 MATH-Hard orderings (the pre-specified count). The resampling intervals behind
   that count have zero width for most models; with valid intervals the same audit certifies 0
-  (amendments A12 and A14, post hoc). An audit of this size fixes the level of grader error, not
-  the order of the models.
+  (amendments A12 and A14, post hoc). Partial pooling with VerifyBench's spread of grader error
+  orders 297 (A18, post hoc). An audit of this size fixes the level of grader error; the order of
+  the models is decided by its assumed spread.
 
 ## Contents
 
 - `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan, committed before any per-model error rate,
-  reversal share or certificate was computed, with dated amendments A1-A14. A8, A10, A12, A13 and
-  A14 were added after related results were seen and are labelled post hoc; A13 was written after
-  its check had run.
+  reversal share or certificate was computed, with dated amendments A1-A18. A8, A10 and A12-A18
+  were added after related results were seen and are labelled post hoc; A13 was written after its
+  check had run.
 - `manuscript/rebuild/` -- the paper. `macros.tex` and `tab_*.tex` are generated; every number
   in the text is a macro, and `CLAIM_LEDGER_REBUILD.md` maps each macro to its result file.
 - `results/rebuild/` -- every result file the paper's numbers are read from.

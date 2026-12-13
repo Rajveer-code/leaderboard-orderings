@@ -57,6 +57,16 @@ indeterminate labels dropped. These bounds are conservative: they ignore the des
 a stricter test than an interval for the difference. Still, the gap from \AelevenXVCalledEFour{} calls to
 \AelevenXVExactEFour{} rests on intervals that cannot be right, not on that conservatism alone.
 
+\paragraph{What decides the order (post hoc).} E4 assumes nothing about how grader error varies between models, and
+E5 assumes it does not vary. An empirical-Bayes estimator between them, E6, shrinks each model's correction toward the
+pooled one by how much error is expected to vary (amendment A18). With VerifyBench's spread carried to the audit's error
+levels, a model's correction varies by about \AeighteenXVTransTau{} accuracy points, the correction is almost fully
+pooled, and E6 orders \AeighteenXVTransCalled{} of the \AelevenXVPairs{} pairs (\AeighteenXVTransShare\%), none against
+xVerify's order. Estimated from the \AelevenXVLabels{} labels alone, the spread is \AeighteenXVAuditTau, so E6 becomes E5, with
+intervals of zero width again. The labels fix the level of grader error; the order of the models is then decided by the
+assumed spread, which the labels cannot estimate at this size and which Section~\ref{sec:certify}'s checks do not
+contradict.
+
 \paragraph{Where labels should go.} Subsampling the audit shows the same gap. Proportional subsamples of 50 and 200
 expected labels give E4 a median \AelevenXVPropFiftyShare\% and \AelevenXVPropTwoHundredShare\% of pairs called, and
 targeting labels at responses where xVerify disagrees with a rule-based grader raises these to

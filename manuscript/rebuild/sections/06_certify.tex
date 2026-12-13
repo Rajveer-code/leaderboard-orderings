@@ -23,6 +23,16 @@ accepts are overstated by VerifyBench by more than an order of magnitude. Verify
 there do not describe the leaderboard's responses. By the plan's rule, calibrated confidence is not used on MATH-Hard, and MATH-Hard results rest on the odds
 bound alone. (The xVerify check was added after the Math-Verify result was known and is labelled post hoc.)
 
+\paragraph{Does the spread carry over? (post hoc)} The odds bound still borrows VerifyBench's spread of error across
+models, so we test that too (amendment A15). Without labels: when Math-Verify and xVerify order a pair oppositely, both
+beyond noise, and the weaker of the two orderings is stronger than the larger $\Gcal$, one grader must exceed its own
+bound. No board has such a pair (\AfifteenMHProven{} on MATH-Hard), so transport is not contradicted, though the test is
+weak: such a violation could be detected on at most \AfifteenMHDetect\% of pairs. With labels: on the \AelevenModels{} audit models,
+the odds bound certifies \AfifteenXVCert{} pairs under xVerify and \AfifteenMVCert{} under Math-Verify, the valid label
+bounds of Section~\ref{sec:reader} contradict \AfifteenXVContra{} and \AfifteenMVContra, and the labels' point estimates
+agree in direction with \AfifteenXVAgreeShare\% and \AfifteenMVAgreeShare\% of the certified pairs, against
+\AfifteenXVUncAgreeShare\% and \AfifteenMVUncAgreeShare\% of the uncertified ones.
+
 \begin{table}[t]
 \centering
 \caption{Grader error on \TrMVLabels{} human-labelled MATH-Hard responses (design-weighted, 95\% intervals from
@@ -50,6 +60,13 @@ VerifyBench's levels carry to those boards, which we cannot check because no hum
 of every board, where readers look, the evidence is thinnest. Of the nine adjacent pairs in each native top~10, the
 odds bound certifies none on any board for either grader (for MATH-Hard, \TopRuleMHMV{} under Math-Verify and
 \TopRuleMHXV{} under xVerify), and calibrated confidence calls none in the published order.
+
+Each certificate is a per-pair statement: $\Gcal$ bounds a random pair's error odds ratios with probability 0.975, so
+up to about 2.5\% of pairs may exceed it (amendment A16, post hoc). Holding for every pair of a board at once needs the
+largest ratio among all its models, $\Gamma_{\textrm{sim}}$ (\AsixteenMVMHGammaSim{} for Math-Verify and
+\AsixteenXVMHGammaSim{} for xVerify on MATH-Hard), and Bonferroni limits on the score odds ratios. Simultaneous
+certificates cover \AsixteenMVMHShare\% of MATH-Hard pairs under Math-Verify and \AsixteenXVMHShare\% under xVerify, at
+most \AsixteenXVGSMShare\% on any board, and no adjacent pair in any top~10.
 
 \begin{table}[t]
 \centering

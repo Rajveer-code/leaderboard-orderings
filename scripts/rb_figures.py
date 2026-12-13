@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import rb_a17_tiers as T17  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results" / "rebuild", ROOT / "manuscript" / "rebuild" / "figures"
@@ -29,8 +30,8 @@ FIG1 = [("oll_v2_mathhard", "OLL MATH-Hard", ["em_2024 vs mathverify", "em_2024 
          ["mathverify vs xverify"]),
         ("helm_lite_gsm", "HELM GSM8K", ["native vs gsm_flexible", "native vs mathverify"], ["mathverify vs xverify"]),
         ("helm_lite_math", "HELM MATH", ["native vs boxed", "native vs mathverify"], ["mathverify vs xverify"]),
-        ("oll_v2_ifeval", "OLL IFEval", ["native vs ifeval_loose"], []),
-        ("indiafinbench", "IndiaFinBench", ["native vs judge"], [])]
+        ("oll_v2_ifeval", "OLL IFEval", ["native vs ifeval_loose"], [])]
+GROUPS = (("tier1", "recorded grader vs alternative"), ("tier2", "two alternatives"), ("versions", "two recorded versions"))
 
 
 def load(name: str):
@@ -60,9 +61,16 @@ def fig1() -> None:
                 c = c[pair] if block == "comparisons" else c["comparisons"][pair]
                 a, b = pair.split(" vs ")
                 tag = " (xVerify sample)" if block == "xverify_sample" else ""
-                rows.append((f"{label}: {NAMES[a]} vs {NAMES[b]}{tag}", c))
-    fig, ax = plt.subplots(figsize=(6.5, 0.2 * len(rows) + 0.6))
-    y = np.arange(len(rows))[::-1]
+                rows.append((T17.tier(src, a, b), f"{label}: {NAMES[a]} vs {NAMES[b]}{tag}", c))
+    rows.sort(key=lambda r: [g for g, _ in GROUPS].index(r[0]))  # stable: board order kept within a group
+    fig, ax = plt.subplots(figsize=(6.5, 0.2 * (len(rows) + 2 * len(GROUPS)) + 0.6))
+    y, top = [], 0.0
+    for g, head in GROUPS:  # a heading line above each group
+        n = sum(r[0] == g for r in rows)
+        ax.text(0, -top, head, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=8, style="italic", color=INK)
+        y += [-(top + 1 + i) for i in range(n)]
+        top += n + 1.6
+    rows = [r[1:] for r in rows]
     for yi, (_, c) in zip(y, rows):
         lo, hi = (100 * v for v in c["reversed_share_ci95"])
         ax.plot([lo, hi], [yi, yi], color=BLUE, linewidth=1.2, solid_capstyle="round")
@@ -73,8 +81,9 @@ def fig1() -> None:
     ax.set_yticks(y, [r for r, _ in rows])
     ax.set_xlabel("untied model pairs reversed (%)")
     ax.set_xlim(0, None)
+    ax.set_ylim(min(y) - 0.8, 0.7)
     style(ax)
-    ax.legend(loc="upper right")
+    ax.legend(loc="lower right")
     save(fig, "fig1_reversals")
 
 
