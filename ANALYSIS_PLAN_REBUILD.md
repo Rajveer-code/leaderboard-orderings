@@ -516,3 +516,13 @@ no score, verdict count or reversal was computed): three current leaderboards.**
   grader reverses falls as Gamma* under the first grader rises (bins Gamma* = 1, (1, 2], (2, 4], (4, 10], > 10).
 - No calibrated Gamma exists for these graders; the VerifyBench and VAR values are shown for scale only, and the
   paper says so. Licences: MathArena and HELM (licence unstated) as aggregates only; no per-item verdicts released.
+
+**A25 addendum, 2026-12-14, after the first full A25 run (all four boards' results seen): two HELM runs without
+judge fields.** Two Omni-MATH runs (claude-3-5-sonnet-20240620, gpt-4o-2024-08-06) store no judge annotations in
+`display_predictions.json`; the A25 rule (a missing judgement counts as not accepted) gave them a score of 0 under both
+judges, which records a storage gap, not a verdict. They are dropped and the count reported. A bug in the first run also missed five runs whose directory names carry
+an extra argument (`num_output_tokens=2048`); they are part of the pre-specified set and are now included. Of the
+70 listed runs, one has no `display_predictions.json`, two are dropped as above, and 67 are analysed. Missing
+judgements on the kept runs come from empty responses, which HELM itself scores 0, and keep the A25 rule. HELM's
+official per-item score is the mean of the judges present (GPT-4o, Llama 3.1 405B and, on 55 of the runs, Claude 3.5
+Sonnet); the reproduction check uses all three. The comparison stays GPT-4o against Llama 3.1, as pre-specified.
