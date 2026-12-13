@@ -5,25 +5,47 @@ and Sciences, Jabalpur). Status: draft (`manuscript/rebuild/`), not yet submitte
 
 A leaderboard for a free-text benchmark ranks models by a grader's verdicts: an answer extractor, a
 symbolic checker or a small verifier model. Graders disagree, so they can put two models in
-different orders. This repository measures how often that happens on six public sources
-(Open LLM Leaderboard v1 and v2, HELM Lite, IndiaFinBench), tests on VerifyBench's human labels
-whether grader error depends on the model, and certifies the orderings that survive any grader
-error within a calibrated bound. On MATH-Hard, replacing the leaderboard's original grader with
-Math-Verify reverses 17.8% of untied model pairs (macro `\RevMHEmOneMV`).
+different orders. This repository measures how often that happens on six public sources (Open LLM
+Leaderboard v2 MATH-Hard and IFEval, Open LLM Leaderboard v1 GSM8K, HELM Lite GSM8K and MATH,
+IndiaFinBench), tests on VerifyBench's human labels whether grader error depends on the model, and
+certifies the orderings that survive any grader error within a calibrated bound.
+
+Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
+
+- On MATH-Hard, replacing the leaderboard's original grader with Math-Verify reverses 17.8% of
+  untied model pairs, 8.24% with both score gaps significant.
+- Against VerifyBench's human labels, the rate at which three graders all reject a right answer
+  differs across 22 models beyond what answer type explains (p = 0.022).
+- On held-out VerifyBench models, xVerify's certificate called 110 of 231 pairs, none wrong.
+- Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
+  of wrong answers, against 12.87-41.27% predicted from VerifyBench.
+- Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
+  certify 304 of 351 MATH-Hard orderings (the pre-specified count). The resampling intervals behind
+  that count have zero width for most models; with valid intervals the same audit certifies 0
+  (amendments A12 and A14, post hoc). An audit of this size fixes the level of grader error, not
+  the order of the models.
 
 ## Contents
 
 - `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan, committed before any per-model error rate,
-  reversal share or certificate was computed, with dated amendments A1-A11.
+  reversal share or certificate was computed, with dated amendments A1-A14. A8, A10, A12, A13 and
+  A14 were added after related results were seen and are labelled post hoc; A13 was written after
+  its check had run.
 - `manuscript/rebuild/` -- the paper. `macros.tex` and `tab_*.tex` are generated; every number
   in the text is a macro, and `CLAIM_LEDGER_REBUILD.md` maps each macro to its result file.
 - `results/rebuild/` -- every result file the paper's numbers are read from.
 - `scripts/rb_*.py` -- one script per analysis, named after the plan's parts (P1-P5) and
-  amendments (A6, A8, A10, A11); `src/flipbudget/` -- the graders, data sources and the
-  odds-bound and calibration code (`grader_error.py`); `tests/` -- checks (`python -m pytest -q`).
-- `manuscript/tmlr/`, `results/flipbudget/`, `results/analysis/` -- the earlier version of the
-  project (a certificate for the 27-model MATH-Hard board from a 400-response human audit),
-  whose audit labels the rebuild reuses. Its DMLR submission is tagged `dmlr-submission`.
+  amendments; `src/flipbudget/` -- the graders, data sources and the odds-bound and calibration
+  code (`grader_error.py`); `tests/` -- checks (`python -m pytest -q`).
+- `manuscript/tmlr/`, `results/flipbudget/`, `results/analysis/`, `labeling/` -- the earlier
+  version of the project (a certificate for the 27-model MATH-Hard board from a 400-response
+  human audit), whose audit labels the rebuild reuses. Its DMLR submission is tagged
+  `dmlr-submission`.
+
+An earlier version of this README reported that changing the verifier reversed 15.9% of the
+pairwise orderings among 3,366 models, and that 174 and 208 of 351 MATH-Hard orderings were
+certified. Those figures belong to the earlier version, were computed under a different design,
+and are superseded: cite the numbers in `manuscript/rebuild/` instead.
 
 ## Reproduce
 
@@ -40,7 +62,7 @@ public per-item details from the Hugging Face Hub and cache them outside the rep
     python scripts/rb_p2_grade.py                # rule-based verdicts for every sampled model
     python scripts/rb_t8_xverify.py              # xVerify verdicts (GPU)
     python scripts/rb_p2_reversals.py            # P2: reversal shares
-    python scripts/rb_p2_mixed_board.py          # A4: the mixed-grader MATH-Hard board
+    python scripts/rb_p2_mixed_board.py          # A4, A13: mixed graders and the published table
     python scripts/rb_p3_certify.py              # P3: certified orderings
     python scripts/rb_p4_validation.py           # P4: held-out validation
     python scripts/rb_p4_transport.py            # P4: do error levels transfer to MATH-Hard?
@@ -49,7 +71,7 @@ public per-item details from the Hugging Face Hub and cache them outside the rep
     python scripts/rb_a8_final_answer_calibration.py   # A8 (post hoc)
     python scripts/rb_a10_xverify_transport.py   # A10 (post hoc)
     python scripts/rb_a11_reader.py              # A11: reader verdicts on the audit frame (GPU)
-    python scripts/rb_a11_proxy_reader.py        # A11: estimators E1-E5 and evidence cost
+    python scripts/rb_a11_proxy_reader.py        # A11, A12, A14: estimators E1-E5, intervals, evidence cost
 
 Paper:
 
@@ -59,14 +81,15 @@ Paper:
     cd manuscript/rebuild && latexmk -pdf main.tex
 
 The grading and xVerify scripts checkpoint their output and pause when free memory or GPU
-temperature cross the limits set in `src/flipbudget/graders.py` (`wait_until_safe`), so they can be stopped and resumed.
+temperature cross the limits set in `src/flipbudget/graders.py` (`wait_until_safe`), so they can
+be stopped and resumed.
 
 ## Data sources and licences
 
 VerifyBench (MIT). MATH-Hard problems and reference solutions (`lighteval/MATH-Hard`, MIT). HELM
-Lite per-instance outputs, released by Stanford CRFM ([PLACEHOLDER: confirm the licence of HELM's
-released outputs; the HELM code is Apache 2.0]). Open LLM Leaderboard per-model details datasets on the
-Hugging Face Hub, whose cards declare no licence: this repository stores only verdicts and
-identifiers for them, and the responses shown to the audit's labellers, for research use.
-IndiaFinBench predictions from its public repository. Code, verdicts and labels: Apache 2.0
-(`LICENSE`).
+Lite per-instance outputs from Stanford CRFM's public release, which states no licence for them:
+this repository stores none of them, only aggregate results computed from them. Open LLM
+Leaderboard per-model details datasets on the Hugging Face Hub, whose cards declare no licence:
+this repository stores only verdicts and identifiers for them, and the responses shown to the
+audit's labellers, for research use. IndiaFinBench predictions from its public repository. Code,
+verdicts and labels: Apache 2.0 (`LICENSE`).
