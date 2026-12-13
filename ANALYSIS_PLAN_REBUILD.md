@@ -475,3 +475,44 @@ was written. How much of "not certified" is item sampling rather than grader err
   after two GPT-4o rounds and may agree with GPT-4o more than an independent reader would.
 - Caveat stated in the paper: xVerify was trained on VAR's training split (same generators and benchmarks), so its
   error on VAR may be lower and less spread than on unseen responses. Math-Verify has no such link.
+
+**A24, 2026-12-14, post hoc reframe, written before any A24 result: the tipping-point Gamma as the reported quantity.**
+- Definition: for a pair under one grader, ordered by score (higher first), Gamma* = exp(L), where L is the paired
+  lower 97.5% limit of the log score odds ratio (`odds_bound.lor_lower`, the quantity Table 3 thresholds); Gamma* = 1
+  when L <= 0. The ordering is certified at Gamma exactly when Gamma* > Gamma. This is `tipping_gamma` in
+  `odds_bound.certify` (A19); nothing about the bound changes.
+- Boards and graders: every Table 3 board under its native verdicts, Math-Verify and xVerify.
+- Reported: (1) the certification curve, the share of pairs with Gamma* > Gamma on a log grid from 1 to 1,000;
+  (2) the median and 90th percentile of Gamma* over pairs; (3) the shares at the reference values: each grader's
+  Gamma_cal from VerifyBench (P1), from VAR and from both pooled (A23); native verdicts have no calibration and get
+  reference lines only; (4) in each native top 10, the median Gamma* of the 9 adjacent pairs and of all 45 pairs.
+- Check: at Gamma_cal the curve reproduces Table 3's odds-bound shares exactly.
+- Descriptive; no new inference.
+
+**A25, 2026-12-14, post hoc extension, written before any A25 result (file formats and judge fields were inspected;
+no score, verdict count or reversal was computed): three current leaderboards.**
+- Sources, pinned:
+  (a) HELM Capabilities Omni-MATH: every `omni_math` run in the capabilities `benchmark_output/runs` suites
+  v1.0.0-v1.15.0 (70 models, one run each), `display_predictions.json`. Graders: the GPT-4o judge
+  (`gpt_equivalence_judgement`) and the Llama 3.1 405B judge (`llama_equivalence_judgement`), each judging from its
+  own extracted answer. A missing judgement counts as not accepted; counts reported. Items: `instance_id`; a model
+  without a verdict on every common item is dropped (count reported). Check: HELM's `omni_math_accuracy` reproduced
+  for 3 models.
+  (b) Arena-Hard v2.0 (dataset lmarena-ai/arena-hard-auto, revision 15f3746e21432264ce9b453999bde4f3c946d2e6,
+  Apache-2.0): `model_judgment` for the 27 models judged by both gpt-4.1 and gemini-2.5. Primary: `hard_prompt`
+  (500 questions, baseline o3-mini); secondary: `creative_writing`. Per question, a model's verdict is 1 when its
+  mean battle score over the two games exceeds 0.5 (the repository's `label_to_score` with weight 1: game 2 as
+  scored, game 1 as one minus its score; ties 0.5); a missing game or score counts as 0. These graders judge
+  preference against a baseline, not correctness.
+  (c) MathArena AIME 2026 (dataset MathArena/aime_2026_outputs, revision f916cfc3eebc6ffbbf57d70918e79804d740806f,
+  CC-BY-NC-SA-4.0): graders MathArena's own `correct` and Math-Verify (this repository's grader on `answer` against
+  `gold_answer`, 30 s timeout counted as not accepted). Items: (`problem_idx`, `idx_answer`); a model without all
+  cells is dropped (count reported).
+- Analyses, per board, for the pair of graders: (1) reversal share among untied pairs with its 95% model-resampling
+  interval, the share beyond noise and the label-free Gamma over reversals beyond noise (`rb_p2_reversals.compare`,
+  unchanged); (2) Gamma* for every pair under each grader, the certification curve and the shares at the A24
+  reference values; (3) the top 10 under the first-listed grader (GPT-4o, gpt-4.1, MathArena): Gamma* of adjacent
+  pairs and of all 45; (4) pre-stated expectation, reported whatever it shows: the share of pairs that the other
+  grader reverses falls as Gamma* under the first grader rises (bins Gamma* = 1, (1, 2], (2, 4], (4, 10], > 10).
+- No calibrated Gamma exists for these graders; the VerifyBench and VAR values are shown for scale only, and the
+  paper says so. Licences: MathArena and HELM (licence unstated) as aggregates only; no per-item verdicts released.
