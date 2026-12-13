@@ -18,7 +18,10 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   accepts 0.905 of right answers and 0.31% of wrong ones, close to xVerify: its reversals come from
   how its errors fall across models.
 - Against VerifyBench's human labels, the rate at which three graders all reject a right answer
-  differs across 22 models beyond what answer type explains (p = 0.022).
+  differs across 22 models beyond what answer type explains (p = 0.022). That test is fragile to label
+  noise (2 well-placed label errors among its 125 events lift p to 0.051), but split verdicts, which
+  label noise cannot produce without a false accept, differ across models clearly (p < 0.001; A20,
+  post hoc).
 - On held-out VerifyBench models, xVerify's certificate called 110 of 231 pairs, none wrong. On the
   leaderboard's own audit labels, none of its 120 certified pairs is contradicted (A15, post hoc). It
   certifies 38.4% of MATH-Hard pairs and no adjacent pair in any board's top 10; holding for all
@@ -35,9 +38,13 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
 ## Contents
 
 - `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan, committed before any per-model error rate,
-  reversal share or certificate was computed, with dated amendments A1-A18. A8, A10 and A12-A18
-  were added after related results were seen and are labelled post hoc; A13 was written after its
-  check had run.
+  reversal share or certificate was computed, with dated amendments A1-A20. A8, A10, A12-A18 and
+  A20 were added after related results were seen and are labelled post hoc; A13 was written after
+  its check had run. A19 is the release below.
+- `release/verdicts/` -- the grader-swap verdict dataset: every grader's verdict on every analysed
+  response of MATH-Hard (397 models), IFEval (398), OLL GSM8K (383), HELM GSM8K and HELM MATH (94
+  each), as parquet with a dataset card. Identifiers and verdicts only. It reproduces every reversal
+  count of Figure 1 and every certified share of Table 3 (`scripts/rb_a19_release.py`).
 - `manuscript/rebuild/` -- the paper. `macros.tex` and `tab_*.tex` are generated; every number
   in the text is a macro, and `CLAIM_LEDGER_REBUILD.md` maps each macro to its result file.
 - `results/rebuild/` -- every result file the paper's numbers are read from.
@@ -79,6 +86,17 @@ public per-item details from the Hugging Face Hub and cache them outside the rep
     python scripts/rb_a10_xverify_transport.py   # A10 (post hoc)
     python scripts/rb_a11_reader.py              # A11: reader verdicts on the audit frame (GPU)
     python scripts/rb_a11_proxy_reader.py        # A11, A12, A14: estimators E1-E5, intervals, evidence cost
+    python scripts/rb_a15_transport.py           # A15, A16 (post hoc): spread checks, simultaneous certificates
+    python scripts/rb_a17_tiers.py               # A17 (post hoc): reversals by grader role and resolution
+    python scripts/rb_a18_pooling.py             # A18 (post hoc): partial pooling (E6)
+    python scripts/rb_a20_label_noise.py         # A20 (post hoc): label-noise checks for P1
+    python scripts/rb_a19_release.py             # A19: verdict dataset and its reproduction checks
+
+Certify the orderings of any board from one grader's verdicts (CSV with columns model, item,
+verdict); `--gamma` takes any bound instead of a calibrated grader, `--simultaneous` covers all
+pairs at once:
+
+    flipbudget certify verdicts.csv --grader xverify --out certified.csv
 
 Paper:
 
@@ -95,7 +113,8 @@ be stopped and resumed.
 
 VerifyBench (MIT). MATH-Hard problems and reference solutions (`lighteval/MATH-Hard`, MIT). HELM
 Lite per-instance outputs from Stanford CRFM's public release, which states no licence for them:
-this repository stores none of them, only aggregate results computed from them. Open LLM
+this repository stores none of them, only verdicts, identifiers and aggregate results computed
+from them. Open LLM
 Leaderboard per-model details datasets on the Hugging Face Hub, whose cards declare no licence:
 this repository stores only verdicts and identifiers for them, and the responses shown to the
 audit's labellers, for research use. IndiaFinBench predictions from its public repository. Code,

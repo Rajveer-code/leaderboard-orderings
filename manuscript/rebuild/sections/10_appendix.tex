@@ -45,6 +45,9 @@ of its text, which is released with the code.
   extractor's error rates on the audit. Version~2.0 verdicts do not exist on the audit's responses, so only
   version~1.0 is reported.
   \item[A18] (post hoc, before any A18 result). Partial pooling of label corrections (E6).
+  \item[A19] (release). The verdict dataset and the certify command, released only if they reproduce Figure~\ref{fig:prevalence} and
+  Table~\ref{tab:certified} exactly; they do.
+  \item[A20] (post hoc, before any A20 result). Split-verdict test and tipping point for Section~\ref{sec:heterogeneity}.
 \end{description}
 
 \paragraph{A financial benchmark.} IndiaFinBench's \ModelsIFB{} models, graded by exact match and by an LLM judge, reverse
@@ -103,6 +106,10 @@ OLL GSM8K, \CalledAeightHGXV\% on HELM GSM8K and \CalledAeightHMXV\% on HELM MAT
 
 Every number in this paper is a macro generated from a result file by one script, and a ledger maps each macro
 to its source. Seeds, resampling counts and thresholds are fixed in the plan. xVerify ran locally on one laptop GPU
-(8~GB) with greedy decoding; the rule-based graders ran on CPU. Code, result files, per-response verdicts and the
-plan with its amendments are released at [PLACEHOLDER: repository URL; an anonymised mirror for double-blind
+(8~GB) with greedy decoding; the rule-based graders ran on CPU. The verdicts of every grader on every analysed
+response (\ModelsMH{} MATH-Hard, \ModelsIF{} IFEval, \ModelsGSM{} GSM8K and \ModelsHG{} HELM models; identifiers
+and verdicts only) reproduce every reversal count of Figure~\ref{fig:prevalence} and every certified share of
+Table~\ref{tab:certified}. A command, \texttt{flipbudget certify}, takes one grader's verdicts on any board and
+returns, for every pair, the certificate and its tipping-point $\Gamma$: the largest bound on the error odds ratio
+the ordering survives. Code, result files, verdicts and the plan with its amendments are released at [PLACEHOLDER: repository URL; an anonymised mirror for double-blind
 review].

@@ -279,6 +279,12 @@ def post_hoc() -> None:
             add(f"Aeighteen{rw}{iw}TransShare", "a18_pooling", f"{r}_{ind}/transported/called_share", pct)
             add(f"Aeighteen{rw}{iw}TransTau", "a18_pooling", f"{r}_{ind}/transported/tau_median", pct)
             add(f"Aeighteen{rw}{iw}AuditTau", "a18_pooling", f"{r}_{ind}/audit/tau_median", pct)
+    add("AtwentySplitEvents", "a20_label_noise", "split_right/events", num)  # A20
+    add("AtwentySplitTrials", "a20_label_noise", "split_right/trials", num)
+    add("AtwentySplitP", "a20_label_noise", "split_right/p_value", pval)
+    add("AtwentyTipRemoved", "a20_label_noise", "tipping_point/removed", num)
+    add("AtwentyTipEvents", "a20_label_noise", "tipping_point/events", num)
+    add("AtwentyTipPAfter", "a20_label_noise", "tipping_point/p_after", pval)
 
 
 def main() -> None:
