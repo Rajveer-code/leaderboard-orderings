@@ -47,7 +47,16 @@ of its text, which is released with the code.
   \item[A18] (post hoc, before any A18 result). Partial pooling of label corrections (E6).
   \item[A19] (release). The verdict dataset and the certify command, released only if they reproduce Figure~\ref{fig:prevalence} and
   Table~\ref{tab:certified} exactly; they do.
-  \item[A20] (post hoc, before any A20 result). Split-verdict test and tipping point for Section~\ref{sec:heterogeneity}.
+  \item[A20] (post hoc, before any A20 result). Split-verdict test and label-error fragility for Section~\ref{sec:heterogeneity}.
+  \item[A21] (post hoc, descriptive). Pairs the items alone separate ($\Gamma = 1$) beside the certified share, and
+  the same counts for each native top~10.
+  \item[A22] (post hoc). Certified shares at the upper 95\% limit of $\Gcal$.
+  \item[A23] (post hoc, before any A23 result). VAR as a second calibration set, with the reading that counts as
+  replication fixed in advance.
+  \item[A24] (post hoc, before any A24 result). Tipping points $\Gamma^*$ on the Table~\ref{tab:certified} boards:
+  certification curves (Figure~\ref{fig:curves}) and top-10 values.
+  \item[A25] (post hoc, before any A25 result; file formats inspected). Three current leaderboards and their grader
+  changes (Section~\ref{sec:frontier}).
 \end{description}
 
 \paragraph{A financial benchmark.} IndiaFinBench's \ModelsIFB{} models, graded by exact match and by an LLM judge, reverse
@@ -110,6 +119,8 @@ to its source. Seeds, resampling counts and thresholds are fixed in the plan. xV
 response (\ModelsMH{} MATH-Hard, \ModelsIF{} IFEval, \ModelsGSM{} GSM8K and \ModelsHG{} HELM models; identifiers
 and verdicts only) reproduce every reversal count of Figure~\ref{fig:prevalence} and every certified share of
 Table~\ref{tab:certified}. A command, \texttt{flipbudget certify}, takes one grader's verdicts on any board and
-returns, for every pair, the certificate and its tipping-point $\Gamma$: the largest bound on the error odds ratio
-the ordering survives. Code, result files, verdicts and the plan with its amendments are released at \RepoURL, and the verdicts with a
+returns, for every pair, the certificate and its tipping point $\Gamma^*$. The analysis of
+Section~\ref{sec:frontier} downloads HELM's, Arena-Hard's and MathArena's stored outputs at pinned revisions, records
+a checksum of every HELM file, and writes aggregates only, because MathArena's licence (CC-BY-NC-SA-4.0) and HELM's
+unstated terms do not clearly allow redistributing per-item verdicts. Code, result files, verdicts and the plan with its amendments are released at \RepoURL, and the verdicts with a
 dataset card at \DataURL.

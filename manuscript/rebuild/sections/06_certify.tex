@@ -57,6 +57,14 @@ xVerify & \TrXVT{} [\TrXVTLo, \TrXVTHi] & \TrXVTPredLo--\TrXVTPredHi & \TrXVB{} 
 
 \subsection{Certified orderings}
 \label{sec:certified}
+Figure~\ref{fig:curves} answers the question for every $\Gamma$ at once: each curve is the share of a board's pairs
+whose tipping point $\Gamma^*$ exceeds $\Gamma$. The median $\Gamma^*$ is \AtwentyfourMedMin{} to
+\AtwentyfourMedMax{} across boards and graders, so half of all orderings are certified at no $\Gamma$ above that,
+and one in ten has $\Gamma^*$ above \AtwentyfourPninetyMin{} to \AtwentyfourPninetyMax{} (amendment A24, post hoc).
+A calibration only picks a point on these curves. Because they fall steeply over the range where most calibrated
+values lie, a modest change in $\Gcal$ moves the certified share a long way; the shares below
+should be read as points on a curve, not as properties of a board.
+
 The odds bound certifies fewer than half of the pairs on every board except OLL GSM8K under xVerify, and no ordering
 at the top of any board (Table~\ref{tab:certified}). Some of this loss would remain with a perfect grader, because a
 benchmark's items also limit what it can resolve. Allowing for item sampling alone ($\Gamma = 1$), the items separate
@@ -71,7 +79,10 @@ of every board, where readers look, the evidence is thinnest. There item samplin
 for adjacent ranks~\citep{kotawala2026resolution,yang2026hidden}, the native verdicts separate none of the nine adjacent
 pairs in any native top~10, even at $\Gamma = 1$. Over all \AtwentyoneTopPairs{} pairs of each top~10, the items
 separate \AtwentyoneTopSepMin{} to \AtwentyoneTopSepMax{} under the native or the swapped grader's verdicts, and the
-odds bound certifies none of them on any board for either grader.
+odds bound certifies none of them on any board for either grader. No top-10 ordering has a tipping point above
+\AtwentyfourTopMaxGrader{} (xVerify on MATH-Hard), and outside that board none above \AtwentyfourTopMaxRest, so
+there grader error odds that differ by less than a factor of two between two models are enough to leave any of them
+uncertified.
 
 These shares treat $\Gcal$ as known. VerifyBench pins it down only loosely: at the upper 95\% limit of xVerify's
 $\Gcal$, \AtwentyoneGammaUpXV, the odds bound keeps \AtwentyoneUpMHXV\% of MATH-Hard pairs instead of
@@ -162,7 +173,7 @@ labels (\PfiveTenAllLabels{} labels, \PfiveTenAllMVGammaLo--\PfiveTenAllMVGammaH
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig3_evidence_cost.pdf}
+\includegraphics[width=\linewidth]{figures/fig4_evidence_cost.pdf}
 \caption{Calibrated $\Gamma$ from random VerifyBench subsets of $k$ models with $L$ labels each (median and 95\%
 range over 100 subsets; log scale). The dashed line is the value on all labels. Small audits often find almost no
 variation ($\Gcal$ near 1), which would certify too many orderings.}

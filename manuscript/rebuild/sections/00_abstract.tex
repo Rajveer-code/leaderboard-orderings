@@ -1,17 +1,17 @@
 \begin{abstract}
 Leaderboards for free-text benchmarks rank models by a grader's verdicts, and graders disagree. We ask which pairwise
 orderings survive a change of grader, and what evidence decides it. On the Open LLM Leaderboard, replacing the original
-MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of untied model pairs, and \AseventeenResolvedShare\% of the
-pairs whose gap the original grader resolves. The original grader is not unusually inaccurate: on human-labelled
-responses its error rates are close to those of a verifier model. Its reversals come from how its errors fall across
-models, and against VerifyBench's human labels, grader error differs across models beyond what answer type explains
-($p\PoneP$). We therefore certify an ordering only when its score odds ratio exceeds a calibrated bound on how far
-grader error odds can differ between two models. Calibrated on the remaining models, xVerify makes no wrong call on
-held-out pairs, and the leaderboard's own labels contradict none of its certificates. Yet those certificates keep
-\GammaRuleMHXV\% of MATH-Hard pairs, and \AtwentythreeCertPoolMHXV\% once a second human-labelled set, over whose
-models xVerify's errors spread far more, joins the calibration. Of the orderings a board's items could resolve with a
-perfect grader, they keep \AtwentyoneKeptMin--\AtwentyoneKeptMax\%, and none in any board's top~10. Labels from the leaderboard itself
-do not settle the question: over \AelevenModels{} models, a \AelevenXVLabels-label audit orders \AelevenXVExactEFour{} of
-\AelevenXVPairs{} pairs with intervals that assume nothing, and \AeighteenXVTransCalled{} when it borrows VerifyBench's
-spread of grader error. The spread, not the level, of grader error decides which orderings survive.
+MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of untied model pairs, although on human-labelled responses
+the original grader errs about as often as a verifier model. What matters is how errors fall across models, and on
+VerifyBench's human labels grader error differs across models beyond what answer type explains ($p\PoneP$). We give
+each ordering a tipping point $\Gamma^*$, the largest ratio of grader error odds between its two models that it
+withstands; like the E-value, it needs no labels. On every board where we compute it, at least half of the orderings have $\Gamma^*$ of
+\AllMedMax{} or less, and none in any top~10 exceeds \AllTopMax. On three current leaderboards (HELM Omni-MATH,
+Arena-Hard v2.0, MathArena AIME 2026), a change of judge or grader reverses \AtwentyfiveMARev--\AtwentyfiveAHRev\% of untied pairs
+and none of the \AtwentyfiveAbovePairsTotal{} with $\Gamma^*$ above \AtwentyfiveBinEdge. Certifying an ordering also
+needs to know how far error odds do differ, which only human labels on other models can say. Calibrated on VerifyBench, xVerify makes no
+wrong call on held-out pairs and certifies \GammaRuleMHXV\% of MATH-Hard pairs, but \AtwentythreeCertPoolMHXV\% once a
+second labelled set, over whose models its errors spread far more, joins the calibration. Labels from the leaderboard
+itself fix the level of grader error but not the order of models: the spread, not the level, decides which orderings
+survive.
 \end{abstract}

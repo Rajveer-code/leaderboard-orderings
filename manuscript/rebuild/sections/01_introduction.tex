@@ -20,11 +20,28 @@ This paper asks which orderings of a leaderboard survive a change of grader, and
 ordering is the unit a reader acts on (``model A is better than model B''), so we measure and certify orderings
 rather than ranks or scores. We grade the responses that leaderboards already store with several graders and count
 the orderings that change; we measure each grader's error, model by model, against human labels; and we certify an
-ordering only when no plausible difference in grader error between its two models could reverse it. The evidence
-available today certifies fewer than half of the orderings on all but one board (one benchmark on one leaderboard). At
-the top of each board, where readers look, it certifies none of the pairs that the items alone could separate. What decides an ordering is not how often a grader errs, the \emph{level} of its error, but how
-unevenly its errors fall across models, their \emph{spread}, and the spread is the quantity evaluations rarely
-measure.
+ordering only when no plausible difference in grader error between its two models could reverse it. Each ordering
+gets one number, its \emph{tipping point} $\Gamma^*$: how far the odds of grader error may differ between its two
+models before the ordering could be reversed. $\Gamma^*$ needs no human labels, as the E-value of an observational
+study needs no data on the unmeasured confounder~\citep{vanderweele2017evalue}; labels enter only to judge how far
+grader error odds do differ, a value we call $\Gcal$. Figure~\ref{fig:curves} shows the answer on four boards: on each,
+at least half of the orderings have $\Gamma^*$ of \AtwentyfourMedMax{} or less, and no ordering in any top~10 has
+$\Gamma^*$ above \AtwentyfourTopMaxGrader. Where $\Gcal$ falls on these curves depends on the labelled models: two
+human-labelled sets put xVerify's at \GammaCalMHXV{} and \AtwentythreeGammaXV. What decides an ordering is not how
+often a grader errs, the \emph{level} of its error, but how unevenly its errors fall across models, their
+\emph{spread}, and the spread is the quantity evaluations rarely measure.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_certification_curves.pdf}
+\caption{Share of model pairs whose ordering survives grader error that differs between the two models by an odds
+ratio of up to $\Gamma$, on four boards and for two graders. Each curve is the share of pairs whose tipping point
+$\Gamma^*$ exceeds $\Gamma$, computed from one grader's verdicts with no human labels; at $\Gamma = 1$ only item
+sampling counts. Vertical lines mark $\Gcal$, how far grader error odds differ between models on human-labelled
+responses: calibrated on VerifyBench, on VAR, or on both (amendment A23). xVerify's VAR value is
+\AtwentythreeGammaXV.}
+\label{fig:curves}
+\end{figure}
 
 \paragraph{Contributions.}
 \begin{itemize}
@@ -40,9 +57,10 @@ measure.
   explains ($p\PoneP$; Section~\ref{sec:heterogeneity}), and on a second human-labelled set, VAR, false rejects
   differ across models for both graders. Corrections that pool one error rate over all models are
   therefore an idealisation.
-  \item \textbf{A certificate for orderings.} An ordering is certified when its score odds ratio exceeds the largest
-  ratio by which grader error odds can differ between two models, a bound we credit
-  to~\citet{vanderweele2018differential} and calibrate on human labels from other models. The calibration holds on
+  \item \textbf{A tipping point and a certificate for orderings.} Each ordering gets a tipping point $\Gamma^*$ from
+  one grader's verdicts, with no labels, and is certified when $\Gamma^*$ exceeds the largest ratio by which grader
+  error odds can differ between two models, a bound we credit to~\citet{vanderweele2018differential} and calibrate on
+  human labels from other models. The calibration holds on
   held-out models: with xVerify as the grader it calls \PfourXVCalled{} of \PfourXVPairs{} held-out pairs with
   \PfourXVCalledWrong{} wrong (with Math-Verify, \PfourMVCalledWrong{} of \PfourMVCalled{} calls are wrong, above our
   pre-set limit). On the leaderboard's own labels no certified ordering is contradicted, and the labels agree in
@@ -52,6 +70,11 @@ measure.
   top~10. It also depends on the models it is calibrated on: adding VAR's labels raises xVerify's $\Gcal$ from
   \GammaCalMHXV{} to \AtwentythreePoolGammaXV{} and cuts its MATH-Hard share from \GammaRuleMHXV\% to
   \AtwentythreeCertPoolMHXV\% (Section~\ref{sec:certify}).
+  \item \textbf{The tipping point predicts which orderings a change of judge moves.} On three leaderboards in current
+  use, HELM Capabilities Omni-MATH, Arena-Hard v2.0 and MathArena AIME 2026, the second judge or grader reverses
+  \AtwentyfiveMARev--\AtwentyfiveAHRev\% of untied pairs, more of them in each top~10, and none of the
+  \AtwentyfiveAbovePairsTotal{} pairs whose tipping point under the first exceeds \AtwentyfiveBinEdge{}
+  (Section~\ref{sec:frontier}).
   \item \textbf{Labels fix the level of grader error, not the order of models.} Error levels measured on VerifyBench
   do not describe the leaderboard: on \TrMVLabels{} human-labelled MATH-Hard responses both graders' error rates fall
   outside the ranges VerifyBench predicts, and corrected with VerifyBench's rates, xVerify's scores imply impossible
@@ -64,11 +87,11 @@ measure.
 \end{itemize}
 
 The analysis plan, including the decision rules that turn each result into a claim, was committed before any
-per-model error rate, reversal share or certificate was computed; twenty dated amendments record every later change
+per-model error rate, reversal share or certificate was computed; twenty-five dated amendments record every later change
 and what had been seen when it was made (Appendix~\ref{app:amendments}). No human labels were collected for this
 paper: it uses VerifyBench's published labels and a \TrMVLabels-response audit labelled earlier. We release every
 grader's verdicts on every analysed response, which reproduce the paper's reversal counts and certificates, and a
 command that certifies the orderings of any board from one grader's verdicts (Appendix~\ref{app:repro}).
 Section~\ref{sec:setting} defines the quantities and rules, Section~\ref{sec:data} the boards, graders and labels;
-Sections~\ref{sec:prevalence} to~\ref{sec:reader} follow the four contributions in order, and
+Sections~\ref{sec:prevalence} to~\ref{sec:reader} follow the five contributions in order, and
 Section~\ref{sec:related} places the work among prior audits and corrections.

@@ -365,8 +365,86 @@ def a23() -> None:
     ROWS.append(("AtwentythreeFRZeroXV", str(zero), "`a23_var.json`: count of `test/per_model/xverify/*/false_reject` == 0"))
 
 
+def a24() -> None:
+    """A24: tipping-point Gamma (Gamma*) on the Table 3 boards; ranges over boards and graders, and the top 10."""
+    r = J("a24_tipping")
+    rows = {k: v for k, v in r.items() if k != "config" and not k.endswith("/native")}
+    src = "`a24_tipping.json`: min/max over board/grader rows"
+    for key, name, f in (("median", "Med", dec(2)), ("p90", "Pninety", dec(1))):
+        vals = [v[key] for v in rows.values()]
+        ROWS.extend([(f"Atwentyfour{name}Min", f(min(vals)), src), (f"Atwentyfour{name}Max", f(max(vals)), src)])
+    for k in rows:
+        b, g = k.split("/")
+        add(f"AtwentyfourMed{CODES[b]}{CODES[g]}", "a24_tipping", f"{k}/median", dec(2))
+    top = [(k, w, v["top10"][w]) for k, v in rows.items() for w in ("native", "grader")]
+    for w, name in (("native", "Nat"), ("grader", "Grader")):
+        vals = [t["all_max"] for _, ww, t in top if ww == w]
+        ROWS.append((f"AtwentyfourTopMax{name}", dec(2)(max(vals)), f"{src}, `top10/{w}/all_max`"))
+    rest = [t["all_max"] for k, w, t in top if (k, w) != ("oll_v2_mathhard/xverify", "grader")]
+    ROWS.append(("AtwentyfourTopMaxRest", dec(2)(max(rest)), f"{src}, `top10/*/all_max` without MATH-Hard xVerify"))
+    adj = [t["adjacent_max"] for _, _, t in top]
+    ROWS.append(("AtwentyfourTopAdjMax", dec(2)(max(adj)), f"{src}, `top10/*/adjacent_max`"))
+
+
+def a25() -> None:
+    """A25: three current leaderboards (reversals between their two graders, tipping points, reversal by tipping bin)."""
+    if not (RES / "a25_frontier.json").exists():
+        return
+    r = J("a25_frontier")
+    codes = {"helm_omni_math": "OM", "arena_hard_v2_hard_prompt": "AH", "arena_hard_v2_creative_writing": "AHC",
+             "matharena_aime_2026": "MA"}
+    bins = ("Bone", "Btwo", "Bfour", "Bten", "Babove")
+    for key, c in codes.items():
+        v, pre = r[key], f"Atwentyfive{c}"
+        add(f"{pre}Models", "a25_frontier", f"{key}/models", num)
+        add(f"{pre}Items", "a25_frontier", f"{key}/items", num)
+        for name, path, f in (("Rev", "reversals/reversed_share", pct), ("RevLo", "reversals/reversed_share_ci95/0", pct),
+                              ("RevHi", "reversals/reversed_share_ci95/1", pct), ("Untied", "reversals/untied_pairs", num),
+                              ("RevPairs", "reversals/reversed_pairs", num), ("Beyond", "reversals/beyond_noise_share", pct),
+                              ("BeyondPairs", "reversals/beyond_noise_pairs", num), ("ScoreA", "mean_score/0", pct),
+                              ("ScoreB", "mean_score/1", pct), ("TopAdjMed", "top10/adjacent_median", dec(2)),
+                              ("TopMax", "top10/all_max", dec(2)), ("TopRev", "top10/reversed_by_other", num)):
+            add(pre + name, "a25_frontier", f"{key}/{path}", f)
+        if v["reversals"]["label_free_gamma_beyond_noise"]:
+            add(f"{pre}LabelFreeMed", "a25_frontier", f"{key}/reversals/label_free_gamma_beyond_noise/50", dec(2))
+        for g, w in zip(v["graders"], ("A", "B")):
+            add(f"{pre}Med{w}", "a25_frontier", f"{key}/tipping/{g}/median", dec(2))
+        for i, b in enumerate(bins):
+            add(f"{pre}{b}Pairs", "a25_frontier", f"{key}/reversal_by_tipping/{i}/pairs", num)
+            if v["reversal_by_tipping"][i]["reversed_share"] is not None:
+                add(f"{pre}{b}Rev", "a25_frontier", f"{key}/reversal_by_tipping/{i}/reversed_share", pct)
+    edge = r["config"]["bins"][1]
+    ROWS.append(("AtwentyfiveBinEdge", f"{edge:g}", "`a25_frontier.json`: `config/bins/1`"))
+    src = "`a25_frontier.json`: `*/reversal_by_tipping` bins above config/bins/1"
+    above = {c: [b for b in r[k]["reversal_by_tipping"] if (b["gamma_low"] or 0) >= edge] for k, c in codes.items()}
+    for c, bs in above.items():
+        ROWS.append((f"Atwentyfive{c}AbovePairs", num(sum(b["pairs"] for b in bs)), src))
+    ROWS.append(("AtwentyfiveAbovePairsTotal", num(sum(b["pairs"] for bs in above.values() for b in bs)), src))
+    ROWS.append(("AtwentyfiveAboveRevTotal", num(round(sum(b["pairs"] * (b["reversed_share"] or 0) for bs in above.values() for b in bs))), src))
+    for k, c in codes.items():
+        add(f"Atwentyfive{c}SepA", "a25_frontier", f"{k}/tipping/{r[k]['graders'][0]}/separable_share", pct)
+        add(f"Atwentyfive{c}AtVBA", "a25_frontier", f"{k}/tipping/{r[k]['graders'][0]}/at/verifybench", pct)
+    old = {k: v for k, v in J("a24_tipping").items() if k != "config" and not k.endswith("/native")}
+    meds = [v["median"] for v in old.values()] + [t["median"] for k in codes for t in r[k]["tipping"].values()]
+    tops = [v["top10"][w]["all_max"] for v in old.values() for w in ("native", "grader")] + [r[k]["top10"]["all_max"] for k in codes]
+    both = "`a24_tipping.json` and `a25_frontier.json`"
+    ROWS.extend([("AllMedMax", dec(2)(max(meds)), f"{both}: max median Gamma* over boards and graders"),
+                 ("AllTopMax", dec(2)(max(tops)), f"{both}: max Gamma* in any top 10")])
+    m = r["helm_omni_math"]["meta"]
+    ROWS.append(("AtwentyfiveOMDropped", num(len(m["dropped_no_judge_fields"])), "`a25_frontier.json`: `helm_omni_math/meta/dropped_no_judge_fields`"))
+    add("AtwentyfiveOMClaudeRuns", "a25_frontier", "helm_omni_math/meta/runs_with_claude_judge", num)
+    ROWS.append(("AtwentyfiveOMNoClaude", num(m["kept"] - m["runs_with_claude_judge"]), "`a25_frontier.json`: `helm_omni_math/meta/kept` minus `runs_with_claude_judge`"))
+    add("AtwentyfiveOMRunsListed", "a25_frontier", "helm_omni_math/meta/runs_listed", num)
+    add("AtwentyfiveOMMissingGPT", "a25_frontier", "helm_omni_math/meta/missing_judgements/gpt", num)
+    add("AtwentyfiveOMMissingLlama", "a25_frontier", "helm_omni_math/meta/missing_judgements/llama", num)
+    add("AtwentyfiveMAModelsListed", "a25_frontier", "matharena_aime_2026/meta/models_listed", num)
+    add("AtwentyfiveMATimeouts", "a25_frontier", "matharena_aime_2026/meta/mathverify_timeout_or_unparsed", num)
+    add("AtwentyfiveAHAbsent", "a25_frontier", "arena_hard_v2_hard_prompt/meta/absent_judgements_counted_0", num)
+    del m
+
+
 def main() -> None:
-    for step in (p2, p1, p3, p4, transport, p5, xverify_reference, audit, a11, post_hoc, a21, a23):
+    for step in (p2, p1, p3, p4, transport, p5, xverify_reference, audit, a11, post_hoc, a21, a23, a24, a25):
         step()
     OUT.write_text("% Generated by scripts/rb_macros.py from results/rebuild/*.json. Do not edit.\n" +
                    "".join(f"\\newcommand{{\\{m}}}{{{v}}}\n" for m, v, _ in ROWS), encoding="utf-8")

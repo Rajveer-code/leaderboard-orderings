@@ -1,0 +1,49 @@
+\section{Current leaderboards}
+\label{sec:frontier}
+
+We repeat the measurement on three leaderboards in current use, each of which stores two graders' verdicts on the same responses (amendment A25, post hoc, written before any result; only
+aggregates are released for these boards). HELM Capabilities scores Omni-MATH~\citep{gao2024omnimath} with LLM judges:
+each of its \AtwentyfiveOMModels{} analysed runs stores a verdict from GPT-4o and from Llama 3.1 405B on each of
+\AtwentyfiveOMItems{} problems, and HELM's score is the mean of the judges present, which our files reproduce on every
+item. All but \AtwentyfiveOMNoClaude{} of the runs also carry a Claude judge, so the panel behind HELM's score already
+differs from model to model. Arena-Hard v2.0~\citep{li2024arenahard} judges
+\AtwentyfiveAHModels{} models against a fixed baseline with both GPT-4.1 and Gemini 2.5; a model's verdict on a prompt
+is a win when its battle score over the two position-swapped games exceeds one half, on \AtwentyfiveAHItems{} hard
+prompts and, separately, \AtwentyfiveAHCItems{} creative-writing prompts. These judges score preference rather than
+correctness, so ``error'' there means departing from the preference a reference judge would give. MathArena grades
+four answers from each model to every AIME 2026 problem with its own parser~\citep{balunovic2025matharena}; we regrade
+the same answers with Math-Verify (\AtwentyfiveMAModels{} of \AtwentyfiveMAModelsListed{} models have every answer,
+\AtwentyfiveMAItems{} per model).
+
+A change of judge reverses \AtwentyfiveOMRev\% of untied HELM pairs (95\% CI \AtwentyfiveOMRevLo--\AtwentyfiveOMRevHi),
+\AtwentyfiveAHRev\% (\AtwentyfiveAHRevLo--\AtwentyfiveAHRevHi) of Arena-Hard pairs on hard prompts and
+\AtwentyfiveAHCRev\% (\AtwentyfiveAHCRevLo--\AtwentyfiveAHCRevHi) on creative writing; replacing MathArena's parser
+with Math-Verify reverses \AtwentyfiveMARev\% (\AtwentyfiveMARevLo--\AtwentyfiveMARevHi). Few reversals are beyond
+noise (\AtwentyfiveOMBeyondPairs{} on HELM, none elsewhere), but they gather where readers look: of the
+\AtwentyoneTopPairs{} pairs in each first-grader top~10, the second grader reverses \AtwentyfiveOMTopRev{} on HELM,
+\AtwentyfiveAHTopRev{} and \AtwentyfiveAHCTopRev{} on Arena-Hard and \AtwentyfiveMATopRev{} on MathArena, a larger share
+on every board than among all its pairs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_frontier.pdf}
+\caption{Share of untied pairs that the second grader orders oppositely to the first, by the pair's tipping point
+$\Gamma^*$ under the first grader, on three current leaderboards (amendment A25; descriptive). The second grader
+reverses \AtwentyfiveAboveRevTotal{} of the \AtwentyfiveAbovePairsTotal{} pairs with $\Gamma^*$ above
+\AtwentyfiveBinEdge.}
+\label{fig:frontier}
+\end{figure}
+
+The tipping point, computed from the first grader's verdicts alone, tells which orderings the second grader moves
+(Figure~\ref{fig:frontier}). The pre-stated expectation holds on every board: the share reversed falls as $\Gamma^*$
+rises, from \AtwentyfiveOMBoneRev\% (HELM), \AtwentyfiveAHBoneRev\% and \AtwentyfiveAHCBoneRev\% (Arena-Hard) and
+\AtwentyfiveMABoneRev\% (MathArena) among pairs the items cannot separate, and the second grader reverses \AtwentyfiveAboveRevTotal{} of the
+\AtwentyfiveAbovePairsTotal{} pairs on the four boards with $\Gamma^*$ above \AtwentyfiveBinEdge. Part of this is built in, since a large $\Gamma^*$ needs a large score gap, but that is what
+makes $\Gamma^*$ useful: from one grader's verdicts a reader can tell which orderings a change of judge could move.
+It does not say which orderings are right. No calibrated $\Gamma$ exists for these judges; for scale only, at xVerify's
+VerifyBench value, \AtwentyfiveOMAtVBA\% of HELM pairs, \AtwentyfiveAHAtVBA\% and \AtwentyfiveAHCAtVBA\% of Arena-Hard
+pairs and \AtwentyfiveMAAtVBA\% of MathArena pairs would be certified. At the top the picture repeats
+Section~\ref{sec:certified}: the largest $\Gamma^*$ in any first-grader top~10 is \AtwentyfiveOMTopMax{} on HELM,
+\AtwentyfiveAHTopMax{} and \AtwentyfiveAHCTopMax{} on Arena-Hard, and \AtwentyfiveMATopMax{} on MathArena, where
+\AtwentyfiveMAItems{} answers per model at a mean score of \AtwentyfiveMAScoreA\% separate only \AtwentyfiveMASepA\% of pairs even
+with an exact grader. On a saturated competition board, item sampling settles the top before grader error does.

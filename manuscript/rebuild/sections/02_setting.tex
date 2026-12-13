@@ -1,12 +1,13 @@
 \section{Setting}
 \label{sec:setting}
 
-The study has four steps, one per results section. We grade the responses that leaderboards already store with
+The study has five steps, one per results section. We grade the responses that leaderboards already store with
 several graders and count the model pairs that two graders order oppositely (Section~\ref{sec:prevalence}). Against
 human labels, we test whether each grader's error depends on the model whose responses it grades
 (Section~\ref{sec:heterogeneity}). We then certify the orderings that no plausible difference in grader error could
-reverse (Section~\ref{sec:certify}), and ask what human labels from the leaderboard itself add
-(Section~\ref{sec:reader}). This section defines the quantities and rules those steps use.
+reverse (Section~\ref{sec:certify}), repeat the first and third steps on three current leaderboards
+(Section~\ref{sec:frontier}), and ask what human labels from the leaderboard itself add (Section~\ref{sec:reader}).
+This section defines the quantities and rules those steps use.
 
 A benchmark has items $i = 1, \dots, n$ and a model $m$ gives one response to each. A human reference label
 says whether a response is right, $Y^*_{mi} \in \{0, 1\}$; Section~\ref{sec:data} describes how each pool of labels
@@ -32,8 +33,13 @@ reciprocals} \}$. If $\Gamma_{jk} \le \Gamma$ and the grader is better than chan
 $\mathrm{odds}(q_j)/\mathrm{odds}(q_k) > \Gamma$ implies $A_j > A_k$. This is the odds-scale form of a sensitivity
 bound for differential measurement error~\citep[Theorem 1]{vanderweele2018differential}. We \emph{certify} an
 ordering when the paired lower 97.5\% limit of its score odds ratio exceeds a calibrated value $\Gcal$, defined
-below. When two graders order a pair oppositely, at least one of them has $\Gamma_{jk}$ no smaller than the smaller
-of the two score odds ratios; we call this the \emph{label-free} lower bound, since it needs no human labels.
+below. Each ordering therefore has a \emph{tipping point}, $\Gamma^* = \exp(L)$ for that lower limit $L$
+($\Gamma^* = 1$ when $L \le 0$, where the items alone cannot separate the pair): the largest error odds ratio the
+ordering withstands. The ordering is certified at $\Gamma$ exactly when $\Gamma^* > \Gamma$. $\Gamma^*$ needs no human
+labels, so it can be reported beside every ordering and compared with whatever $\Gamma$ a reader finds plausible, as
+the E-value is for unmeasured confounding~\citep{vanderweele2017evalue}. When two graders order a pair oppositely, at
+least one of them has $\Gamma_{jk}$ no smaller than the smaller of the two score odds ratios; we call this the
+\emph{label-free} lower bound, since it needs no human labels either.
 
 \paragraph{Calibration.} $\Gcal$ has to come from human labels on other models. We describe each grader's error by
 its \emph{level}, the typical error rate, and its \emph{spread}, how far models depart from that level. For each grader

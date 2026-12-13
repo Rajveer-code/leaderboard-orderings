@@ -1,7 +1,7 @@
 """Amendment A19: export the grader-swap verdict dataset and check that it reproduces the paper.
 
 One parquet file per source in release/verdicts/: model, item, one int8 column per grader (1 accepted, 0 rejected,
--1 not graded), xverify for the xVerify sample (empty elsewhere). Identifiers only. Checks: every Figure 1 reversal
+-1 not graded), xverify for the xVerify sample (empty elsewhere). Identifiers only. Checks: every Figure 2 reversal
 share, every Table 3 per-pair certified share, and the `flipbudget certify` command on MATH-Hard.
 
 Run: PYTHONPATH="scripts;src" python scripts/rb_a19_release.py     Out: release/verdicts/, results/rebuild/a19_release.json

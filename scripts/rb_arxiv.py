@@ -61,7 +61,8 @@ def plain(tex: str, macros: dict) -> str:
     for _ in range(3):  # macros may contain macros
         tex = re.sub(r"\\([A-Za-z]+)(\{\})?", lambda m: macros.get(m.group(1), m.group(0)), tex)
     tex = re.sub(r"\\ensuremath\{([^}]*)\}", r"\1", tex)
-    for a, b in (("{,}", ","), ("\\%", "%"), ("~", " "), ("$", ""), ("\\begin{abstract}", ""), ("\\end{abstract}", "")):
+    for a, b in (("{,}", ","), ("\\%", "%"), ("~", " "), ("$\\Gamma^*$", "Gamma*"), ("--", "-"), ("$", ""), ("\\begin{abstract}", ""),
+                 ("\\end{abstract}", "")):
         tex = tex.replace(a, b)
     tex = re.sub(r"p([<=])", r"p \1 ", tex)  # "p=0.022" -> "p = 0.022"
     if "\\" in tex:

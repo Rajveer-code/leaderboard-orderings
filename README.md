@@ -5,12 +5,15 @@ and Sciences, Jabalpur). Status: preprint draft (`manuscript/rebuild/`), not yet
 
 A leaderboard for a free-text benchmark ranks models by a grader's verdicts: an answer extractor, a
 symbolic checker or a small verifier model. Graders disagree, so they can put two models in
-different orders. This repository does three things:
+different orders. This repository does four things:
 
 1. measures how often a change of grader reverses an ordering, on five public boards (Open LLM
    Leaderboard v2 MATH-Hard and IFEval, Open LLM Leaderboard v1 GSM8K, HELM Lite GSM8K and MATH);
 2. tests on VerifyBench's human labels whether grader error depends on the model;
-3. certifies the orderings that survive any difference in grader error within a calibrated bound.
+3. gives every ordering a tipping point Gamma*, the largest ratio of grader error odds between its two
+   models that it withstands, and certifies the orderings whose Gamma* exceeds a calibrated bound;
+4. repeats the measurement on three current leaderboards: HELM Capabilities Omni-MATH, Arena-Hard
+   v2.0 and MathArena AIME 2026.
 
 IndiaFinBench, a financial benchmark with an LLM judge, is reported in an appendix.
 
@@ -40,6 +43,16 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   keeps 14.7-34.9% of pairs instead of 38.4-55.4%. VAR's licence (CC-BY-NC-ND-4.0) allows aggregate
   results only, so `scripts/rb_a23_var.py` downloads it at a pinned revision and no VAR verdicts are
   released.
+- Every ordering's tipping point Gamma* comes from one grader's verdicts, with no labels (A24,
+  post hoc). On every board where it is computed, at least half of the orderings have Gamma* of
+  4.42 or less, and none in any top 10 exceeds 2.90. Figure 1 of the paper shows the share of pairs
+  certified at every Gamma, so a reader can apply any calibration.
+- On three current leaderboards (A25, specified before its results; a dated addendum after its first
+  run drops two HELM runs that store no judge fields), a change of judge or grader reverses 1.1-9.5%
+  of untied pairs: HELM Omni-MATH, GPT-4o against Llama 3.1 405B as judge (67 models); Arena-Hard
+  v2.0, GPT-4.1 against Gemini 2.5 (27 models); MathArena AIME 2026, its own grader against
+  Math-Verify (26 models). Reversals gather in each top 10, and none of the 1,461 pairs whose Gamma*
+  under the first grader exceeds 2 is reversed. Only aggregates are written for these boards.
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
@@ -65,13 +78,14 @@ https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts.
 ## Contents
 
 - `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan, committed before any per-model error rate,
-  reversal share or certificate was computed, with dated amendments A1-A20. A8, A10, A12-A18 and
-  A20 were added after related results were seen and are labelled post hoc; A13 was written after
-  its check had run. A19 is the release below.
+  reversal share or certificate was computed, with dated amendments A1-A25. A8, A10, A12-A18 and
+  A20-A22 were added after related results were seen and are labelled post hoc; A23-A25 were added
+  late but specified before their results, and A25 has a dated addendum written after its first run;
+  A13 was written after its check had run. A19 is the release below.
 - `release/verdicts/` -- the grader-swap verdict dataset: every grader's verdict on every analysed
   response of MATH-Hard (397 models), IFEval (398), OLL GSM8K (383), HELM GSM8K and HELM MATH (94
   each), as parquet with a dataset card. Identifiers and verdicts only. It reproduces every reversal
-  count of Figure 1 and every certified share of Table 3 (`scripts/rb_a19_release.py`).
+  count of Figure 2 and every certified share of Table 3 (`scripts/rb_a19_release.py`).
 - `manuscript/rebuild/` -- the paper. `macros.tex` and `tab_*.tex` are generated; every number
   in the text is a macro, and `CLAIM_LEDGER_REBUILD.md` maps each macro to its result file.
 - `results/rebuild/` -- every result file the paper's numbers are read from.
@@ -118,6 +132,10 @@ public per-item details from the Hugging Face Hub and cache them outside the rep
     python scripts/rb_a18_pooling.py             # A18 (post hoc): partial pooling (E6)
     python scripts/rb_a20_label_noise.py         # A20 (post hoc): label-noise checks for P1
     python scripts/rb_a19_release.py             # A19: verdict dataset and its reproduction checks
+    python scripts/rb_a21_sampling.py            # A21, A22 (post hoc): item sampling, upper limit of Gamma_cal
+    python scripts/rb_a23_var.py                 # A23: VAR as a second calibration set (GPU)
+    python scripts/rb_a24_tipping.py             # A24: tipping points and certification curves
+    python scripts/rb_a25_frontier.py            # A25: three current leaderboards
 
 Paper and arXiv package:
 
@@ -138,5 +156,8 @@ Lite per-instance outputs from Stanford CRFM's public release, which states no l
 this repository stores none of them, only verdicts, identifiers and aggregate results computed
 from them. Open LLM Leaderboard per-model details datasets on the Hugging Face Hub, whose cards declare no licence:
 this repository stores only verdicts and identifiers for them, and the responses shown to the
-audit's labellers, for research use. IndiaFinBench predictions from its public repository. Code,
+audit's labellers, for research use. IndiaFinBench predictions from its public repository. VAR (CC-BY-NC-ND-4.0), HELM Capabilities
+Omni-MATH outputs (no licence stated) and MathArena AIME 2026 outputs (CC-BY-NC-SA-4.0): downloaded
+at pinned revisions, aggregates only. Arena-Hard v2.0 judgments (`lmarena-ai/arena-hard-auto`,
+Apache-2.0). Code,
 verdicts and labels: Apache 2.0 (`LICENSE`).

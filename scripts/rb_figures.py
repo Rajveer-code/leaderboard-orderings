@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -84,7 +85,7 @@ def fig1() -> None:
     ax.set_ylim(min(y) - 0.8, 0.7)
     style(ax)
     ax.legend(loc="lower right")
-    save(fig, "fig1_reversals")
+    save(fig, "fig2_reversals")
 
 
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
@@ -109,7 +110,7 @@ def fig2() -> None:
     ax.set_xlabel("right answers rejected by all three graders (%)")
     style(ax)
     ax.legend(loc="lower right")
-    save(fig, "fig2_heterogeneity")
+    save(fig, "fig3_heterogeneity")
 
 
 def fig3() -> None:
@@ -134,7 +135,7 @@ def fig3() -> None:
         ax.spines[side].set_visible(False)
     ax.grid(axis="y", color="#E6E6E6", linewidth=0.5)
     ax.legend(loc="upper right", ncol=2)
-    save(fig, "fig3_evidence_cost")
+    save(fig, "fig4_evidence_cost")
 
 
 def fig4() -> None:
@@ -165,10 +166,78 @@ def fig4() -> None:
     ax.set_xlabel("MATH-Hard accuracy by the human reference (%)")
     style(ax)
     ax.legend(loc="upper center", bbox_to_anchor=(0.42, -0.11), ncol=2, frameon=False)
-    save(fig, "fig4_reader")
+    save(fig, "fig6_reader")
+
+
+BOARDS = (("oll_v2_mathhard", "OLL MATH-Hard", BLUE, "o"), ("oll_v1_gsm8k", "OLL GSM8K", VERM, "s"),
+          ("helm_lite_gsm", "HELM GSM8K", GREEN, "^"), ("helm_lite_math", "HELM MATH", PURPLE, "D"))
+REFS = (("verifybench", "VerifyBench", "-"), ("var", "VAR", "--"), ("pooled", "pooled", ":"))
+
+
+def fig_curves() -> None:
+    """A24: share of pairs certified as a function of Gamma, per board and grader, with the calibrated values."""
+    path = RES / "a24_tipping.json"
+    if not path.exists():
+        return
+    r = load("a24_tipping")
+    grid = np.array(r["config"]["grid"])
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.6), sharey=True, gridspec_kw={"wspace": 0.14})
+    for ax, grader in zip(axes, ("mathverify", "xverify")):
+        for key, ref, ls in REFS:
+            g = r["config"]["references"][grader][key]
+            ax.axvline(g, color=GREY, linestyle=ls, linewidth=0.9, zorder=1)
+        for k, (name, label, color, marker) in enumerate(BOARDS):
+            curve = 100 * np.array(r[f"{name}/{grader}"]["curve"])
+            ax.plot(grid, curve, color=color, linewidth=1.2, label=label, zorder=2)
+            ax.plot(grid[2 * k::10], curve[2 * k::10], linestyle="none", marker=marker, markersize=3.5, color=color,
+                    markeredgecolor="white", markeredgewidth=0.4, zorder=3)
+        ax.set_xscale("log")
+        ax.set_xlim(1, 1000)
+        ax.set_ylim(0, 100)
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.text(0.98, 0.95, NAMES[grader], transform=ax.transAxes, ha="right", va="top", fontsize=8, color=INK)
+        style(ax)
+        ax.grid(axis="y", color="#E6E6E6", linewidth=0.5)
+    axes[0].set_ylabel("pairs certified (%)")
+    handles = [plt.Line2D([], [], color=c, marker=m, markersize=3.5, markeredgecolor="white", markeredgewidth=0.4,
+                          linewidth=1.2, label=lab) for _, lab, c, m in BOARDS]
+    handles += [plt.Line2D([], [], color=GREY, linestyle=ls, linewidth=0.9, label=rf"$\Gamma_{{\mathrm{{cal}}}}$ {ref}") for _, ref, ls in REFS]
+    fig.supxlabel(r"$\Gamma$: how far grader error odds may differ between two models", fontsize=8, y=-0.04)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=4, frameon=False)
+    save(fig, "fig1_certification_curves")
+
+
+FRONT = (("helm_omni_math", "HELM Omni-MATH: GPT-4o vs Llama 3.1 judge", BLUE, "o"),
+         ("arena_hard_v2_hard_prompt", "Arena-Hard hard prompts: GPT-4.1 vs Gemini 2.5 judge", VERM, "s"),
+         ("arena_hard_v2_creative_writing", "Arena-Hard creative writing: same judges", GREEN, "^"),
+         ("matharena_aime_2026", "MathArena AIME 2026: own grader vs Math-Verify", PURPLE, "D"))
+
+
+def fig_frontier() -> None:
+    """A25: share of pairs the second grader reverses, by the tipping point under the first grader (descriptive)."""
+    path = RES / "a25_frontier.json"
+    if not path.exists():
+        return
+    r = load("a25_frontier")
+    labels = [r"$=1$", "1\u20132", "2\u20134", "4\u201310", r"$>10$"]
+    fig, ax = plt.subplots(figsize=(6.5, 2.6))
+    for k, (key, label, color, marker) in enumerate(FRONT):
+        bins = r[key]["reversal_by_tipping"]
+        xs = [i + (k - 1.5) * 0.06 for i, b in enumerate(bins) if b["reversed_share"] is not None]
+        ys = [100 * b["reversed_share"] for b in bins if b["reversed_share"] is not None]
+        ax.plot(xs, ys, color=color, linewidth=1.1, marker=marker, markersize=4.5, markeredgecolor="white",
+                markeredgewidth=0.5, label=label)
+    ax.set_xticks(range(len(labels)), labels)
+    ax.set_xlabel(r"tipping point $\Gamma^*$ of the pair under the first grader")
+    ax.set_ylabel("reversed by second grader (%)")
+    ax.set_ylim(bottom=0)
+    style(ax)
+    ax.grid(axis="y", color="#E6E6E6", linewidth=0.5)
+    ax.legend(loc="upper right", fontsize=7)
+    save(fig, "fig5_frontier")
 
 
 if __name__ == "__main__":
-    for f in (fig1, fig2, fig3, fig4):
+    for f in (fig1, fig2, fig_curves, fig3, fig_frontier, fig4):
         f()
     print("figures written to", FIG)
