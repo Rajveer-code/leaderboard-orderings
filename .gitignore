@@ -41,3 +41,6 @@ manuscript/rebuild/*.blg
 manuscript/rebuild/*.fls
 manuscript/rebuild/*.fdb_latexmk
 manuscript/rebuild/main.pdf
+
+# arXiv build output (regenerate with scripts/rb_arxiv.py)
+manuscript/arxiv/
