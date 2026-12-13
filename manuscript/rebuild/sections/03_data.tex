@@ -51,9 +51,9 @@ xVerify was trained on VAR's training split, which shares the test split's model
 generalization split's benchmarks. We use it only as a
 second calibration set (amendment A23); its licence allows us to release aggregate results only. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
 \AelevenModels{} Open LLM Leaderboard models, drawn by stratified random sampling on (boxed-grader outcome, subject, response-length
-quartile). The author transcribed the final answer of every response, and a response counts as right when the
+quartile). The final answer of every response was transcribed by \TheAuthors, and a response counts as right when the
 transcription is symbolically equivalent to the reference; transcriptions that cannot be compared are indeterminate
 and count as wrong, and dropping them is a sensitivity analysis. Two further readers transcribed pre-specified
-overlaps of \AuditTwoN{} and \AuditThreeN{} responses, and the resulting verdicts agree with the author's on
+overlaps of \AuditTwoN{} and \AuditThreeN{} responses, and the resulting verdicts agree with the original transcriptions on
 \AuditTwoAgree{} ($\kappa = \AuditTwoKappa$) and \AuditThreeAgree{} ($\kappa = \AuditThreeKappa$). Design weights
 make the audit a probability sample of the \AelevenFrame{} responses of those models.

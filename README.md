@@ -86,7 +86,8 @@ https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts.
   response of MATH-Hard (397 models), IFEval (398), OLL GSM8K (383), HELM GSM8K and HELM MATH (94
   each), as parquet with a dataset card. Identifiers and verdicts only. It reproduces every reversal
   count of Figure 2 and every certified share of Table 3 (`scripts/rb_a19_release.py`).
-- `manuscript/rebuild/` -- the paper. `macros.tex` and `tab_*.tex` are generated; every number
+- `manuscript/rebuild/` -- the paper: `main.tex` is the named arXiv build and `main_tmlr.tex` the
+  anonymous TMLR submission; both read the same `preamble.tex`, `body.tex` and `sections/`. `macros.tex` and `tab_*.tex` are generated; every number
   in the text is a macro, and `CLAIM_LEDGER_REBUILD.md` maps each macro to its result file.
 - `results/rebuild/` -- every result file the paper's numbers are read from.
 - `scripts/rb_*.py` -- one script per analysis, named after the plan's parts (P1-P5) and
@@ -142,7 +143,7 @@ Paper and arXiv package:
     python scripts/rb_macros.py
     python scripts/rb_tables.py
     python scripts/rb_figures.py
-    cd manuscript/rebuild && latexmk -pdf main.tex
+    cd manuscript/rebuild && latexmk -pdf main.tex   # and latexmk -pdf main_tmlr.tex for the anonymous build
     python scripts/rb_arxiv.py                   # source package, compiled and checked in a clean folder
 
 The grading and xVerify scripts checkpoint their output and pause when free memory or GPU

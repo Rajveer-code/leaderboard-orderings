@@ -1,20 +1,11 @@
 \documentclass{article}
 \usepackage{iclr2026_conference,times}
-\input{math_commands.tex}
-\usepackage{hyperref}
-\usepackage{url}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{amsmath,amssymb}
-\usepackage{xspace}
-\input{macros.tex}
+\input{preamble}
 
-\newcommand{\Gcal}{\Gamma_{\mathrm{cal}}}
-% Release locations; the anonymous build redefines these.
-\newcommand{\RepoURL}{\url{https://github.com/Rajveer-code/leaderboard-orderings}}
-\newcommand{\DataURL}{\url{https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts}}
-
-\title{Which Leaderboard Orderings Survive\\a Change of Grader?}
+% Named arXiv build; main_tmlr.tex defines these for the anonymous submission.
+\newcommand{\TheAuthors}{the author}
+\newcommand{\RepoAt}{at \url{https://github.com/Rajveer-code/leaderboard-orderings}}
+\newcommand{\DataAt}{at \url{https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts}}
 
 \author{Rajveer Singh Pall \\
 Gyan Ganga Institute of Technology and Sciences, Jabalpur, India}
@@ -23,23 +14,6 @@ Gyan Ganga Institute of Technology and Sciences, Jabalpur, India}
 \begin{document}
 \maketitle
 \lhead{Preprint}  % the template's header claims ICLR publication; this paper is not published there
-
-\input{sections/00_abstract}
-\input{sections/01_introduction}
-\input{sections/02_setting}
-\input{sections/03_data}
-\input{sections/04_prevalence}
-\input{sections/05_heterogeneity}
-\input{sections/06_certify}
-\input{sections/06b_frontier}
-\input{sections/07_reader}
-\input{sections/08_related}
-\input{sections/09_limitations}
-\input{sections/10_conclusion}
-
-\bibliography{references}
 \bibliographystyle{iclr2026_conference}
-
-\appendix
-\input{sections/11_appendix}
+\input{body}
 \end{document}
