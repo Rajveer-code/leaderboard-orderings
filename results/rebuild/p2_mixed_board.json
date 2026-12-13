@@ -32,5 +32,29 @@
    0.02148695967448089
   ]
  },
- "mean_gain_v2_over_v1_points": 0.8885331649907562
+ "mean_gain_v2_over_v1_points": 0.8885331649907562,
+ "published_table": {
+  "tolerance_points": 0.01,
+  "listed": 333,
+  "not_listed": 2,
+  "run_before_switch": {
+   "two_grades_differ": 116,
+   "published_equals_v1": 8,
+   "published_equals_v2": 108
+  },
+  "run_after_switch": {
+   "two_grades_differ": 152,
+   "published_equals_v1": 0,
+   "published_equals_v2": 151
+  },
+  "mixed_pairs": 2072,
+  "reversed_under_uniform_em_v2": {
+   "pairs": 61,
+   "share_of_mixed": 0.02944015444015444,
+   "ci95": [
+    0.015558955543981127,
+    0.04498137588522026
+   ]
+  }
+ }
 }

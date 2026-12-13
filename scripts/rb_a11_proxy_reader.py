@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import rb_p4_transport as T
+from scipy.stats import beta
 
 from flipbudget import sources as S
 
@@ -26,6 +27,7 @@ CENSUS = ROOT / "results" / "flipbudget" / "census_k3.json.gz"
 FRAME, READER = S.DATA / "a11_frame.json", S.DATA / "a11_reader.json"
 SEED, BOOT, CALL = 20261211, 2000, 0.975
 BUDGETS, SUBSETS = (50, 100, 200), 100
+ALPHA = 0.025  # A14: one-sided error of a call, split equally between the two models' bounds
 
 
 def load():
@@ -110,6 +112,41 @@ def conservative(calls: dict, deg: np.ndarray) -> int:
     return sum(not deg[j] and not deg[k] for j, k in calls)
 
 
+def cp(x: float, n: float, a: float, upper: bool) -> float:
+    """A14: one-sided Clopper-Pearson bound at level a for x successes in n trials (both may be fractional)."""
+    if upper:
+        return 1.0 if x >= n else float(beta.ppf(1 - a, x + 1, n - x))
+    return 0.0 if x <= 0 else float(beta.ppf(a, x, n - x + 1))
+
+
+def exact_bounds(w, y, f, mi, fbar, a: float) -> tuple:
+    """A14: per-model one-sided bounds at level a for E1 and E4, Clopper-Pearson on the Kish effective size.
+    E4 = reader mean (a census) + rectifier; rectifier = p+ - p-, each share bounded at a/2. No labels: [0, 1]."""
+    lo, hi = {"E1": np.zeros(len(fbar)), "E4": np.zeros(len(fbar))}, {"E1": np.ones(len(fbar)), "E4": np.ones(len(fbar))}
+    for m in range(len(fbar)):
+        s = mi == m
+        if not s.any():
+            continue
+        ws = w[s]
+        n = ws.sum() ** 2 / (ws ** 2).sum()
+        share = lambda v: n * (ws * v).sum() / ws.sum()  # noqa: E731  effective successes
+        x1, xp, xm = share(y[s]), share((y[s] == 1) & (f[s] == 0)), share((y[s] == 0) & (f[s] == 1))
+        lo["E1"][m], hi["E1"][m] = cp(x1, n, a, False), cp(x1, n, a, True)
+        lo["E4"][m] = max(fbar[m] + cp(xp, n, a / 2, False) - cp(xm, n, a / 2, True), 0.0)
+        hi["E4"][m] = min(fbar[m] + cp(xp, n, a / 2, True) - cp(xm, n, a / 2, False), 1.0)
+    return lo, hi
+
+
+def interval_calls(lo: np.ndarray, hi: np.ndarray) -> dict:
+    """A14: pairs (j, k) whose bounds separate: one model's lower bound above the other's upper bound."""
+    out = {}
+    for j, k in combinations(range(len(lo)), 2):
+        for a, b in ((j, k), (k, j)):
+            if lo[a] > hi[b]:
+                out[(j, k)] = a
+    return out
+
+
 def poisson_pi(w, sd_group, group, n: float) -> np.ndarray:
     """Inclusion probabilities proportional to w * sd of the row's group, summing to n, capped at 1."""
     raw = w * np.array([sd_group[g] for g in group])
@@ -130,7 +167,7 @@ def evidence_cost(rows, w, f, y, mi, fbar, disagree, rng) -> dict:
     for rule in ("proportional", "targeted"):
         for n in BUDGETS:
             pi = np.full(len(w), n / len(w)) if rule == "proportional" else poisson_pi(w, sd, disagree, n)
-            share, width, cons = [], [], []
+            share, width, cons, exact = [], [], [], []
             pairs = len(fbar) * (len(fbar) - 1) / 2
             for _ in range(SUBSETS):
                 keep = rng.random(len(w)) < pi
@@ -139,12 +176,34 @@ def evidence_cost(rows, w, f, y, mi, fbar, disagree, rng) -> dict:
                 calls = called(e4)
                 share.append(len(calls) / pairs)
                 cons.append(conservative(calls, degenerate(y[keep], f[keep], mi[keep], len(fbar))["E4"]) / pairs)
+                lo14, hi14 = exact_bounds((w / pi)[keep], y[keep], f[keep], mi[keep], fbar, ALPHA / 2)  # A14, no draws
+                exact.append(len(interval_calls(lo14["E4"], hi14["E4"])) / pairs)
                 lo, hi = np.nanpercentile(e4, [2.5, 97.5], axis=0)
                 width.append(float(np.nanmean(hi - lo)))
             out[f"{rule}_{n}"] = {"expected_labels": n, "sd_by_group": {"disagree": sd[True], "agree": sd[False]},
                                   **{k: dict(zip(("median", "p2.5", "p97.5"), map(float, np.percentile(v, [50, 2.5, 97.5]))))
                                      for k, v in (("called_share", share), ("mean_interval_width", width),
-                                                  ("conservative_called_share", cons))}}
+                                                  ("conservative_called_share", cons), ("a14_called_share", exact))}}
+    return out
+
+
+def against(calls: dict, fbar: np.ndarray) -> int:
+    """Calls whose winner the reader alone puts behind."""
+    return int(sum(fbar[a] < fbar[k if a == j else j] for (j, k), a in calls.items()))
+
+
+def a14(w, y, f, mi, fbar, pairs: int) -> dict:
+    """A14: calls from separated Clopper-Pearson bounds, per pair (ALPHA/2 per bound) and simultaneously over pairs."""
+    neff = [float(w[mi == m].sum() ** 2 / (w[mi == m] ** 2).sum()) if (mi == m).any() else 0.0 for m in range(len(fbar))]
+    out = {"effective_labels": neff}  # descriptive: Kish effective size per model
+    for name, a in (("per_pair", ALPHA / 2), ("simultaneous", ALPHA / 2 / pairs)):
+        lo, hi = exact_bounds(w, y, f, mi, fbar, a)
+        calls = {k: interval_calls(lo[k], hi[k]) for k in lo}
+        out[name] = {"called": {k: len(v) for k, v in calls.items()}, "called_share": {k: len(v) / pairs for k, v in calls.items()},
+                     "called_against_reader_order": {k: against(v, fbar) for k, v in calls.items()},
+                     "E4_vs_E1_opposite": sum(calls["E1"].get(q) not in (None, x) for q, x in calls["E4"].items())}
+        if name == "per_pair":
+            out["bounds"] = {"lo": {k: v.tolist() for k, v in lo.items()}, "hi": {k: v.tolist() for k, v in hi.items()}}
     return out
 
 
@@ -178,6 +237,10 @@ def analyse(reader: str, models, fr, cell, keys, labelled, indeterminate: str, r
     res["degenerate_models"] = {k: int(v.sum()) for k, v in deg.items()}
     res["conservative_called"] = {k: conservative(calls[k], deg[k]) for k in deg}
     res["conservative_called_share"] = {k: v / pairs for k, v in res["conservative_called"].items()}
+    res["a14"] = a14(w, y, f, mi, fbar, pairs)
+    for n, m in enumerate(models):
+        res["models"][m]["A14_per_pair"] = {k: [float(res["a14"]["bounds"]["lo"][k][n]), float(res["a14"]["bounds"]["hi"][k][n])]
+                                            for k in ("E1", "E4")}
     if cost:
         res["evidence_cost"] = evidence_cost(rows, w, f, y, mi, fbar, fr["disagree"][reader][pos], rng)
     return res
