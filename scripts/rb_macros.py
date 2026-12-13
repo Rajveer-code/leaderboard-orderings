@@ -99,6 +99,15 @@ def p2() -> None:
     add("MixedRevShare", "p2_mixed_board", "reversed_under_uniform_em_2024/share_of_mixed", lambda x: pct(x, 2))
     add("MixedRevLo", "p2_mixed_board", "reversed_under_uniform_em_2024/ci95/0", lambda x: pct(x, 2))
     add("MixedRevHi", "p2_mixed_board", "reversed_under_uniform_em_2024/ci95/1", lambda x: pct(x, 2))
+    t = "published_table"  # A13
+    for m, k in (("EarlyDiffer", "run_before_switch/two_grades_differ"), ("EarlyVOne", "run_before_switch/published_equals_v1"),
+                 ("EarlyVTwo", "run_before_switch/published_equals_v2"), ("LateDiffer", "run_after_switch/two_grades_differ"),
+                 ("LateVTwo", "run_after_switch/published_equals_v2"), ("Pairs", "mixed_pairs"),
+                 ("Rev", "reversed_under_uniform_em_v2/pairs")):
+        add("MixedTable" + m, "p2_mixed_board", f"{t}/{k}", num)
+    add("MixedTableRevShare", "p2_mixed_board", f"{t}/reversed_under_uniform_em_v2/share_of_mixed", lambda x: pct(x, 1))
+    add("MixedTableRevLo", "p2_mixed_board", f"{t}/reversed_under_uniform_em_v2/ci95/0", lambda x: pct(x, 1))
+    add("MixedTableRevHi", "p2_mixed_board", f"{t}/reversed_under_uniform_em_v2/ci95/1", lambda x: pct(x, 1))
 
 
 def p1(name="p1_heterogeneity", tag="") -> None:
@@ -219,6 +228,14 @@ def a11() -> None:
             add(f"{m}RGT", n, f"{k}/rogan_gladen_rates/t", dec(2))
             add(f"{m}RGB", n, f"{k}/rogan_gladen_rates/b", pct)
             add(f"{m}EthreeGap", n, f"{k}/E3_minus_E4_mean_abs", pct)
+            for e in ("E1", "E4"):  # A14 (post hoc): valid Clopper-Pearson bounds
+                for rule, ru in (("per_pair", "Exact"), ("simultaneous", "Simul")):
+                    add(f"{m}{ru}{est[e]}", n, f"{k}/a14/{rule}/called/{e}", num)
+            neff = get(n, f"{k}/a14/effective_labels")
+            for q, qw in ((min(neff), "Min"), (sorted(neff)[len(neff) // 2], "Med"), (max(neff), "Max")):
+                ROWS.append((f"{m}EffLabels{qw}", dec(1)(q), f"`{n}.json`: `{qw.lower()}({k}/a14/effective_labels)`"))
+            wid = sorted(v["A14_per_pair"]["E4"][1] - v["A14_per_pair"]["E4"][0] for v in get(n, f"{k}/models").values())
+            ROWS.append((f"{m}ExactWidthMed", dec(2)(wid[len(wid) // 2]), f"`{n}.json`: median width of `models/*/A14_per_pair/E4`"))
             lab = get(n, f"{k}/labels_by_model")
             ROWS.append((f"{m}LabelsMin", num(min(lab)), f"`{n}.json`: `min({k}/labels_by_model)`"))
             ROWS.append((f"{m}LabelsMax", num(max(lab)), f"`{n}.json`: `max({k}/labels_by_model)`"))
@@ -230,6 +247,7 @@ def a11() -> None:
                 add(f"Aeleven{r}{ru}{bw}Width", n, f"{base}/mean_interval_width/median", pct)
                 for q, qw in (("median", ""), ("p2.5", "Lo"), ("p97.5", "Hi")):
                     add(f"Aeleven{r}{ru}{bw}Cons{qw}", n, f"{base}/conservative_called_share/{q}", pct)
+                add(f"Aeleven{r}{ru}{bw}ExactHi", n, f"{base}/a14_called_share/p97.5", pct)  # A14
 
 
 def main() -> None:

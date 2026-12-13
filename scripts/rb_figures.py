@@ -134,8 +134,12 @@ def fig4() -> None:
         return
     r = load("a11_proxy_reader")["xverify_as_incorrect"]["models"]
     rows = sorted(r.items(), key=lambda kv: kv[1]["E4"][0])
-    fig, ax = plt.subplots(figsize=(6.5, 4.2))
+    fig, ax = plt.subplots(figsize=(6.5, 5.0))
     y = np.arange(len(rows))
+    for yi, (_, v) in zip(y, rows):  # A14: valid bounds for E4, drawn behind the resampling intervals
+        lo, hi = v["A14_per_pair"]["E4"]
+        ax.plot([100 * lo, 100 * hi], [yi, yi], color=BLUE, alpha=0.22, linewidth=5, solid_capstyle="butt", zorder=1,
+                label="reader + labels, valid bounds (A14)" if yi == 0 else None)
     for off, key, color, marker, name in ((0.2, "E1", GREEN, "^", "labels only"), (0.0, "E4", BLUE, "o", "reader + labels (PPI)")):
         for yi, (_, v) in zip(y + off, rows):
             ax.plot([100 * v[key][1], 100 * v[key][2]], [yi, yi], color=color, linewidth=1.1, solid_capstyle="round")
@@ -151,7 +155,7 @@ def fig4() -> None:
     ax.set_yticks(y, [m.split("/")[-1] for m, _ in rows])
     ax.set_xlabel("MATH-Hard accuracy by the human reference (%)")
     style(ax)
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.42, -0.11), ncol=2, frameon=False)
     save(fig, "fig4_reader")
 
 

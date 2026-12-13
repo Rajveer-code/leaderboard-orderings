@@ -38,23 +38,32 @@ pairs against xVerify's own order. Of the \AelevenXVPairs{} pairs, labels alone 
 \AelevenXVEfourVsEoneOpposite{} pair. E5 calls almost every pair only because it assumes one error rate for all
 models, which Section~\ref{sec:heterogeneity} rejects.
 
-\paragraph{But \AelevenXVLabels{} labels certify few orderings (post hoc).} The E1 and E4 shares are optimistic (amendment A12,
-added after these results were seen). For \AelevenXVDegenerateEFour{} models no labelled response disagrees with
-xVerify, so E4's correction is zero in every resample and its interval has zero width (open circles in
-Figure~\ref{fig:reader}); the same holds for E1 on the \AelevenXVDegenerateEOne{} models whose labels are all equal.
-Agreement on every one of a model's \AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels does not show that its reader
-error is negligible. Counting only calls in which neither model has a zero-width interval, E1 calls \AelevenXVConsEOne{} pairs
-and E4 \AelevenXVConsEFour. The pre-specified and conservative counts bracket what this audit can certify, and the
-bracket is wide. With Math-Verify as the reader the counts are \AelevenMVCalledEFour{} and \AelevenMVConsEFour; when
-indeterminate labels are dropped, E4 calls \AelevenXVDropCalledEFour{} pairs and \AelevenXVDropConsEFour{} under the
-conservative count.
+\paragraph{But the audit certifies almost no ordering (post hoc).} The resampling intervals behind these counts are
+too narrow (amendments A12 and A14, added after the counts were seen). For \AelevenXVDegenerateEFour{} models no
+labelled response disagrees with xVerify, so E4's correction is zero in every resample and its interval has zero
+width (open circles in Figure~\ref{fig:reader}); the same holds for E1 on the \AelevenXVDegenerateEOne{} models whose
+labels are all equal. Agreement on every one of a model's \AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels does not
+show that its reader error is negligible. Dropping every call that involves such a model leaves E1
+\AelevenXVConsEOne{} pairs and E4 \AelevenXVConsEFour. Giving those models a valid interval instead leaves almost none.
+Prediction-powered inference admits any valid interval for the correction~\citep{angelopoulos2023ppi}, and the reader's
+mean is a census here, so we bound each model's correction, and its labels-only accuracy, with one-sided
+Clopper--Pearson limits~\citep{clopper1934use} computed on the model's effective number of labels, as the
+Korn--Graubard interval does for survey proportions~\citep{ward2019kg}; we use Kish's weighting-based effective size.
+An ordering is called when the two models' bounds separate, each bound at level 0.0125. Unequal design weights leave
+the median model \AelevenXVEffLabelsMed{} effective labels (range \AelevenXVEffLabelsMin--\AelevenXVEffLabelsMax), the
+median E4 interval spans \AelevenXVExactWidthMed{} on the accuracy scale, and E4 calls \AelevenXVExactEFour{} of the
+\AelevenXVPairs{} pairs, E1 \AelevenXVExactEOne. The counts are the same with Math-Verify as the reader and with
+indeterminate labels dropped. These bounds are conservative: they ignore the design's strata, and separated bounds are
+a stricter test than an interval for the difference. Still, the gap from \AelevenXVCalledEFour{} calls to
+\AelevenXVExactEFour{} rests on intervals that cannot be right, not on that conservatism alone.
 
 \paragraph{Where labels should go.} Subsampling the audit shows the same gap. Proportional subsamples of 50 and 200
 expected labels give E4 a median \AelevenXVPropFiftyShare\% and \AelevenXVPropTwoHundredShare\% of pairs called, and
 targeting labels at responses where xVerify disagrees with a rule-based grader raises these to
 \AelevenXVTargFiftyShare\% and \AelevenXVTargTwoHundredShare\% (an upper bound, since the targeting uses the labels).
 Under the conservative count the four settings call \AelevenXVPropFiftyCons\%, \AelevenXVPropTwoHundredCons\%,
-\AelevenXVTargFiftyCons\% and \AelevenXVTargTwoHundredCons\%. Labels from the leaderboard itself are the only evidence
+\AelevenXVTargFiftyCons\% and \AelevenXVTargTwoHundredCons\%, and with valid bounds no subsample in any setting calls
+a pair. Labels from the leaderboard itself are the only evidence
 in this paper that fixes the level of grader error, and a reader carries them to every response; certifying
 orderings model by model needs more of them per model than a \AelevenXVLabels-response audit holds, placed where the reader can
 be wrong.
@@ -66,6 +75,7 @@ be wrong.
 from xVerify's verdicts on every response corrected by the labels (circles, prediction-powered), from xVerify alone
 (crosses) and from xVerify corrected with VerifyBench's error rates (diamonds). Bars: 95\% intervals from
 resampling labels within design cells. Open circles: models with no labelled response on which xVerify and the human
-label disagree, whose prediction-powered interval has zero width (amendment A12).}
+label disagree, whose resampling interval has zero width (amendment A12); valid bounds for every model are wider
+still (amendment A14).}
 \label{fig:reader}
 \end{figure}

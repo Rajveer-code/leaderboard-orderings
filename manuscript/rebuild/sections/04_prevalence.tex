@@ -25,8 +25,14 @@ Same responses throughout; only the grader changes.}
 label-free lower bound on $\Gamma$ has median \GammaMedMHEmOneMV{} and 90th percentile \GammaNinetyMHEmOneMV: at least
 one of the two graders makes errors whose odds differ between the two models by that factor.
 
-\paragraph{A board of mixed graders.} Of the \MixedModels{} models in our MATH-Hard sample that appear in the last
-leaderboard table before the February 2025 re-grade, \MixedRunBeforeSwitch{} were scored by version~1.0 and
-\MixedRunAfterSwitch{} by version~2.0. Re-scoring both models of every mixed pair with version~1.0 reverses the published
-order in \MixedRevShare\% of mixed pairs (95\% CI \MixedRevLo--\MixedRevHi): the version change itself moved few
-orderings, in line with the two extractors' near agreement.
+\paragraph{Stored verdicts mix graders.} The leaderboard re-scored its table when its grader changed, but not the
+per-sample verdicts it stores. Of the \MixedModels{} models in our MATH-Hard sample run before the February 2025
+re-grade, \MixedRunBeforeSwitch{} carry version~1.0 verdicts and \MixedRunAfterSwitch{} version~2.0 verdicts, so
+\MixedShare\% of pairs compare models whose stored verdicts come from different graders. Scoring both models of every
+such pair with version~1.0 reverses their stored order in \MixedRevShare\% of them (95\% CI
+\MixedRevLo--\MixedRevHi): the version change itself moved few orderings, in line with the two extractors' near
+agreement. The published table was mixed only at its edges (amendment A13, post hoc). Among models run before the
+switch whose two grades differ, the last table before the re-grade showed the version~2.0 score for
+\MixedTableEarlyVTwo{} of \MixedTableEarlyDiffer{} and kept the version~1.0 score for \MixedTableEarlyVOne. Those rows
+make \MixedTablePairs{} mixed pairs in the table, of which \MixedTableRevShare\% (95\% CI
+\MixedTableRevLo--\MixedTableRevHi) reverse when both models get version~2.0.
