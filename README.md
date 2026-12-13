@@ -145,6 +145,7 @@ Paper and arXiv package:
     python scripts/rb_figures.py
     cd manuscript/rebuild && latexmk -pdf main.tex   # and latexmk -pdf main_tmlr.tex for the anonymous build
     python scripts/rb_arxiv.py                   # source package, compiled and checked in a clean folder
+    python scripts/rb_supplement.py              # anonymous TMLR supplement (ZIP), refused if any identity string remains
 
 The grading and xVerify scripts checkpoint their output and pause when free memory or GPU
 temperature cross the limits set in `src/flipbudget/graders.py` (`wait_until_safe`), so they can

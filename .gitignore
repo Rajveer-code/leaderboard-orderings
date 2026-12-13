@@ -45,3 +45,4 @@ manuscript/rebuild/main_tmlr.pdf
 
 # arXiv build output (regenerate with scripts/rb_arxiv.py)
 manuscript/arxiv/
+manuscript/supplement/
