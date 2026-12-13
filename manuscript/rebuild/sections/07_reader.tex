@@ -67,8 +67,9 @@ levels, a model's correction varies by about \AeighteenXVTransTau{} accuracy poi
 pooled, and E6 orders \AeighteenXVTransCalled{} of the \AelevenXVPairs{} pairs (\AeighteenXVTransShare\%), none against
 xVerify's order. The \AelevenXVLabels{} labels alone put the spread at \AeighteenXVAuditTau{} points, so E6 becomes
 E5, with intervals of zero width again. The labels fix the level of grader error; the order of the models is then decided by the
-assumed spread, which the labels cannot estimate at this size and which Section~\ref{sec:certify}'s checks do not
-contradict.
+assumed spread, which the labels cannot estimate at this size. Section~\ref{sec:certify}'s checks on the leaderboard
+do not contradict VerifyBench's spread, but VAR's labels put xVerify's far higher on other models, so E6's count
+holds only under that assumption.
 
 \paragraph{Where labels should go.} Subsampling the audit shows the same gap between resampling and valid intervals,
 and shows where labels help most. Proportional subsamples of 50 and 200
