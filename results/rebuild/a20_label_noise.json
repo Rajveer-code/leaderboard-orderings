@@ -1,0 +1,132 @@
+{
+ "config": {
+  "seed": 20261214,
+  "reps": 10000,
+  "alpha": 0.05,
+  "types": [
+   "A - Numeric Values",
+   "B - Expressions",
+   "C - Multi-choice",
+   "D - String"
+  ]
+ },
+ "split_right": {
+  "statistic": 53.84041338831382,
+  "models": 22,
+  "p_value": 0.00029997000299970003,
+  "sigma_ci95": [
+   0.25,
+   0.7
+  ],
+  "events": 612,
+  "trials": 1000,
+  "by_model": {
+   "DeepSeek-R1": [
+    62,
+    95
+   ],
+   "DeepSeek-R1-Distill-Qwen-32B": [
+    47,
+    77
+   ],
+   "DeepSeek-R1-Distill-Qwen-7B": [
+    35,
+    61
+   ],
+   "DeepSeek-V3-0324": [
+    39,
+    66
+   ],
+   "Llama-3.3-70B-Instruct": [
+    30,
+    44
+   ],
+   "Meta-Llama-3-8B-Instruct": [
+    14,
+    21
+   ],
+   "QwQ-32B": [
+    62,
+    110
+   ],
+   "Qwen2.5-72B-Instruct": [
+    39,
+    51
+   ],
+   "Qwen2.5-7B-Instruct": [
+    23,
+    34
+   ],
+   "Qwen2.5-Math-1.5B-Instruct": [
+    5,
+    24
+   ],
+   "Qwen2.5-Math-72B-Instruct": [
+    25,
+    56
+   ],
+   "Qwen2.5-Math-7B-Instruct": [
+    18,
+    38
+   ],
+   "Yi-1.5-34B-Chat": [
+    15,
+    27
+   ],
+   "Yi-1.5-9B-Chat-16K": [
+    17,
+    24
+   ],
+   "anthropic.claude-3.7-sonnet": [
+    23,
+    29
+   ],
+   "deepseek-math-7b-instruct": [
+    15,
+    19
+   ],
+   "deepseek-math-7b-rl": [
+    19,
+    28
+   ],
+   "gemma-3-12b-it": [
+    29,
+    53
+   ],
+   "gemma-3-1b-it": [
+    8,
+    18
+   ],
+   "gemma-3-4b-it": [
+    27,
+    37
+   ],
+   "gpt-4o-2024-11-20": [
+    39,
+    49
+   ],
+   "gpt-4o-mini": [
+    21,
+    39
+   ]
+  }
+ },
+ "tipping_point": {
+  "events": 125,
+  "p_start": 0.021497850214978503,
+  "removed": 2,
+  "p_after": 0.05119488051194881,
+  "path": [
+   [
+    12,
+    1
+   ],
+   [
+    5,
+    1
+   ]
+  ],
+  "share_of_events": 0.016,
+  "models_touched": 2
+ }
+}
