@@ -636,19 +636,32 @@
   "comparisons": 22,
   "median_share": 0.041090233962507494,
   "min": 0.006191240541160285,
-  "max": 0.18995929443690637
+  "max": 0.18995929443690637,
+  "median_resolved_share": 0.024257090915357042,
+  "max_resolved_share": 0.16857195999599386,
+  "median_unresolved_share": 0.25648511695023324
  },
  "tier2": {
   "comparisons": 12,
   "median_share": 0.03069439546616982,
   "min": 0.006006006006006006,
-  "max": 0.07301107754279959
+  "max": 0.07301107754279959,
+  "median_resolved_share": 0.00969641540600823,
+  "max_resolved_share": 0.041585263745464694,
+  "median_unresolved_share": 0.20811964148427844
  },
  "versions": {
   "comparisons": 4,
   "median_share": 0.03912100703947485,
   "min": 0.0,
-  "max": 0.07492408544134704
+  "max": 0.07492408544134704,
+  "median_resolved_share": 0.03243520803320544,
+  "max_resolved_share": 0.06521149868036237,
+  "median_unresolved_share": 0.108214705672748
+ },
+ "headline": {
+  "resolved_fraction": 0.9077396474392406,
+  "resolved_share": 0.16164895145073255
  },
  "audit_v1": {
   "t": 0.9050590924477598,

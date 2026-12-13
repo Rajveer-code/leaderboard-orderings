@@ -75,8 +75,13 @@ def main() -> None:
             r = res["comparisons"][f"{name}: {g} vs {h}"] = {"tier": tier(name, g, h), **split(a[g], a[h])}
             print(name, g, h, r["tier"], round(100 * r["share"], 1), {k: r[k]["share"] for k in ("resolved", "unresolved")}, flush=True)
     for t in ("tier1", "tier2", "versions"):
-        s = [v["share"] for v in res["comparisons"].values() if v["tier"] == t]
-        res[t] = {"comparisons": len(s), "median_share": float(np.median(s)), "min": float(min(s)), "max": float(max(s))}
+        c = [v for v in res["comparisons"].values() if v["tier"] == t]
+        s, rs = [v["share"] for v in c], [v["resolved"]["share"] for v in c]
+        res[t] = {"comparisons": len(s), "median_share": float(np.median(s)), "min": float(min(s)), "max": float(max(s)),
+                  "median_resolved_share": float(np.median(rs)), "max_resolved_share": float(max(rs)),
+                  "median_unresolved_share": float(np.median([v["unresolved"]["share"] for v in c]))}
+    head = res["comparisons"]["oll_v2_mathhard: em_2024 vs mathverify"]
+    res["headline"] = {"resolved_fraction": head["resolved"]["untied"] / head["untied"], "resolved_share": head["resolved"]["share"]}
     res["audit_v1"] = audit_v1()
     print({t: res[t] for t in ("tier1", "tier2", "versions")}, res["audit_v1"])
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
