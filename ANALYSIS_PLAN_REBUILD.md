@@ -351,3 +351,60 @@ models with few labels.**
   same subsamples as A11 (no extra random draws, so A11 and A12 numbers are reproduced unchanged).
 - The paper reports the A14 count as the valid version of the A11 call, beside the A11 and A12 counts, labelled post
   hoc. E5 and E3 are unchanged.
+
+**A15, 2026-12-13, post hoc: after all results above were seen; no A15 result seen. Does the spread of grader error
+carry to the leaderboard?**
+- Why: Section 6 shows VerifyBench's error levels do not carry to MATH-Hard, while the MATH-Hard certificates use
+  VerifyBench's Gamma_cal, which assumes its spread does. Two checks need no new labels.
+- (a) Label-free test, on every board where both Math-Verify and xVerify graded the same models (the xVerify sample of
+  each Open LLM Leaderboard source, every HELM model). For each pair, each grader's log score odds ratio gets the paired
+  lower 97.5% limit of `rb_p3_certify.gamma_rule`. A pair is a proven violation when the two graders order it
+  oppositely with both limits above 0 and the smaller of the two limits, exponentiated, exceeds the larger Gamma_cal
+  (5.32): then whichever grader is wrong has an error odds ratio above its own Gamma_cal. Under the calibration each
+  grader exceeds its Gamma_cal on at most 2.5% of pairs, so at most 5% of pairs can be violations. Rule: transport is
+  contradicted on a board when the share of all pairs that are proven violations exceeds 5%. Proven violations are a
+  subset of violations, so a share below 5% does not confirm transport; the share of pairs on which a violation would
+  be detectable (opposite orders with both limits above 0) is reported beside it.
+- (b) Target-board validation, on the 27 audit models. Each grader's odds-bound certificate (`gamma_rule` with its
+  Gamma_cal) is computed on the 1,189 items all 27 models answered, from the reader verdicts of A11. Each certified
+  pair is compared with the labels-only estimate E1: contradicted when A14's valid E1 bounds separate in the opposite
+  direction. Reported: pairs certified, pairs contradicted, and the share of certified and of uncertified pairs whose
+  E1 point estimates agree in direction with the grader's order. Rule: the certificate is contradicted on the target
+  board when any certified pair is contradicted.
+- The paper reports both checks in Section 6.2, labelled post hoc. If (a) or (b) contradicts transport, MATH-Hard
+  certificates are reported as unsupported.
+
+**A16, 2026-12-13, post hoc: no A16 result seen. How many certificates may be wrong.**
+- The odds bound is per pair: Gamma_cal bounds a random pair's error odds ratios with probability 0.975, and the score
+  odds ratio uses a one-sided 97.5% limit. The paper states that at most about 2.5% of all pairs are expected to
+  exceed Gamma_cal, and adds a simultaneous version for every board in Table 3: Gamma_sim is the 97.5th percentile,
+  over 20,000 draws, of exp(max(sigma_t R_t, sigma_b R_b)), where R_t and R_b are the ranges of the board's number of
+  independent standard normal model effects; the score odds ratio limit uses 0.025 divided by the board's pairs.
+  Reported: Gamma_sim, the share of pairs certified, and adjacent top-10 pairs certified. Seed 20261213.
+
+**A17, 2026-12-13, post hoc, descriptive: no A17 result seen. Which grader changes reverse orderings, and which pairs.**
+- Every comparison of Figure 1 is assigned to one of two tiers by the role of its graders: tier 1, the board's own
+  recorded grader against an alternative (MATH-Hard: native, v1.0 or v2.0 extractor; GSM8K and HELM: recorded;
+  IFEval: strict); tier 2, two alternatives (boxed, Math-Verify, xVerify, flexible, loose). IndiaFinBench is left out.
+- For each comparison, untied pairs are split by whether the first grader's score gap is resolved (paired z-test on
+  items, two-sided 0.05, unadjusted); reported: the reversal share among resolved and among unresolved pairs.
+- On MATH-Hard, the v1.0 and v2.0 extractors' acceptance of human-right and human-wrong answers on the 400 audit
+  labels, design-weighted, as Table 2 gives for Math-Verify and xVerify.
+
+**A18, 2026-12-13, post hoc: after the A11, A12 and A14 results were seen; no A18 result seen. Partial pooling of
+label corrections.**
+- Why: E4 corrects each model with its own few labels (valid intervals call nothing); E5 pools one correction over all
+  models (calls almost everything, assuming equal error, which Section 5 rejects). An empirical-Bayes estimator sits
+  between them, with the amount of pooling set by how much grader error varies.
+- E6, per model m: the rectifier r_m (E4's label minus verdict, design-weighted) is shrunk toward the pooled rectifier
+  r (E5's): r~_m = r + lambda_m (r_m - r), lambda_m = tau_m^2 / (tau_m^2 + v_m). v_m is the sampling variance of r_m
+  computed from the pooled shares p+ and p- (so a model without disagreements does not get zero variance):
+  v_m = (p+ + p- - (p+ - p-)^2) / n_m, with n_m the Kish effective size. Two choices of tau_m^2: (i) transported
+  spread: the delta-method variance of r_m = A_m (1 - t_m) - (1 - A_m) b_m when logit t_m and logit b_m vary with
+  VerifyBench's sigma_t and sigma_b around the audit's pooled t and b, with A_m = E5; (ii) audit spread: one
+  DerSimonian-Laird estimate of tau^2 from the 27 r_m and v_m.
+- Interval: r~_m +/- z sqrt(lambda_m v_m), normal; an ordering is called when the difference of the two models'
+  estimates exceeds 1.96 times the square root of the sum of their variances (models treated as independent).
+  These are empirical-Bayes intervals, not valid certificates; the paper reports them as estimates under partial
+  pooling, beside E4 (valid) and E5 (equal error). xVerify as reader, indeterminate answers counted wrong; Math-Verify
+  and dropped indeterminates as sensitivity.
