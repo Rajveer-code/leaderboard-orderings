@@ -1,30 +1,57 @@
 \section{Related work}
 \label{sec:related}
 
-\paragraph{Graders change scores.} That answer extraction and scoring choices move benchmark scores is well
-documented~\citep{biderman2024lessons,yu2024xfinder,kydlicek2025fixing}, and the scoring mode is among the fields
-public score records most often omit~\citep{psychias2026discrepancies}. Verifier benchmarks measure graders against
-human labels~\citep{yan2026verifybench,liu2025compassverifier,chen2025xverify}. We take these error rates per model
-and ask what they imply for orderings.
+\paragraph{Graders change scores and rankings.} That answer extraction and scoring choices move benchmark scores is
+well documented~\citep{biderman2024lessons,yu2024xfinder,kydlicek2025fixing}, and the scoring mode is among the fields
+public score records most often omit~\citep{psychias2026discrepancies}. Small changes of format and answer selection
+move models up to eight places on multiple-choice leaderboards~\citep{alzahrani2024benchmarks}. Audits from 2026 find
+the same elsewhere: an announced grader fix reorders an agent leaderboard~\citep{liu2026silent}, many published
+scores of a financial suite are properties of its answer-extraction rule~\citep{cao2026flare}, the unexamined scoring
+rules of multimodal benchmarks set their published numbers~\citep{hasan2026same}, scoring choices reorder document
+parsers~\citep{afolabi2026rankshift}, and in a preregistered study system rankings did not survive a change of LLM
+judge~\citep{han2026swapping}. On Omni-MATH, experts found the original judge wrong in most of its disagreements
+with a stronger one~\citep{ballon2026saturate}. Many displayed pairwise rankings are not statistically resolved to
+begin with~\citep{kotawala2026resolution}. These studies show that rankings move; we ask which pairwise orderings
+provably do not.
+
+\paragraph{Grader error that depends on the model.} Verifier benchmarks measure graders against human
+labels~\citep{yan2026verifybench,liu2025compassverifier,chen2025xverify}, mostly as one error rate per grader. There
+is growing evidence that the rate depends on whose answers are graded. Rule-based verifiers reject equivalent answers in
+unfamiliar formats, which hurts more as the policy model gets stronger~\citep{huang2025accuracy}; verifiers catch weak generators' errors more
+easily than strong ones'~\citep{zhou2025variation}; a rule-based grader rejected up to a quarter of one model's
+answers and almost none of another's~\citep{chen2026finetuned}; and learned judges of mathematics often misgrade when a
+problem's conditions change~\citep{huang2026question}. \citet{gupta2026checking} survey such checker noise. LLM judges
+favour their own generations~\citep{panickssery2024evaluators} and agree with humans unevenly~\citep{thakur2024judging}.
+\citet{fiedler2026bias} shows that one calibration shared across compared models can point a comparison the wrong
+way with high apparent confidence, \citet{li2026frozen} finds version-dependent judge error for coding agents, and
+\citet{ameur2026transport} derive the bias of a scalar correction under trajectory-dependent judge error. On fixed
+web-agent runs, changing the judgment rule removes most of a reported lead~\citep{wang2026gaps}. We test the
+dependence formally for rule-based and small-model graders of mathematics, and show that its spread, not its level,
+is what a verifier benchmark can supply.
 
 \paragraph{Correcting a grader with human labels.} Misclassification corrections go back to
 \citet{rogan1978estimating}; for LLM judges, \citet{lee2026judge} give a plug-in correction with intervals that
-account for the calibration labels. Prediction-powered inference combines a predictor on all items with a rectifier
-estimated on labelled ones~\citep{angelopoulos2023ppi}, with extensions to stratified samples~\citep{fisch2024stratified},
-active labelling~\citep{zrnic2024active}, model evaluation~\citep{boyeau2025autoeval} and rankings~\citep{chatzi2024ranking}.
-\citet{dorner2024limits} show that when the judge is no more accurate than the models it evaluates, debiasing saves at
-most half of the labels. Our Section~\ref{sec:reader} applies the prediction-powered estimator under the stratified
-design of an existing audit.
+account for the calibration labels, \citet{chen2026efficient} unify it with prediction-powered inference through efficient influence functions, and
+\citet{collot2025balanced} choose judges by Youden's $J$, which is $t - b$ in our notation. Prediction-powered inference
+combines a predictor on all items with a rectifier estimated on labelled ones~\citep{angelopoulos2023ppi}, with
+extensions to stratified samples~\citep{fisch2024stratified}, active labelling~\citep{zrnic2024active}, model
+evaluation~\citep{boyeau2025autoeval} and rankings~\citep{chatzi2024ranking}. \citet{landesberg2025cje} calibrate cheap
+judges on an oracle slice and audit the calibration per policy, and \citet{ling2026rebiasing} build intervals for many biased
+estimates that each come with a noisier estimate of their bias, the structure of our per-model rectifiers. \citet{dorner2024limits} show that when the judge is no
+more accurate than the models it evaluates, debiasing saves at most half of the labels. Section~\ref{sec:reader}
+adds a failure that matters in practice: with a few labels per model, resampling intervals for the rectifier
+collapse.
 
-\paragraph{Model-dependent grader error.} The closest results concern LLM judges. \citet{fiedler2026bias} shows that
-sharing one calibration across compared models can point a comparison the wrong way with high apparent confidence.
-\citet{li2026frozen} finds version-dependent judge error for coding agents and that transported calibration raises
-comparison error, and \citet{ameur2026transport} derive the bias of a scalar correction under trajectory-dependent
-judge error and recommend audited estimators. We find the same phenomenon for rule-based and small-model graders of
-mathematics, on public leaderboards, and quantify both its effect on orderings and the evidence needed to bound it.
-The odds bound itself is a sensitivity analysis for differential measurement error~\citep{vanderweele2018differential}.
-
-\paragraph{Certifying comparisons.} \citet{lu2026contract} certify which comparisons survive changes of evaluation
-contract (gold version, scoring function, threshold) for relation extraction and an LLM-judge census, with
-distribution-free census certificates. We address the same question for graders of free-text answers, with a
-calibrated parametric bound validated on held-out models and checked against labels from the target leaderboard.
+\paragraph{Certifying comparisons and rankings.} \citet{lu2026contract} certify which comparisons survive changes of
+evaluation contract (gold version, scoring function, threshold) with distribution-free census certificates.
+Prediction-powered rankings give rank sets that hold asymptotically, including under adaptively collected human
+feedback~\citep{chatzi2024ranking,sargent2026pprank}; ANCHOR ranks a new model from judge comparisons with judge
+biases explained by observed features~\citep{zhou2026anchor}; conformal Elo intervals are validated on held-out
+models~\citep{kargi2026conformal}; human preference scores can be estimated through a space shared by
+several disagreeing judges~\citep{wang2026apte}; and an estimand-aware procedure finds that proxy labels can change
+which agent is selected~\citep{huang2026agent}. Most of these methods need human labels on the models being ranked or assume that
+judge error is explained by observed features; conformal Elo, like our calibration, carries evidence across models,
+but to a rating rather than to a bound on differential error. Our certificate bounds how far grader error may differ between two
+models, calibrates that bound on other models, and holds for any error within it. The bound is a sensitivity
+analysis for differential measurement error~\citep{vanderweele2018differential}, in the spirit of curves that ask how
+much hidden selection a leaderboard margin can absorb~\citep{yang2026hidden}.
