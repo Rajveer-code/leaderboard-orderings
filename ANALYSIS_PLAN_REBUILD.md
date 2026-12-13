@@ -436,3 +436,42 @@ Section 5?**
   errors needed, so it measures fragility: it is reported as the number of well-placed label errors that suffice.
 - (c) The paper states VerifyBench's labelling procedure (two annotators per response, a third resolving
   disagreements) and the authors' own caveat about annotation bias.
+
+**A21, 2026-12-14, post hoc and descriptive: after Table 3 was seen; scratch counts of A21 were seen before this
+was written. How much of "not certified" is item sampling rather than grader error?**
+- For every board and grader of Table 3: the share of pairs whose paired lower 97.5% limit of the log score odds
+  ratio exceeds 0 in either direction (Gamma = 1: the items separate the pair if the grader's verdicts were exact),
+  beside the share certified at Gamma_cal, and their ratio: the share of separable pairs that survive grader error.
+- Native top 10 (A2): pairs (of 45) separable at Gamma = 1 under the native verdicts and under the swapped grader,
+  and certified at Gamma_cal; adjacent pairs (of 9) separable at Gamma = 1 under the native verdicts.
+- No test. If adjacent top-10 pairs are not separable even at Gamma = 1, the claim "no adjacent pair in any top 10
+  is certified" is withdrawn from the abstract, introduction and conclusion and replaced by the top-10 counts above.
+
+**A22, 2026-12-14, post hoc sensitivity of a pre-specified quantity; scratch values seen before this was written.**
+- Certified share on every Table 3 board at the upper 95% limit of Gamma_cal (P1's `at_upper_limit`). Where P1 sets
+  no upper limit (Math-Verify: the sigma_b interval reaches the edge of the grid), the paper says so.
+
+**A23, 2026-12-14, post hoc replication, written before any A23 result: VAR as a second calibration set.**
+- Data: IAAR-Shanghai/VAR, revision c6256b377592ce062dbe5cd0ef2dcb930922f4e3, test split, rows with
+  key_answer_type "math": 2,331 responses from 15 generator models on 8 benchmarks. Human label:
+  human_judgment_result == "Correct". Licence CC-BY-NC-ND-4.0: aggregate statistics only; no rows or verdicts
+  are released.
+- Graders: Math-Verify (reference: correct_answer, put between dollar signs unless it marks its own math) and
+  xVerify-0.5B-I (same prompt as T4: question, llm_output, correct_answer), through the T4 code. A timeout or
+  unparsed output counts as not accepted.
+- Strata: VAR's benchmark (`dataset`) plays the role of VerifyBench's answer type.
+- Fit: P1's model and code. sigma_t on human-correct rows (event: the grader does not accept), sigma_b on
+  human-incorrect rows (event: the grader accepts); homogeneity p-value (10,000 null draws) and 95% interval for
+  sigma; Gamma_cal = exp(sqrt(2) z_0.9875 max(sigma_t, sigma_b)) and its upper limit as in P1. Seed 20261214.
+- Pooled: VerifyBench (P1's rows) and VAR stacked, each source's models separate units and each source's strata
+  separate; one fit per side.
+- Certified shares on every Table 3 board at Gamma_cal(VAR) and Gamma_cal(pooled), and at their upper limits.
+- Pre-stated reading: VAR replicates P1 for a grader if, on each side, VAR's sigma estimate lies inside P1's 95%
+  interval and P1's estimate inside VAR's. Otherwise the paper says the calibration does not replicate and shows
+  certificates under both.
+- Secondary: (a) English-only rows (OlympiadBench_zh, CMATH and MGSM dropped); (b) VAR's generalization split
+  (LiveMathBench, 19 models, 1,948 math rows); (c) GPT-4o's recorded judgments (GPT_4o_final_judgment_result; an
+  empty judgment counts as not accepted) as a third grader, descriptive only, because VAR's annotators labelled
+  after two GPT-4o rounds and may agree with GPT-4o more than an independent reader would.
+- Caveat stated in the paper: xVerify was trained on VAR's training split (same generators and benchmarks), so its
+  error on VAR may be lower and less spread than on unseen responses. Math-Verify has no such link.
