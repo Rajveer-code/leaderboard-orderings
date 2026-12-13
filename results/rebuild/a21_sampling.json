@@ -160,5 +160,30 @@
    "adjacent_separable_grader": 1,
    "adjacent_certified": 0
   }
+ },
+ "summary": {
+  "separable_share": [
+   0.8465893188815103,
+   0.9328339575530586
+  ],
+  "kept_of_separable": [
+   0.34162321366853504,
+   0.5936830835117773
+  ],
+  "top_separable_native": [
+   8,
+   21
+  ],
+  "top_separable_grader": [
+   8,
+   25
+  ],
+  "top_separable_any": [
+   8,
+   25
+  ],
+  "top_certified_max": 0,
+  "top_adjacent_separable_native_max": 0,
+  "top_pairs": 45
  }
 }

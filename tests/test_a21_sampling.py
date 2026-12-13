@@ -28,6 +28,6 @@ def test_saved_results_agree_with_table_3():
     res = json.loads(OUT.read_text(encoding="utf-8"))
     p3 = json.loads((OUT.parent / "p3_certified.json").read_text(encoding="utf-8"))
     for key, r in res.items():
-        if key != "config":
+        if key not in ("config", "summary"):
             assert abs(r["certified_share"] - p3[key]["gamma_rule_share"]) < 1e-12
             assert r["top"]["certified"] <= r["top"]["separable_grader"]

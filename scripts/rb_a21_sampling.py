@@ -66,7 +66,21 @@ def main() -> None:
             r = res[f"{name}/{grader}"] = {**board(acc[grader], gamma, up), "top": top(nat, alt, gamma)}
             print(f"{name:16s} {grader:10s} separable {100 * r['separable_share']:.1f}% certified {100 * r['certified_share']:.1f}% "
                   f"kept {100 * r['kept_of_separable']:.1f}% | top10 {r['top']}", flush=True)
+    res["summary"] = summary(res)
     OUT.write_text(json.dumps(res, indent=1), encoding="utf-8")
+
+
+def summary(res: dict) -> dict:
+    """Ranges over boards and graders, for the text."""
+    b = [v for k, v in res.items() if k not in ("config", "summary")]
+    rng = lambda f: [min(map(f, b)), max(map(f, b))]  # noqa: E731
+    return {"separable_share": rng(lambda v: v["separable_share"]), "kept_of_separable": rng(lambda v: v["kept_of_separable"]),
+            "top_separable_native": rng(lambda v: v["top"]["separable_native"]),
+            "top_separable_grader": rng(lambda v: v["top"]["separable_grader"]),
+            "top_separable_any": rng(lambda v: max(v["top"]["separable_native"], v["top"]["separable_grader"])),
+            "top_certified_max": max(v["top"]["certified"] for v in b),
+            "top_adjacent_separable_native_max": max(v["top"]["adjacent_separable_native"] for v in b),
+            "top_pairs": b[0]["top"]["pairs"]}
 
 
 if __name__ == "__main__":

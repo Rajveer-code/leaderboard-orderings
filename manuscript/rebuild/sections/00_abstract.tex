@@ -8,7 +8,8 @@ models, and against VerifyBench's human labels, grader error differs across mode
 ($p\PoneP$). We therefore certify an ordering only when its score odds ratio exceeds a calibrated bound on how far
 grader error odds can differ between two models. Calibrated on the remaining models, xVerify makes no wrong call on
 held-out pairs, and the leaderboard's own labels contradict none of its certificates. Yet those certificates keep
-\GammaRuleMHXV\% of MATH-Hard pairs and no adjacent pair in any board's top~10. Labels from the leaderboard itself
+\GammaRuleMHXV\% of MATH-Hard pairs: of the orderings a board's items could resolve with a perfect grader, they keep
+\AtwentyoneKeptMin--\AtwentyoneKeptMax\%, and none in any board's top~10. Labels from the leaderboard itself
 do not settle the question: over \AelevenModels{} models, a \AelevenXVLabels-label audit orders \AelevenXVExactEFour{} of
 \AelevenXVPairs{} pairs with intervals that assume nothing, and \AeighteenXVTransCalled{} when it borrows VerifyBench's
 spread of grader error. The spread, not the level, of grader error decides which orderings survive.

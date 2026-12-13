@@ -58,14 +58,25 @@ xVerify & \TrXVT{} [\TrXVTLo, \TrXVTHi] & \TrXVTPredLo--\TrXVTPredHi & \TrXVB{} 
 \subsection{Certified orderings}
 \label{sec:certified}
 The odds bound certifies fewer than half of the pairs on every board except OLL GSM8K under xVerify, and no ordering
-at the top of any board (Table~\ref{tab:certified}). The odds-bound column needs only $\Gcal$ (\GammaCalMHMV{} for
+at the top of any board (Table~\ref{tab:certified}). Some of this loss would remain with a perfect grader, because a
+benchmark's items also limit what it can resolve. Allowing for item sampling alone ($\Gamma = 1$), the items separate
+\AtwentyoneSepMin--\AtwentyoneSepMax\% of pairs, and the odds bound keeps \AtwentyoneKeptMin--\AtwentyoneKeptMax\% of
+those (amendment A21, post hoc): grader error, not the number of items, removes most of the orderings the items could
+settle. The odds-bound column needs only $\Gcal$ (\GammaCalMHMV{} for
 Math-Verify, \GammaCalMHXV{} for xVerify); the calibrated column also needs the levels and is shown only where it
 passed held-out validation and was not contradicted by the transport check. On MATH-Hard, \GammaRuleMHXV\% of pairs survive under xVerify and \GammaRuleMHMV\% under Math-Verify. On the GSM8K
 boards and HELM MATH, xVerify's calibrated confidence calls \CalledHMXV--\CalledHGXV\% of pairs; this assumes that
 VerifyBench's levels carry to those boards, which we cannot check because no human labels exist for them. At the top
-of every board, where readers look, the evidence is thinnest. Of the nine adjacent pairs in each native top~10, the
-odds bound certifies none on any board for either grader (for MATH-Hard, \TopRuleMHMV{} under Math-Verify and
-\TopRuleMHXV{} under xVerify), and calibrated confidence calls none in the published order.
+of every board, where readers look, the evidence is thinnest. There item sampling binds as well: as other audits found
+for adjacent ranks~\citep{kotawala2026resolution,yang2026hidden}, the native verdicts separate none of the nine adjacent
+pairs in any native top~10, even at $\Gamma = 1$. Over all \AtwentyoneTopPairs{} pairs of each top~10, the items
+separate \AtwentyoneTopSepMin{} to \AtwentyoneTopSepMax{} under the native or the swapped grader's verdicts, and the
+odds bound certifies none of them on any board for either grader.
+
+These shares treat $\Gcal$ as known. VerifyBench pins it down only loosely: at the upper 95\% limit of xVerify's
+$\Gcal$, \AtwentyoneGammaUpXV, the odds bound keeps \AtwentyoneUpMHXV\% of MATH-Hard pairs instead of
+\GammaRuleMHXV\% (amendment A22, post hoc; Table~\ref{tab:certified}). For Math-Verify the labels set no upper limit at
+all: it accepts so few wrong answers that the spread of its false accepts is not identified.
 
 These certificates hold pair by pair, not for a whole board at once: $\Gcal$ bounds a random pair's error odds ratios
 with probability 0.975, so up to about 2.5\% of pairs may exceed it (amendment A16, post hoc). Holding for every pair of a board at once needs the
@@ -76,20 +87,23 @@ most \AsixteenXVGSMShare\% on any board, and no adjacent pair in any top~10.
 
 \begin{table}[t]
 \centering
-\caption{Share of model pairs whose ordering survives (\%). Odds bound: score odds ratio at its lower 97.5\% limit
-above $\Gcal$. Calibrated: calibrated confidence $\geq 0.975$, with 95\% intervals from resampling models;
-``--'' where the plan's rules exclude it.}
+\caption{Share of model pairs whose ordering survives (\%). Items: the score odds ratio at its lower 97.5\% limit
+above 1, the most any certificate could keep if the grader were perfect (A21). Odds bound: above $\Gcal$. Upper:
+above the upper 95\% limit of $\Gcal$ (A22; none exists for Math-Verify). Calibrated: calibrated confidence
+$\geq 0.975$, with 95\% intervals from resampling models; ``--'' where the plan's rules exclude it.}
 \label{tab:certified}
 \small
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
 \toprule
-& \multicolumn{2}{c}{Math-Verify} & \multicolumn{2}{c}{xVerify} \\
-Board & Odds bound & Calibrated & Odds bound & Calibrated \\
+& \multicolumn{2}{c}{Math-Verify} & \multicolumn{4}{c}{xVerify} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Board & Items & Odds bound & Items & Odds bound & Upper & Calibrated \\
 \midrule
-OLL v2 MATH-Hard & \GammaRuleMHMV & -- & \GammaRuleMHXV & -- \\
-OLL v1 GSM8K & \GammaRuleGSMMV & -- & \GammaRuleGSMXV & \CalledGSMXV{} [\CalledLoGSMXV, \CalledHiGSMXV] \\
-HELM GSM8K & \GammaRuleHGMV & -- & \GammaRuleHGXV & \CalledHGXV{} [\CalledLoHGXV, \CalledHiHGXV] \\
-HELM MATH & \GammaRuleHMMV & -- & \GammaRuleHMXV & \CalledHMXV{} [\CalledLoHMXV, \CalledHiHMXV] \\
+OLL v2 MATH-Hard & \AtwentyoneSepMHMV & \GammaRuleMHMV & \AtwentyoneSepMHXV & \GammaRuleMHXV & \AtwentyoneUpMHXV & -- \\
+OLL v1 GSM8K & \AtwentyoneSepGSMMV & \GammaRuleGSMMV & \AtwentyoneSepGSMXV & \GammaRuleGSMXV & \AtwentyoneUpGSMXV & \CalledGSMXV{} [\CalledLoGSMXV, \CalledHiGSMXV] \\
+HELM GSM8K & \AtwentyoneSepHGMV & \GammaRuleHGMV & \AtwentyoneSepHGXV & \GammaRuleHGXV & \AtwentyoneUpHGXV & \CalledHGXV{} [\CalledLoHGXV, \CalledHiHGXV] \\
+HELM MATH & \AtwentyoneSepHMMV & \GammaRuleHMMV & \AtwentyoneSepHMXV & \GammaRuleHMXV & \AtwentyoneUpHMXV & \CalledHMXV{} [\CalledLoHMXV, \CalledHiHMXV] \\
 \bottomrule
 \end{tabular}
 \end{table}

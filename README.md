@@ -28,8 +28,12 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   post hoc).
 - Calibrated on the remaining VerifyBench models, xVerify called 110 of 231 held-out pairs, none
   wrong. On the leaderboard's own audit labels, none of its 120 certified pairs is contradicted (A15,
-  post hoc). Its certificate keeps 38.4% of MATH-Hard pairs and no adjacent pair in any board's top
-  10; holding for all pairs of a board at once, 4.6% (A16, post hoc).
+  post hoc). Its certificate keeps 38.4% of MATH-Hard pairs; holding for all pairs of a board at
+  once, 4.6% (A16, post hoc).
+- Grader error, not the number of items, is what limits certification: the items alone separate
+  84.7-93.3% of pairs, and the certificate keeps 34.2-59.4% of those. In each top 10 the items
+  separate 8 to 25 of the 45 pairs and the certificate keeps none (A21, post hoc). At the upper 95%
+  limit of xVerify's calibration (Gamma 10.78) it keeps 12.6% of MATH-Hard pairs (A22, post hoc).
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
