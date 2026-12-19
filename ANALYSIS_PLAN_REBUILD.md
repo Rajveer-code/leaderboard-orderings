@@ -569,3 +569,15 @@ simpler number?** A reader could rank orderings by the score gap instead.
 - Pre-stated reading: the tipping point finds reversals better than an alternative on a board if the interval of the
   difference lies above 0, worse if below 0, otherwise no different. If it is not better on most boards, the paper
   says that its use is its scale (a ratio of error odds, comparable with a calibration) and not better prediction.
+
+**A26 addendum, 2026-12-19, after the A26 results.** The raw-score comparison counted the 3 pairs on which two models
+have the same human accuracy as wrong. The result file now also gives the pairs whose raw order contradicts the human
+order, and the same count for certification at Gamma = 1. The paper also sums the held-out counts over all 11 graders
+of the release, nine of them descriptive; that sum was not planned. Nothing else changes.
+
+**A27 addendum, 2026-12-19, after the A27 results and after scratch counts of this quantity were seen: reversals among
+pairs with a large tipping point, on every board.** A25 reported that no pair with Gamma* > 2 under the first grader was
+reversed on the three current leaderboards. The same count had not been made on the Table 3 boards, where the AUCs of
+A27 suggested it would differ. It is now reported for every A27 comparison, at Gamma* > 2 and Gamma* > 10. On MATH-Hard
+(version 1.0 extractor, then Math-Verify) about one in ten such pairs reverses, so the A25 count is not a general rule
+and the paper says so wherever it states that count.
