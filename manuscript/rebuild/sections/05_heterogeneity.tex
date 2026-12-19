@@ -15,7 +15,7 @@ $p\PoneHolmBoxFR$) and xVerify's false accepts ($\hat\sigma = \PoneSigmaXVFA$, $
 false rejects are the exception ($p\PoneHolmXVFR$). Restricted to numeric and expression answers, where the
 test has less power, the primary outcome gives $p\PonePNumExpr$.
 
-The model dependence recurs, more strongly, on a second set of human labels, VAR (amendment A23; Section~\ref{sec:data}).
+The model dependence recurs, more strongly, on a second set of human labels, VAR (post hoc; Section~\ref{sec:data}).
 Given the benchmark, false rejects differ across its \AtwentythreeModels{} models for Math-Verify
 ($\hat\sigma = \AtwentythreeMVSigmaT$, $p\AtwentythreeMVPT$) and for xVerify ($\hat\sigma = \AtwentythreeXVSigmaT$,
 $p\AtwentythreeXVPT$): xVerify's false-reject rate, the exception above, runs from \AtwentythreeFRModelMinXV\% for
@@ -30,7 +30,7 @@ widely ($\hat\sigma = \AtwentythreeGPTSigmaT$ for false rejects and \Atwentythre
 \paragraph{Label noise (post hoc).} When all three graders reject an answer VerifyBench's annotators called right,
 the label may be what is wrong. Each response was labelled by two trained annotators, with a third resolving
 disagreements, and VerifyBench's authors note that annotation bias cannot be ruled out~\citep{yan2026verifybench}.
-Two checks need no new labels (amendment A20). The primary result is fragile: if \AtwentyTipRemoved{} of its
+Two checks need no new labels. The primary result is fragile: if \AtwentyTipRemoved{} of its
 \AtwentyTipEvents{} events are label errors, placed where they matter most, the test gives $p\AtwentyTipPAfter$.
 Split verdicts, where one grader accepts a right answer and another rejects it, can come from a mislabelled wrong
 answer only through a false accept, and they differ across models more clearly (\AtwentySplitEvents{} of

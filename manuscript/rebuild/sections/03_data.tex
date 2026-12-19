@@ -8,7 +8,7 @@ datasets and processed models in one fixed random order, so that every prefix is
 point was set by machine time, never by results. Every model whose file held every item was graded; a model was
 excluded only when its file was missing, unreadable or incomplete. HELM Lite~\citep{liang2022helm} contributes all
 \ModelsHG{} models on GSM8K~\citep{cobbe2021gsm8k} and MATH~\citep{hendrycksmath2021}. A board's \emph{native top~10}
-is the ten highest models of its published ranking (amendment A2). A financial benchmark with an LLM
+is the ten highest models of its published ranking. A financial benchmark with an LLM
 judge~\citep{pall2026scoring} is reported in Appendix~\ref{app:amendments}.
 
 \begin{table}[t]
@@ -39,7 +39,7 @@ question, the response and the reference final answer. For GSM8K the recorded gr
 ``\#\#\#\#''; the flexible grader takes the last number in the response. Timeouts count as not accepted and are
 reported.
 
-\paragraph{Human labels.} Three pools exist and none was collected for this paper.
+\paragraph{Human labels.} Three pools carry the main results and none was collected for this paper.
 \emph{VerifyBench}~\citep{yan2026verifybench} pairs each question with one response that humans judged right and
 one judged wrong: \PfiveTwentyTwoAllLabels{} responses from \PoneModels{} models (we do not use its Hard split, which
 was selected on disagreement between judges). Because it is sampled on the human label, it identifies $t_m$ and
@@ -49,7 +49,9 @@ its generalization split adds \AtwentythreeGenRows{} responses from \Atwentythre
 response was labelled by humans in a third round, after two rounds of GPT-4o annotation~\citep{chen2025xverify}.
 xVerify was trained on VAR's training split, which shares the test split's models and benchmarks but not the
 generalization split's benchmarks. We use it only as a
-second calibration set (amendment A23); its licence allows us to release aggregate results only. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
+second calibration set; its
+licence allows us to release aggregate results only. Section~\ref{sec:frontier} also uses human labels on
+\JudgeModels{} models' TriviaQA answers~\citep{thakur2024judging} to calibrate two LLM judges. \emph{The MATH-Hard audit} holds \TrMVLabels{} responses from
 \AelevenModels{} Open LLM Leaderboard models, drawn by stratified random sampling on (boxed-grader outcome, subject, response-length
 quartile). The final answer of every response was transcribed by \TheAuthors, and a response counts as right when the
 transcription is symbolically equivalent to the reference; transcriptions that cannot be compared are indeterminate

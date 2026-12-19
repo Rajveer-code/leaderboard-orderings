@@ -16,21 +16,20 @@ shares little (Appendix~\ref{app:extra}). Applying $\Gcal$ estimated on VerifyBe
 carry over either: xVerify's false rejects spread far more over VAR's models (Section~\ref{sec:certify}). We could test
 levels only on MATH-Hard, and the GSM8K and HELM calibrated shares carry that untested assumption.
 
-\paragraph{Post hoc analyses.} Twelve analyses were added after related results were known: xVerify calibrated on
-final-answer references (amendment A8); the xVerify transport check (A10); the check of the published MATH-Hard table
-(A13); the conservative count, valid bounds and partial pooling of Section~\ref{sec:reader} (A12, A14, A18); the spread
-checks and simultaneous certificates of Section~\ref{sec:certify} (A15, A16); the split of reversals by role and
-resolution (A17); the label-noise checks of Section~\ref{sec:heterogeneity} (A20); and the item-sampling baseline and
-the upper limit of $\Gcal$ in Section~\ref{sec:certify} (A21, A22). The VAR replication (A23), the tipping-point
-curves (A24) and the current leaderboards (A25) were also added late, but each was specified before its results; A25's
-addendum, written after its first run, drops two HELM runs that store no judge fields and adds five that a bug had
-missed. All are labelled wherever they appear, and the pre-specified results are
-reported beside them. Under A8, xVerify's calibrated confidence calls \CalledAeightMHXV\% of MATH-Hard pairs instead of
+\paragraph{Post hoc analyses.} Thirteen analyses were added after related results were known:
+xVerify calibrated on final-answer references and the xVerify transport check; the check of the published MATH-Hard
+table; the split of reversals by role and resolution; the label-noise checks of Section~\ref{sec:heterogeneity}; the
+spread checks, simultaneous certificates, item-sampling baseline and upper limit of $\Gcal$ in
+Section~\ref{sec:certify}; the conservative count, valid bounds and partial pooling of Section~\ref{sec:reader}; and the
+counts of reversals above $\Gamma^* = 2$ outside the current leaderboards (Section~\ref{sec:frontier}). Five more were
+added late but specified before their results: the VAR replication, the tipping-point curves, the current leaderboards,
+the LLM-judge calibration and the comparison with the score gap. Appendix~\ref{app:amendments} lists each one,
+and the dated plan released with the code says what had been seen. All are labelled where they appear, beside the pre-specified results. Given final-answer references, xVerify's calibrated confidence calls \CalledAeightMHXV\% of MATH-Hard pairs instead of
 \CalledMHXV\%, so calibrated shares for xVerify depend on what reference the grader is given.
 
 \paragraph{Scope.} The main boards cover mathematics and instruction following, and their graders are rule-based or
 a small verifier model. One financial benchmark (Appendix~\ref{app:amendments}) and Section~\ref{sec:frontier} add LLM
-judges, and the latter open-ended prompts, but only label-free quantities: no calibrated $\Gamma$ exists for those judges, Arena-Hard's judges
-score preference against a baseline rather than correctness, and that section's finding that the tipping point
-anticipates reversals is descriptive and partly built in, since a large $\Gamma^*$ needs a large score gap. Agent
+judges, and the latter open-ended prompts, where the evidence is thinner. The human labels we use for LLM
+judges cover \JudgeModels{} models, short factual answers and earlier versions of the judges, and Arena-Hard's judges score
+preference against a baseline rather than correctness. Agent
 benchmarks are outside the evidence here.

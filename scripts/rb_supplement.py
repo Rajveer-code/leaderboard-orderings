@@ -86,7 +86,7 @@ def readme(scripts: list[Path]) -> str:
         "Code, result files, verdicts and the analysis plan behind every number in the submission. Anonymised for",
         "double-blind review: author names and links to the authors' repository are removed, and git history is",
         "withheld (the plan's amendments carry their dates; the commit history is released with the camera-ready).", "",
-        "- `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan and its dated amendments A1-A25.",
+        "- `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan and its dated amendments A1-A27.",
         "- `CLAIM_LEDGER_REBUILD.md` -- every macro in the paper, its value and the result file it is read from;",
         "  `manuscript/rebuild/macros.tex` is the generated macro file.",
         "- `results/rebuild/` -- the result files the paper's numbers are read from.",

@@ -4,8 +4,8 @@
 A change of grader reverses many leaderboard orderings, and how often a grader errs does not predict which ones.
 Grader error differs from model to model, so an ordering survives only when its score gap is larger than that
 difference could produce. An ordering's tipping point $\Gamma^*$ says how large a difference it withstands, from one
-grader's verdicts alone, and on three current leaderboards a change of judge or grader reversed almost no ordering with
-$\Gamma^*$ above \AtwentyfiveBinEdge. How large the difference is has to come from human labels, and two label sets
+grader's verdicts alone, but not whether the grader is that uneven: a second judge or grader reversed almost no ordering with
+$\Gamma^*$ above \AtwentyfiveBinEdge{} on three current leaderboards, and \AboveTwoShareMH\% of them on MATH-Hard. How large the difference is has to come from human labels, and two label sets
 disagree: xVerify's certificate keeps \GammaRuleMHXV\% of MATH-Hard pairs calibrated on one, or
 \AtwentythreeCertPoolMHXV\% on both, and none of the top-10 pairs that the items could separate. Labels from the
 leaderboard itself fix the level of grader error without settling the order of the models.

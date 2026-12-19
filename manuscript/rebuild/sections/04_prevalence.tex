@@ -13,7 +13,7 @@ grader and xVerify \RevXVSMHBoxXV\%. GSM8K boards are far more stable: the flexi
 \RevHGNatFlex\% on HELM. IFEval's strict and loose scores reverse \RevIFNatLoose\%.
 
 \paragraph{Where reversals come from (post hoc).} Two objections need answers: that the reversals are pairs too close
-to call, and that they only reflect a poor original grader (amendment A17). Neither holds. On MATH-Hard, \AseventeenResolvedFrac\% of
+to call, and that they only reflect a poor original grader. Neither holds. On MATH-Hard, \AseventeenResolvedFrac\% of
 untied pairs have a gap the version~1.0 extractor resolves (paired test on items, unadjusted), and
 \AseventeenResolvedShare\% of those still reverse under Math-Verify. Nor is the extractor a poor grader on average: on the
 \TrMVLabels{} human-labelled responses it accepts \AseventeenVOneT{} of right answers and \AseventeenVOneB\% of wrong
@@ -30,7 +30,7 @@ among unresolved pairs they are \AseventeenOneUnresMed\% and \AseventeenTwoUnres
 \caption{Share of untied model pairs reversed by swapping one grader for another, with 95\% intervals from
 resampling models. Filled markers: reversals with both score gaps significant (Bonferroni over all pairs).
 Same responses throughout; only the grader changes. Comparisons are grouped by the graders' roles
-(Section~\ref{sec:prevalence}, amendment A17).}
+(Section~\ref{sec:prevalence}).}
 \label{fig:prevalence}
 \end{figure}
 
@@ -44,7 +44,7 @@ re-grade, \MixedRunBeforeSwitch{} carry version~1.0 verdicts and \MixedRunAfterS
 \MixedShare\% of pairs compare models whose stored verdicts come from different graders. Scoring both models of every
 such pair with version~1.0 reverses their stored order in \MixedRevShare\% of them (95\% CI
 \MixedRevLo--\MixedRevHi): the version change itself moved few orderings, in line with the two extractors' near
-agreement. The published table itself was mixed for only a few models (amendment A13, post hoc). Among models run before the
+agreement. The published table itself was mixed for only a few models (post hoc). Among models run before the
 switch whose two grades differ, the last table before the re-grade showed the version~2.0 score for
 \MixedTableEarlyVTwo{} of \MixedTableEarlyDiffer{} and kept the version~1.0 score for \MixedTableEarlyVOne. Those rows
 make \MixedTablePairs{} mixed pairs in the table, of which \MixedTableRevShare\% (95\% CI

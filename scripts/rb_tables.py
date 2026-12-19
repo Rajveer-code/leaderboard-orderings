@@ -47,6 +47,29 @@ def p2_table() -> None:
           rows, "llrrrr")
 
 
+def reversal_table() -> None:
+    """Every grader change of A25 and A27: reversals, the same among pairs with Gamma* > 2, and the two AUCs."""
+    current = {"helm_omni_math": ("HELM Omni-MATH", "GPT-4o, Llama 3.1 405B"), "arena_hard_v2_hard_prompt": ("Arena-Hard, hard prompts", "GPT-4.1, Gemini 2.5"),
+               "arena_hard_v2_creative_writing": ("Arena-Hard, creative writing", "GPT-4.1, Gemini 2.5"),
+               "matharena_aime_2026": ("MathArena AIME 2026", "own parser, Math-Verify")}
+    first = {"oll_v2_mathhard": "v1.0"}
+    rows = []
+    for key, v in load("a27_predictors")["boards"].items():
+        if key in current:
+            board, graders = current[key]
+        else:
+            src, pair = key.split("/")
+            a, b = pair.split(" vs ")
+            board, graders = SOURCES[src], f"{first.get(src, 'recorded') if a == 'native' else NAMES[a]}, {NAMES[b]}"
+        two, few = v["above"]["2"], v["reversed_pairs"] < 5
+        if key == "oll_v2_mathhard/native vs mathverify":
+            rows.append("\\midrule")
+        rows.append(f"{board} & {graders} & {num(v['untied_pairs'])} & {pct(v['reversed_pairs'] / v['untied_pairs'])} & {num(two['pairs'])} & "
+                    f"{num(two['reversed'])} ({pct(two['share'])}) & " + ("-- & --" if few else f"{v['auc']['tipping']['estimate']:.2f} & {v['auc']['gap']['estimate']:.2f}") + " \\\\")
+    write("tab_reversal_by_tipping", "Board & First, second grader & Untied pairs & Reversed \\% & Pairs $\\Gamma^*>2$ & Reversed (\\%) & AUC $\\Gamma^*$ & AUC gap",
+          rows, "llrrrrrr")
+
+
 def p3_table() -> None:
     p3, rows = load("p3_certified"), []
     for key, v in p3.items():
@@ -75,6 +98,6 @@ def p5_table() -> None:
 
 
 if __name__ == "__main__":
-    for f in (p2_table, p3_table, p5_table):
+    for f in (p2_table, reversal_table, p3_table, p5_table):
         f()
     print("tables written to", OUT)

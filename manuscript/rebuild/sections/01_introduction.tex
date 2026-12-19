@@ -38,59 +38,48 @@ often a grader errs, the \emph{level} of its error, but how unevenly its errors 
 ratio of up to $\Gamma$, on four boards and for two graders. Each curve is the share of pairs whose tipping point
 $\Gamma^*$ exceeds $\Gamma$, computed from one grader's verdicts with no human labels; at $\Gamma = 1$ only item
 sampling counts. Vertical lines mark $\Gcal$, how far grader error odds differ between models on human-labelled
-responses: calibrated on VerifyBench, on VAR, or on both (amendment A23). xVerify's VAR value is
+responses: calibrated on VerifyBench, on VAR, or on both (Section~\ref{sec:certified}). xVerify's VAR value is
 \AtwentythreeGammaXV.}
 \label{fig:curves}
 \end{figure}
 
 \paragraph{Contributions.}
 \begin{itemize}
-  \item \textbf{Grader changes reverse many orderings.} On unchanged responses from five boards (\ModelsMH{} MATH-Hard,
-  \ModelsGSM{} GSM8K, \ModelsIF{} IFEval and \ModelsHG{} HELM models), replacing the leaderboard's original MATH-Hard
-  grader with Math-Verify reverses \RevMHEmOneMV\% of untied pairs (95\% CI \RevLoMHEmOneMV--\RevHiMHEmOneMV) and
-  \AseventeenResolvedShare\% of the pairs whose gap the original grader resolves. The original grader accepts
-  \AseventeenVOneT{} of right answers on human-labelled responses, close to xVerify, so its reversals come from where
-  its errors fall, not from how many it makes. Between two alternative graders reversals are rarer (median
-  \AseventeenTwoMed\% of untied pairs; Section~\ref{sec:prevalence}).
-  \item \textbf{Grader error depends on the model.} Against VerifyBench's human labels~\citep{yan2026verifybench},
-  the rate at which three graders all reject a right answer varies across \PoneModels{} models beyond what answer type
-  explains ($p\PoneP$; Section~\ref{sec:heterogeneity}), and on a second human-labelled set, VAR, false rejects
-  differ across models for both graders. Corrections that pool one error rate over all models are
-  therefore an idealisation.
-  \item \textbf{A tipping point and a certificate for orderings.} Each ordering gets a tipping point $\Gamma^*$ from
-  one grader's verdicts, with no labels, and is certified when $\Gamma^*$ exceeds the largest ratio by which grader
-  error odds can differ between two models, a bound we credit to~\citet{vanderweele2018differential} and calibrate on
-  human labels from other models. The calibration holds on
-  held-out models: with xVerify as the grader it calls \PfourXVCalled{} of \PfourXVPairs{} held-out pairs with
-  \PfourXVCalledWrong{} wrong (with Math-Verify, \PfourMVCalledWrong{} of \PfourMVCalled{} calls are wrong, above our
-  pre-set limit). On the leaderboard's own labels no certified ordering is contradicted, and the labels agree in
-  direction with \AfifteenXVAgreeShare\% of xVerify's certified pairs against \AfifteenXVUncAgreeShare\% of the rest.
-  Grader error, not the number of items, limits what can be certified: the bound keeps
-  \AtwentyoneKeptMin--\AtwentyoneKeptMax\% of the pairs a board's items could separate, and none of those in any
-  top~10. It also depends on the models it is calibrated on: adding VAR's labels raises xVerify's $\Gcal$ from
-  \GammaCalMHXV{} to \AtwentythreePoolGammaXV{} and cuts its MATH-Hard share from \GammaRuleMHXV\% to
-  \AtwentythreeCertPoolMHXV\% (Section~\ref{sec:certify}).
-  \item \textbf{A change of judge reverses orderings with small tipping points.} On three leaderboards in current
-  use, HELM Capabilities Omni-MATH, Arena-Hard v2.0 and MathArena AIME 2026, the second judge or grader reverses
-  \AtwentyfiveMARev--\AtwentyfiveAHRev\% of untied pairs, a larger share of each top~10, and none of the
-  \AtwentyfiveAbovePairsTotal{} pairs whose tipping point under the first exceeds \AtwentyfiveBinEdge{}
-  (\AtwentyfiveOMJudgedAboveRev{} of \AtwentyfiveOMJudgedAbove{} on HELM once empty responses are left out;
-  Section~\ref{sec:frontier}).
+  \item \textbf{Grader changes reverse many orderings.} On unchanged responses, replacing the leaderboard's original
+  MATH-Hard grader with Math-Verify reverses \RevMHEmOneMV\% of untied pairs (95\% CI
+  \RevLoMHEmOneMV--\RevHiMHEmOneMV). The original grader accepts \AseventeenVOneT{} of right answers, close to
+  xVerify, so its reversals come from where its errors fall, not from how many it makes. Between two alternative
+  graders reversals are rarer (median \AseventeenTwoMed\%; Section~\ref{sec:prevalence}).
+  \item \textbf{Grader error depends on the model.} The rate at which three graders all reject a right answer varies
+  across VerifyBench's \PoneModels{} models beyond what answer type explains ($p\PoneP$;
+  Section~\ref{sec:heterogeneity}). The dependence recurs on a second human-labelled set and for two LLM judges, so
+  corrections that pool one error rate over all models are an idealisation.
+  \item \textbf{A tipping point and a certificate for orderings.} An ordering is certified when $\Gamma^*$ exceeds
+  $\Gcal$, a bound we credit to~\citet{vanderweele2018differential} and calibrate on human labels from other models. On
+  held-out models the calibration passes our pre-set limit for xVerify (\PfourXVCalledWrong{} of \PfourXVCalled{} calls
+  wrong) and just misses it for Math-Verify (\PfourMVCalledWrong{} of \PfourMVCalled). The leaderboard's own labels
+  contradict no certified ordering. On \JudgeModels{} models whose every answer has a human label, graded by
+  \JudgeGraders{} graders, a significance test on items orders \JudgeAllItems{} of \JudgeAllPairs{} grader-pair
+  combinations, \JudgeAllItemsContradict{} against the human order; the certificate orders \JudgeAllCertified, with
+  \JudgeAllWrong{} against it (Section~\ref{sec:frontier}). It is
+  strict: it keeps
+  \AtwentyoneKeptMin--\AtwentyoneKeptMax\% of the pairs a board's items could separate and none in any top~10. It also
+  depends on the models it is calibrated on (Section~\ref{sec:certify}).
+  \item \textbf{What a tipping point does not say.} On three leaderboards in current use a second judge or grader
+  reverses \AtwentyfiveAboveRevTotal{} of \AtwentyfiveAbovePairsTotal{} pairs with $\Gamma^*$ above \AtwentyfiveBinEdge{}
+  (\AtwentyfiveOMJudgedAboveRev{} of \AtwentyfiveOMJudgedAbove{} on HELM once empty responses are left out). On MATH-Hard
+  it is \AboveTwoShareMH\% of such pairs, and \AboveTenShareMH\% of those above 10. $\Gamma^*$ states how uneven an error an ordering withstands, not how uneven
+  the grader is, and it finds reversals no better than the score gap (Section~\ref{sec:frontier}).
   \item \textbf{Labels fix the level of grader error, not the order of models.} Error levels measured on VerifyBench
-  do not describe the leaderboard: on \TrMVLabels{} human-labelled MATH-Hard responses both graders' error rates fall
-  outside the ranges VerifyBench predicts, and corrected with VerifyBench's rates, xVerify's scores imply impossible
-  accuracies for \AelevenXVEthreeOutsideUnit{} of \AelevenModels{} models. Small audits also understate the spread,
-  which makes certificates too generous. Labels from the leaderboard itself fix the level, but a
-  \AelevenXVLabels-response audit leaves each model a median of \AelevenXVEffLabelsMed{} effective labels, so what it
-  says about order depends on the spread one assumes: intervals that assume nothing order \AelevenXVExactEFour{} of
-  \AelevenXVPairs{} pairs, and partial pooling with VerifyBench's spread, which no leaderboard check contradicts,
-  orders \AeighteenXVTransCalled{} (Sections~\ref{sec:certify} and~\ref{sec:reader}).
+  do not describe the leaderboard, and \TrMVLabels{} labels from the leaderboard itself correct the level but, with
+  valid intervals, order \AelevenXVExactEFour{} of \AelevenXVPairs{} pairs. Assuming VerifyBench's spread they order
+  \AeighteenXVTransCalled, so the assumed spread decides (Section~\ref{sec:reader}).
 \end{itemize}
 
 The analysis plan, including the decision rules that turn each result into a claim, was committed before any
-per-model error rate, reversal share or certificate was computed; twenty-five dated amendments record every later change
+per-model error rate, reversal share or certificate was computed; twenty-seven dated amendments record every later change
 and what had been seen when it was made (Appendix~\ref{app:amendments}). No human labels were collected for this
-paper: it uses VerifyBench's published labels and a \TrMVLabels-response audit labelled earlier. We release every
+paper: it uses three published label sets and a \TrMVLabels-response audit labelled earlier. We release every
 grader's verdicts on every analysed response, which reproduce the paper's reversal counts and certificates, and a
 command that certifies the orderings of any board from one grader's verdicts (Appendix~\ref{app:repro}).
 Section~\ref{sec:setting} defines the quantities and rules, Section~\ref{sec:data} the boards, graders and labels;

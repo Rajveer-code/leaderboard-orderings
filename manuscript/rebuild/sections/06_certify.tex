@@ -28,7 +28,7 @@ prompts and benchmarks, and the error levels measured there do not describe the 
 plan's rule, calibrated confidence is not used on MATH-Hard, and MATH-Hard results rest on the odds bound alone. (The xVerify check was added after the Math-Verify result was known and is labelled post hoc.)
 
 \paragraph{Does the spread transport? (post hoc)} The odds bound needs only the spread, so the failure of the levels
-does not settle it; we test the spread too (amendment A15), first without labels and then with them. Without labels:
+does not settle it; we test the spread too, first without labels and then with them. Without labels:
 if Math-Verify and xVerify order a pair oppositely, both beyond noise, and the smaller of the two score odds ratios
 exceeds the larger $\Gcal$, then one grader must break its own bound. No board has such a pair (\AfifteenMHProven{} on
 MATH-Hard), so transport is not contradicted, but the test is weak: it could detect a violation on at most
@@ -60,7 +60,7 @@ xVerify & \TrXVT{} [\TrXVTLo, \TrXVTHi] & \TrXVTPredLo--\TrXVTPredHi & \TrXVB{} 
 Figure~\ref{fig:curves} answers the question for every $\Gamma$ at once: each curve is the share of a board's pairs
 whose tipping point $\Gamma^*$ exceeds $\Gamma$. The median $\Gamma^*$ is \AtwentyfourMedMin{} to
 \AtwentyfourMedMax{} across boards and graders, so half of all orderings are certified at no $\Gamma$ above that,
-and one in ten has $\Gamma^*$ above \AtwentyfourPninetyMin{} to \AtwentyfourPninetyMax{} (amendment A24, post hoc).
+and one in ten has $\Gamma^*$ above \AtwentyfourPninetyMin{} to \AtwentyfourPninetyMax{} (post hoc).
 A calibration only picks a point on these curves. Because they fall steeply over the range where most calibrated
 values lie, a modest change in $\Gcal$ moves the certified share a long way; the shares below
 should be read as points on a curve, not as properties of a board.
@@ -69,7 +69,7 @@ The odds bound certifies fewer than half of the pairs on every board except OLL 
 at the top of any board (Table~\ref{tab:certified}). Some of this loss would remain with a perfect grader, because a
 benchmark's items also limit what it can resolve. Allowing for item sampling alone ($\Gamma = 1$), the items separate
 \AtwentyoneSepMin--\AtwentyoneSepMax\% of pairs, and the odds bound keeps \AtwentyoneKeptMin--\AtwentyoneKeptMax\% of
-those (amendment A21, post hoc): grader error, not the number of items, removes most of the orderings the items could
+those (post hoc): grader error, not the number of items, removes most of the orderings the items could
 settle. The odds-bound column needs only $\Gcal$ (\GammaCalMHMV{} for
 Math-Verify, \GammaCalMHXV{} for xVerify); the calibrated column also needs the levels and is shown only where it
 passed held-out validation and was not contradicted by the transport check. On MATH-Hard, \GammaRuleMHXV\% of pairs survive under xVerify and \GammaRuleMHMV\% under Math-Verify. On the GSM8K
@@ -86,11 +86,11 @@ uncertified.
 
 These shares treat $\Gcal$ as known. VerifyBench pins it down only loosely: at the upper 95\% limit of xVerify's
 $\Gcal$, \AtwentyoneGammaUpXV, the odds bound keeps \AtwentyoneUpMHXV\% of MATH-Hard pairs instead of
-\GammaRuleMHXV\% (amendment A22, post hoc; Table~\ref{tab:certified}). For Math-Verify the labels set no upper limit at
+\GammaRuleMHXV\% (post hoc; Table~\ref{tab:certified}). For Math-Verify the labels set no upper limit at
 all: it accepts so few wrong answers that the spread of its false accepts is not identified.
 
 The shares also depend on which models $\Gcal$ is measured on. We repeated the calibration on VAR, a second set of
-human labels from other models (amendment A23, with its reading fixed before the results). By that reading the spread
+human labels from other models (post hoc, with its reading fixed before the results). By that reading the spread
 of false rejects does not replicate for either grader (Table~\ref{tab:var}). For Math-Verify the miss is narrow, VAR's
 estimate falling just below VerifyBench's interval, and $\Gcal$ drops from \GammaCalMHMV{} to \AtwentythreeGammaMV, so
 the odds bound keeps slightly more pairs. For xVerify the two intervals do not overlap: $\Gcal$ rises to
@@ -104,7 +104,7 @@ certificate is calibrated on a population of models, and it holds for a leaderbo
 models resemble that population.
 
 These certificates hold pair by pair, not for a whole board at once: $\Gcal$ bounds a random pair's error odds ratios
-with probability 0.975, so up to about 2.5\% of pairs may exceed it (amendment A16, post hoc). Holding for every pair of a board at once needs the
+with probability 0.975, so up to about 2.5\% of pairs may exceed it (post hoc). Holding for every pair of a board at once needs the
 largest ratio among all its models, $\Gamma_{\textrm{sim}}$ (\AsixteenMVMHGammaSim{} for Math-Verify and
 \AsixteenXVMHGammaSim{} for xVerify on MATH-Hard), and Bonferroni limits on the score odds ratios. Simultaneous
 certificates cover \AsixteenMVMHShare\% of MATH-Hard pairs under Math-Verify and \AsixteenXVMHShare\% under xVerify, at
@@ -113,7 +113,7 @@ most \AsixteenXVGSMShare\% on any board, and, like the pairwise certificates, no
 \begin{table}[t]
 \centering
 \caption{Share of model pairs whose ordering survives (\%). Items: the score odds ratio at its lower 97.5\% limit
-above 1, the most any certificate could keep if the grader were perfect (A21). Odds bound: above $\Gcal$. Upper:
+above 1, the most any certificate could keep if the grader were perfect (post hoc). Odds bound: above $\Gcal$. Upper:
 above the upper 95\% limit of $\Gcal$ (A22; none exists for Math-Verify). Calibrated: calibrated confidence
 $\geq 0.975$, with 95\% intervals from resampling models; ``--'' where the plan's rules exclude it.}
 \label{tab:certified}
@@ -139,7 +139,7 @@ HELM MATH & \AtwentyoneSepHMMV & \GammaRuleHMMV & \AtwentyoneSepHMXV & \GammaRul
 implies, and the share of pairs the odds bound certifies (\%, lowest to highest of the four boards in
 Table~\ref{tab:certified}), by the human labels used for calibration. VerifyBench: \PoneModels{} models, answer types
 as strata. VAR: \AtwentythreeModels{} models, benchmarks as strata. Both: the two sets stacked, each keeping its own
-models and strata (amendment A23).}
+models and strata.}
 \label{tab:var}
 \small
 \setlength{\tabcolsep}{4pt}

@@ -36,7 +36,8 @@ of its text, which is released with the code.
   \item[A12] (post hoc). Zero-width intervals in the A11 estimators, and the conservative count of calls.
   \item[A13] (post hoc). The published MATH-Hard table had been re-scored; the mixed board describes the stored
   per-sample verdicts.
-  \item[A14] (post hoc, before any A14 result). Clopper--Pearson bounds on effective label counts for E1 and E4,
+  \item[A14] (post hoc, before any A14 result). Clopper--Pearson bounds on effective label counts for the labels-only and
+  prediction-powered estimators,
   called when bounds separate, per pair and simultaneously over pairs.
   \item[A15] (post hoc, before any A15 result). A label-free test and a test on the audit labels of whether
   VerifyBench's spread of grader error carries to the leaderboard.
@@ -44,7 +45,9 @@ of its text, which is released with the code.
   \item[A17] (post hoc, descriptive). Reversals split by the graders' roles and by resolved gaps; the version~1.0
   extractor's error rates on the audit. Version~2.0 verdicts do not exist on the audit's responses, so only
   version~1.0 is reported.
-  \item[A18] (post hoc, before any A18 result). Partial pooling of label corrections (E6).
+  \item[A18] (post hoc, before any A18 result). Partial pooling of label corrections. The plan calls the
+  estimators of Section~\ref{sec:reader} E1 (labels only), E2 ($q$), E3 (transported rates), E4 (prediction-powered), E5
+  (pooled) and E6 (partially pooled).
   \item[A19] (release). The verdict dataset and the certify command, released only if they reproduce Figure~\ref{fig:prevalence} and
   Table~\ref{tab:certified} exactly; they do.
   \item[A20] (post hoc, before any A20 result). Split-verdict test and label-error fragility for Section~\ref{sec:heterogeneity}.
@@ -56,8 +59,13 @@ of its text, which is released with the code.
   \item[A24] (post hoc, before any A24 result). Tipping points $\Gamma^*$ on the Table~\ref{tab:certified} boards:
   certification curves (Figure~\ref{fig:curves}) and top-10 values.
   \item[A25] (post hoc, before any A25 result; file formats inspected). Three current leaderboards and their grader
-  changes (Section~\ref{sec:frontier}). Addenda after the first results: run selection on HELM, and the check on empty
-  responses.
+  changes (Section~\ref{sec:frontier}). Addenda after the first results: run selection on HELM, which drops two runs that store no judge
+  fields and adds five that a bug had missed, and the check on empty responses.
+  \item[A26] (post hoc, before any A26 result). A human-label calibration for two LLM judges, with a held-out test
+  (Section~\ref{sec:frontier}).
+  \item[A27] (post hoc, before any A27 result). Whether the tipping point finds reversals better than the score gap, a
+  paired $z$ statistic or the score odds ratio (Section~\ref{sec:frontier}). An addendum, written after the results,
+  adds the count of reversals above $\Gamma^* = 2$ and 10 on the boards of Section~\ref{sec:prevalence}.
 \end{description}
 
 \paragraph{A financial benchmark.} The \ModelsIFB{} models of IndiaFinBench~\citep{pall2026scoring}, graded by string matching and by an LLM judge, reverse
@@ -102,6 +110,28 @@ subsets, and the median share of MATH-Hard pairs the odds bound certifies at tha
 \resizebox{\linewidth}{!}{\input{tab_p5}}
 \end{table}
 
+\paragraph{Valid bounds for Table~\ref{tab:reader} (post hoc).} Prediction-powered inference admits any valid interval for
+the correction~\citep{angelopoulos2023ppi}, and the reader's mean is a census here. We bound each model's correction, and
+its labels-only accuracy, with one-sided Clopper--Pearson limits~\citep{clopper1934use} computed on the model's effective
+number of labels, as the Korn--Graubard interval does for survey proportions~\citep{ward2019kg}; we use Kish's
+weighting-based effective size (median \AelevenXVEffLabelsMed, range \AelevenXVEffLabelsMin--\AelevenXVEffLabelsMax). An
+ordering is called when the two models' bounds separate, each at level 0.0125. The counts are the same with Math-Verify
+as the reader and with indeterminate labels dropped. The bounds are conservative: they ignore the design's strata, and
+separated bounds are a stricter test than an interval for the difference. The gap from \AelevenXVCalledEFour{} calls to
+\AelevenXVExactEFour{} still rests on zero-width intervals that cannot be right, not on that conservatism alone. Partial
+pooling was also run with indeterminate labels dropped: it orders \AeighteenXVDropTransCalled{} pairs at VerifyBench's
+spread and \AeighteenXVDropAuditCalled{} at the audit's with xVerify, and \AeighteenMVDropTransCalled{} and
+\AeighteenMVDropAuditCalled{} with Math-Verify.
+
+\paragraph{Where labels should go (Section~\ref{sec:reader}).} Subsampling the audit shows the same gap between resampling and valid intervals,
+and shows where labels help most. Proportional subsamples of 50 and 200
+expected labels give the prediction-powered estimator a median \AelevenXVPropFiftyShare\% and \AelevenXVPropTwoHundredShare\% of pairs called, and
+targeting labels at responses where xVerify disagrees with a rule-based grader raises these to
+\AelevenXVTargFiftyShare\% and \AelevenXVTargTwoHundredShare\% (an upper bound, since the targeting uses the labels).
+Under the conservative count the four settings call \AelevenXVPropFiftyCons\%, \AelevenXVPropTwoHundredCons\%,
+\AelevenXVTargFiftyCons\% and \AelevenXVTargTwoHundredCons\%, and with valid bounds no subsample in any setting calls
+a pair.
+
 \paragraph{xVerify's reference (A6, A8; post hoc).} On VerifyBench, xVerify given the reference final answer makes
 fewer errors than given VerifyBench's reference field: false accepts \AsixXVFinalFalseAccept\% against
 \AsixXVFieldFalseAccept\%, false rejects \AsixXVFinalFalseReject\% against \AsixXVFieldFalseReject\%. Calibrated on
@@ -122,6 +152,7 @@ and verdicts only) reproduce every reversal count of Figure~\ref{fig:prevalence}
 Table~\ref{tab:certified}. A command, \texttt{flipbudget certify}, takes one grader's verdicts on any board and
 returns, for every pair, the certificate and its tipping point $\Gamma^*$. The analysis of
 Section~\ref{sec:frontier} downloads Arena-Hard's and MathArena's stored outputs at pinned revisions and HELM's by release version, with a
-checksum of every HELM file. It writes aggregates only, because HELM states no licence for its outputs and MathArena's
+checksum of every HELM file. It also downloads the human and judge verdicts of~\citet{thakur2024judging} at a pinned commit.
+It writes aggregates only, because HELM and the judge verdicts state no licence and MathArena's
 (CC-BY-NC-SA-4.0) does not fit our Apache-2.0 release. Code, result files, verdicts and the plan with its amendments are released \RepoAt, and the verdicts with a
 dataset card \DataAt.

@@ -1,8 +1,12 @@
-\section{Current leaderboards}
+\section{What a tipping point does and does not promise}
 \label{sec:frontier}
 
-We repeat the measurement on three leaderboards in current use, comparing two graders' verdicts on the same responses (amendment A25, post hoc, written before any result; only
-aggregates are released for these boards). HELM Capabilities scores Omni-MATH~\citep{gao2024omnimath} with LLM judges:
+This section tests the tipping point against actual grader changes, first on three leaderboards in current use and then on
+the boards of Section~\ref{sec:prevalence}, and asks whether the spread of an LLM judge's error can be calibrated. All its
+analyses are post hoc, and each was specified before its results unless marked otherwise.
+
+\paragraph{Three current leaderboards.} Each comparison uses two graders' verdicts on the same responses, and
+only aggregates are released for these boards. HELM Capabilities scores Omni-MATH~\citep{gao2024omnimath} with LLM judges:
 each of its \AtwentyfiveOMModels{} analysed runs answers \AtwentyfiveOMItems{} problems, judged by GPT-4o and by Llama
 3.1 405B, and HELM's score is the mean of the judges present, which our files reproduce on every item.
 Neither judge has a verdict on \AtwentyfiveOMNeither{} empty responses, which HELM scores 0 and so do we, and one
@@ -29,25 +33,70 @@ on every board than among all its pairs.
 \centering
 \includegraphics[width=\linewidth]{figures/fig5_frontier.pdf}
 \caption{Share of untied pairs that the second grader orders oppositely to the first, by the pair's tipping point
-$\Gamma^*$ under the first grader, on three current leaderboards (amendment A25; descriptive). The second grader
+$\Gamma^*$ under the first grader, on three current leaderboards (descriptive). The second grader
 reverses \AtwentyfiveAboveRevTotal{} of the \AtwentyfiveAbovePairsTotal{} pairs with $\Gamma^*$ above
 \AtwentyfiveBinEdge.}
 \label{fig:frontier}
 \end{figure}
 
-The orderings the second grader reverses are those with small tipping points under the first
-(Figure~\ref{fig:frontier}). The pre-stated expectation holds on every board: the share reversed falls as $\Gamma^*$
-rises, from \AtwentyfiveOMBoneRev\% (HELM), \AtwentyfiveAHBoneRev\% and \AtwentyfiveAHCBoneRev\% (Arena-Hard) and
-\AtwentyfiveMABoneRev\% (MathArena) among pairs the items cannot separate, and the second grader reverses \AtwentyfiveAboveRevTotal{} of the
-\AtwentyfiveAbovePairsTotal{} pairs on the four boards with $\Gamma^*$ above \AtwentyfiveBinEdge. The zero depends on scoring empty
-responses 0. When each HELM pair is compared only on problems that both judges judged for both models,
-\AtwentyfiveOMJudgedRev\% of untied pairs reverse, and so do \AtwentyfiveOMJudgedAboveRev{} of the
-\AtwentyfiveOMJudgedAbove{} with $\Gamma^*$ above \AtwentyfiveBinEdge{} (post hoc). Part of this is built in, since a large $\Gamma^*$ needs a large score gap, but that is what
-makes $\Gamma^*$ useful: from one grader's verdicts a reader can tell which orderings a change of judge is likely to leave alone.
-It does not say which orderings are right. No calibrated $\Gamma$ exists for these judges; for scale only, at xVerify's
-VerifyBench value, \AtwentyfiveOMAtVBA\% of HELM pairs, \AtwentyfiveAHAtVBA\% and \AtwentyfiveAHCAtVBA\% of Arena-Hard
-pairs and \AtwentyfiveMAAtVBA\% of MathArena pairs would be certified. At the top the picture repeats
+On these boards the orderings the second grader reverses are those with small tipping points under the first
+(Figure~\ref{fig:frontier}), as we had predicted before the results: the share reversed falls from \AtwentyfiveOMBoneRev\% (HELM), \AtwentyfiveAHBoneRev\% and
+\AtwentyfiveAHCBoneRev\% (Arena-Hard) and \AtwentyfiveMABoneRev\% (MathArena) among pairs the items cannot separate to
+\AtwentyfiveAboveRevTotal{} of the \AtwentyfiveAbovePairsTotal{} pairs with $\Gamma^*$ above \AtwentyfiveBinEdge. The
+zero depends on scoring empty responses 0. When each HELM pair is compared only on problems that both judges judged for
+both models, \AtwentyfiveOMJudgedRev\% of untied pairs reverse, and so do \AtwentyfiveOMJudgedAboveRev{} of the
+\AtwentyfiveOMJudgedAbove{} with $\Gamma^*$ above \AtwentyfiveBinEdge{} (post hoc). At the top the picture repeats
 Section~\ref{sec:certified}: the largest $\Gamma^*$ in any first-grader top~10 is \AtwentyfiveOMTopMax{} on HELM,
 \AtwentyfiveAHTopMax{} and \AtwentyfiveAHCTopMax{} on Arena-Hard, and \AtwentyfiveMATopMax{} on MathArena, where
 \AtwentyfiveMAItems{} answers per model at a mean score of \AtwentyfiveMAScoreA\% separate only \AtwentyfiveMASepA\% of pairs even
 with an exact grader. On a saturated competition board, item sampling settles the top before grader error does.
+
+\paragraph{A large tipping point is no guarantee.} The same count on the boards of Section~\ref{sec:prevalence}, made
+after the result above was known, shows that it does not generalise (Table~\ref{tab:tipping}). It holds on both HELM
+Lite boards, and between the two alternative graders at most \AboveTwoAltMax\% of pairs with $\Gamma^*$ above 2 reverse. But
+when Math-Verify replaces the recorded grader on OLL GSM8K, \AboveTwoShareGSM\% of them reverse, and when it replaces the
+version~1.0 extractor on MATH-Hard, \AboveTwoShareMH\% (\AboveTwoRevMH{} of \AboveTwoPairsMH) and still \AboveTenShareMH\%
+of those above 10. Apart from sampling error, each such reversal means that the first grader's
+error odds differ between the two models by more than the pair's $\Gamma^*$, or that Math-Verify orders the pair wrongly;
+on the audited responses Math-Verify accepts \TrMVT{} of right answers and \TrMVB\% of wrong ones. A tipping point states how uneven an error an
+ordering withstands. Whether the grader is that uneven is a separate question, which only labels or a second grader can
+answer.
+
+\begin{table}[t]
+\centering
+\caption{Reversals under a change of grader, among all untied pairs and among pairs whose tipping point under the first
+grader exceeds 2, and how well $\Gamma^*$ and the absolute score gap separate kept from reversed pairs (AUC; 0.5 is
+chance). Upper block: three current leaderboards. Lower block: the boards of Section~\ref{sec:prevalence}; xVerify rows
+use its sample. ``--'': fewer than five reversals.}
+\label{tab:tipping}
+\small
+\resizebox{\linewidth}{!}{\input{tab_reversal_by_tipping}}
+\end{table}
+
+\paragraph{The score gap finds reversals as well.} A reader could rank orderings by their score gap instead. In
+\TipVsGapSame{} of \TipVsGapTotal{} comparisons with at least five reversals the two do not differ detectably (95\%
+intervals from resampling models), the tipping point is better in \TipVsGapBetter{} and worse in \TipVsGapWorse{}
+(OLL GSM8K, recorded grader: \AucTipGSM{} against \AucGapGSM). A paired $z$ statistic and the score odds ratio give the
+same picture (better in \TipVsZBetter{} and \TipVsLorBetter, worse in \TipVsZWorse{} and \TipVsLorWorse). On MATH-Hard
+neither $\Gamma^*$ nor the gap does well (\AucTipMH{} and \AucGapMH): one uneven grader's scores do not show which
+orderings it got wrong. The case for $\Gamma^*$ is
+therefore its scale, not better prediction. A gap of three accuracy points cannot be compared with a measurement of
+grader error; an odds ratio can.
+
+\paragraph{Can an LLM judge be calibrated?} The certificates of Section~\ref{sec:certify} use rule-based graders and a
+small verifier. For LLM judges, \citet{thakur2024judging} release \JudgeModels{} models' answers to the same
+\JudgeQuestionsListed{} TriviaQA questions with a human judgment of each and the verdicts of GPT-4 Turbo and Llama-3 70B,
+relatives of HELM's two judges; \JudgeQuestions{} questions are complete. Both judges' errors depend on the model, on
+both error sides (Holm-corrected $p \le \JudgeHolmMax$). $\Gcal$ is \JudgeGPTGamma{} for GPT-4 Turbo and \JudgeLlamaGamma{}
+for Llama-3 70B, and \JudgeModels{} models are too few to set an upper limit for either. Because every answer has a
+human label, the certificate can be tested directly, with $\Gcal$ refitted without the pair's two models. Under Llama-3
+70B it certifies \JudgeLlamaCertified{} of \JudgeLlamaPairs{} pairs, \JudgeLlamaWrong{} of them wrong, so by the reading
+fixed in advance the calibration holds, on a small test. Under GPT-4 Turbo it certifies \JudgeGPTCertified{} and the
+calibration stays untested, although that judge's raw scores contradict the human order on \JudgeGPTRawContradicts{} pairs
+(Llama-3 70B's on \JudgeLlamaRawContradicts; the humans tie \JudgeGPTHumanTies). Over all \JudgeGraders{} graders in the release, nine LLM
+judges and two string matchers, the contrast with ordinary significance is plain (descriptive). A test for item sampling alone, $\Gamma^* > 1$, orders \JudgeAllItems{} of the \JudgeAllPairs{}
+combinations of grader and pair, \JudgeAllItemsContradict{} of them against the human order and \JudgeAllItemsWrong{}
+wrongly if a human tie counts as wrong, as the plan has it. The held-out certificate orders \JudgeAllCertified{} and gets \JudgeAllWrong{} wrong. The same \JudgeModels{} models recur under every
+grader, so these counts are not independent. The certificate guards against the worst case, and the price is that it
+withholds many orderings that are right. For scale only, since judge versions, task and models differ, these values would
+certify \JudgeGPTHELM\% of HELM Omni-MATH pairs under GPT-4o and \JudgeLlamaHELM\% under Llama 3.1 405B.

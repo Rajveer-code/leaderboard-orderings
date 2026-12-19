@@ -12,8 +12,8 @@ different orders. This repository does four things:
 2. tests on VerifyBench's human labels whether grader error depends on the model;
 3. gives every ordering a tipping point Gamma*, the largest ratio of grader error odds between its two
    models that it withstands, and certifies the orderings whose Gamma* exceeds a calibrated bound;
-4. repeats the measurement on three current leaderboards: HELM Capabilities Omni-MATH, Arena-Hard
-   v2.0 and MathArena AIME 2026.
+4. tests Gamma* against actual grader changes, also on three current leaderboards (HELM Capabilities
+   Omni-MATH, Arena-Hard v2.0 and MathArena AIME 2026), and calibrates two LLM judges on human labels.
 
 IndiaFinBench, a financial benchmark with an LLM judge, is reported in an appendix.
 
@@ -54,13 +54,23 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   Math-Verify (26 models). Reversals gather in each top 10, and none of the 1,461 pairs whose Gamma*
   under the first grader exceeds 2 is reversed (4 of 1,234 on HELM when empty responses, scored 0 by
   both judges, are left out). Only aggregates are written for these boards.
+- A large Gamma* is no guarantee (A27 addendum, post hoc). When Math-Verify replaces the version 1.0
+  extractor on MATH-Hard, 10.9% of the pairs with Gamma* above 2 reverse, and 9.9% of those above 10.
+- Gamma* finds reversals no better than the score gap (A27): no detectable difference in 9 of 11
+  comparisons, better in 1, worse in 1. What it adds is a scale that can be compared with measured error.
+- LLM judges (A26): on 9 models' human-labelled TriviaQA answers (arXiv:2406.12624), the errors of GPT-4
+  Turbo and Llama-3 70B both depend on the model. Held out, Llama-3 70B's calibration certifies 5 of 36
+  pairs, none wrong; GPT-4 Turbo's certifies none, so it stays untested. Over all 11 graders in that release
+  (descriptive), a significance test on items orders 321 of 396 grader-pair combinations, 29 against the
+  human order; the held-out certificate orders 36, none against it.
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
   order 304 of 351 MATH-Hard pairs (the pre-specified count). The resampling intervals behind that
   count have zero width for most models; with valid intervals the same audit orders 0 (amendments
   A12 and A14, post hoc). Partial pooling with VerifyBench's spread of grader error
-  orders 297 (A18, post hoc). An audit of this size fixes the level of grader error; the order of
+  orders 297 with xVerify as the reader (A18, post hoc); with Math-Verify the audit's own spread
+  orders 216 and VerifyBench's 348. An audit of this size fixes the level of grader error; the order of
   the models is decided by its assumed spread.
 
 ## Certify your own board
@@ -79,9 +89,10 @@ https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts.
 ## Contents
 
 - `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan, committed before any per-model error rate,
-  reversal share or certificate was computed, with dated amendments A1-A25. A8, A10, A12-A18 and
-  A20-A22 were added after related results were seen and are labelled post hoc; A23-A25 were added
-  late but specified before their results, and A25 has two dated addenda written after its first run;
+  reversal share or certificate was computed, with dated amendments A1-A27. A8, A10, A12-A18 and
+  A20-A22 were added after related results were seen and are labelled post hoc; A23-A27 were added
+  late but specified before their results; A25 has two dated addenda, and A26 and A27 one each, written after
+  their first runs;
   A13 was written after its check had run. A19 is the release below.
 - `release/verdicts/` -- the grader-swap verdict dataset: every grader's verdict on every analysed
   response of MATH-Hard (397 models), IFEval (398), OLL GSM8K (383), HELM GSM8K and HELM MATH (94
@@ -138,6 +149,8 @@ public per-item details from the Hugging Face Hub and cache them outside the rep
     python scripts/rb_a23_var.py                 # A23: VAR as a second calibration set (GPU)
     python scripts/rb_a24_tipping.py             # A24: tipping points and certification curves
     python scripts/rb_a25_frontier.py            # A25: three current leaderboards
+    python scripts/rb_a26_llm_judges.py          # A26: human-label calibration of two LLM judges
+    python scripts/rb_a27_predictors.py          # A27: tipping point against the score gap
 
 Paper and arXiv package:
 
@@ -162,5 +175,6 @@ this repository stores only verdicts and identifiers for them, and the responses
 audit's labellers, for research use. IndiaFinBench predictions from its public repository (arXiv:2604.19298). VAR (CC-BY-NC-ND-4.0), HELM Capabilities
 Omni-MATH outputs (no licence stated) and MathArena AIME 2026 outputs (CC-BY-NC-SA-4.0): downloaded
 at pinned revisions (HELM by release version, with checksums), aggregates only. Arena-Hard v2.0 judgments (`lmarena-ai/arena-hard-auto`,
-Apache-2.0). Code,
+Apache-2.0). Human and LLM-judge verdicts on TriviaQA answers (UMass-Meta-LLM-Eval/llm_eval, no licence
+stated): downloaded at a pinned commit, aggregates only. Code,
 verdicts and labels: Apache 2.0 (`LICENSE`).

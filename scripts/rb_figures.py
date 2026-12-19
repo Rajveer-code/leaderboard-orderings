@@ -149,7 +149,7 @@ def fig4() -> None:
     for yi, (_, v) in zip(y, rows):  # A14: valid bounds for E4, drawn behind the resampling intervals
         lo, hi = v["A14_per_pair"]["E4"]
         ax.plot([100 * lo, 100 * hi], [yi, yi], color=BLUE, alpha=0.22, linewidth=5, solid_capstyle="butt", zorder=1,
-                label="reader + labels, valid bounds (A14)" if yi == 0 else None)
+                label="reader + labels, valid bounds" if yi == 0 else None)
     for off, key, color, marker, name in ((0.2, "E1", GREEN, "^", "labels only"), (0.0, "E4", BLUE, "o", "reader + labels (PPI)")):
         for yi, (_, v) in zip(y + off, rows):
             ax.plot([100 * v[key][1], 100 * v[key][2]], [yi, yi], color=color, linewidth=1.1, solid_capstyle="round")

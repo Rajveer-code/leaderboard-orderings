@@ -2,86 +2,77 @@
 \label{sec:reader}
 
 VerifyBench measures the spread of grader error but, as Section~\ref{sec:certify} showed, not its level on a given
-leaderboard. The MATH-Hard audit measures it there, but holds only
-\AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels per model. We therefore combine the two kinds of evidence: a
-grader, now used as a \emph{reader}, gives a verdict on every response, and the audit's labels correct it. The design
-was fixed in amendment A11 before any result. The section shows that corrections with VerifyBench's error rates fail
-model by model, that the audit's labels change orderings but, with valid intervals, call almost none, and that the
-order of the models is then decided by the spread one assumes.
+leaderboard. The MATH-Hard audit measures the level there, but with only
+\AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels per model. This section combines the two kinds of evidence. A grader,
+now used as a \emph{reader}, gives a verdict on every response, the audit's labels correct the reader, and we count how
+many of the \AelevenXVPairs{} pairs of audit models can then be ordered. The count runs from none to nearly all, and
+what moves it is the assumption about how much the reader's error varies between models.
 
 \paragraph{Estimators.} For each of the \AelevenModels{} audit models we estimate human accuracy on its responses in
 the audit's population (\AelevenFrame{} responses in all), with xVerify as the reader and Math-Verify as a second
-reader:
+reader. Write $q$ for the reader's acceptance rate on all of a model's responses.
 \begin{description}
-  \item[E1, labels only:] the design-weighted (H\'ajek) mean of the model's human labels;
-  \item[E2, reader only:] the reader's acceptance rate on all of the model's responses;
-  \item[E3, corrected reader:] E2 corrected with VerifyBench's error rates for the median model,
-  $(\mathrm{E2} - b)/(t - b)$~\citep{rogan1978estimating};
-  \item[E4, prediction-powered:] E2 plus the design-weighted mean of (label $-$ verdict) over the model's own labelled
-  responses~\citep{angelopoulos2023ppi};
-  \item[E5, pooled rectifier:] E2 plus one design-weighted mean of (label $-$ verdict) over all labelled responses.
+  \item[Labels only:] the design-weighted (H\'ajek) mean of the model's human labels, without a reader.
+  \item[Transported rates:] $(q - b)/(t - b)$, which corrects the reader with VerifyBench's error rates for the median
+  model~\citep{rogan1978estimating}.
+  \item[Prediction-powered:] $q$ plus the design-weighted mean of (label $-$ verdict) over the model's own labelled
+  responses~\citep{angelopoulos2023ppi}. It assumes nothing about the reader: a poor reader only widens its interval.
+  \item[Pooled:] $q$ plus one such mean over all labelled responses. It assumes that the reader errs alike on every
+  model, which Section~\ref{sec:heterogeneity} rejects.
+  \item[Partially pooled (post hoc):] between the last two. Each model's correction is shrunk toward the pooled one by
+  how much error is expected to vary, an empirical-Bayes estimate.
 \end{description}
-E4 needs no assumption about the reader: a poor reader only widens its interval. E5 assumes that the reader errs
-alike on every model, which Section~\ref{sec:heterogeneity} rejects; it is a comparison. Intervals come from 2,000
-resamples of labels within design cells, and an ordering is called when at least 97.5\% of resamples agree.
+The first four were fixed before any result. Their intervals come from 2,000 resamples of labels within design cells,
+and an ordering is called when at least 97.5\% of resamples agree. Table~\ref{tab:reader} gives the counts.
+
+\begin{table}[b]
+\centering
+\caption{Model pairs ordered on MATH-Hard, of \AelevenXVPairs, with xVerify as the reader. Valid bounds (post hoc) are
+Clopper--Pearson limits on each model's effective number of labels; the pooled estimators have none, because their
+intervals hold only under the assumption shown.}
+\label{tab:reader}
+\small
+\begin{tabular}{llrr}
+\toprule
+Estimator & Assumes about the reader's error & Pairs called & With valid bounds \\
+\midrule
+Labels only & nothing (no reader) & \AelevenXVCalledEOne & \AelevenXVExactEOne \\
+Prediction-powered & nothing & \AelevenXVCalledEFour & \AelevenXVExactEFour \\
+Partially pooled & varies as on VerifyBench & \AeighteenXVTransCalled & -- \\
+Pooled & the same for every model & \AelevenXVCalledEFive & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Transported error rates fail.} Correcting xVerify with VerifyBench's median-model rates
 ($t = \AelevenXVRGT$, $b = \AelevenXVRGB\%$) puts \AelevenXVEthreeOutsideUnit{} of the \AelevenModels{} models
-outside $[0, 1]$ (Figure~\ref{fig:reader}, diamonds): VerifyBench's false-accept rate exceeds most models' whole
-acceptance rate on MATH-Hard. E3 lies \AelevenXVEthreeGap{} percentage points from E4 on average. Math-Verify, whose
-VerifyBench false-accept rate is \AelevenMVRGB\%, fares better: \AelevenMVEthreeOutsideUnit{} models fall outside
-$[0, 1]$ and E3 lies \AelevenMVEthreeGap{} points from E4 on average. This is Section~\ref{sec:certify}'s transport
-failure seen model by model.
+outside $[0, 1]$ (Figure~\ref{fig:reader}, diamonds), because VerifyBench's false-accept rate exceeds most models' whole
+acceptance rate on MATH-Hard. The result lies \AelevenXVEthreeGap{} percentage points from the prediction-powered
+estimate on average. Math-Verify, whose VerifyBench false-accept rate is \AelevenMVRGB\%, fares better:
+\AelevenMVEthreeOutsideUnit{} models fall outside $[0, 1]$ and the average distance is \AelevenMVEthreeGap{} points.
 
-\paragraph{Labels change orderings.} xVerify agrees with the human label on \AelevenXVReaderAgreesWithHumanOnLabels{}
-of the \AelevenXVLabels{} labelled responses, but where it errs the error matters: E4 calls \AelevenXVAgainstEFour{}
-pairs against xVerify's own order. Of the \AelevenXVPairs{} pairs, labels alone (E1) call \AelevenXVCalledEOne, E4
-\AelevenXVCalledEFour{} and the pooled rectifier (E5) \AelevenXVCalledEFive; E1 and E4 disagree in direction on
-\AelevenXVEfourVsEoneOpposite{} pair. E5 calls almost every pair only because it assumes one error rate for all
-models, which Section~\ref{sec:heterogeneity} rejects. These are the pre-specified counts; the next paragraph shows
-that the intervals behind them are too narrow.
+\paragraph{Labels seem to order most pairs, but valid intervals order almost none.} xVerify agrees with the human label
+on \AelevenXVReaderAgreesWithHumanOnLabels{} of the \AelevenXVLabels{} labelled responses, and by the pre-specified
+count the prediction-powered estimator calls \AelevenXVCalledEFour{} pairs, \AelevenXVAgainstEFour{} of them against
+xVerify's own order. These counts are too high, which we found after seeing them. For \AelevenXVDegenerateEFour{} models
+no labelled response disagrees with xVerify, so the correction is zero in every resample and its interval has zero
+width (open circles in Figure~\ref{fig:reader}). The same happens to the labels-only estimate for the
+\AelevenXVDegenerateEOne{} models whose labels are all equal. Agreement on all of a model's few labels does not show
+that its reader error is negligible. Dropping every call that involves such a model leaves \AelevenXVConsEFour{} pairs,
+and \AelevenXVConsEOne{} from labels only. Replacing the resampling intervals with valid Clopper--Pearson bounds leaves
+\AelevenXVExactEFour{} and \AelevenXVExactEOne{} (Appendix~\ref{app:extra}): the median model has only
+\AelevenXVEffLabelsMed{} effective labels, and its interval spans \AelevenXVExactWidthMed{} on the accuracy scale.
 
-\paragraph{But valid intervals call almost no ordering (post hoc).} The resampling intervals behind these counts are
-too narrow (amendments A12 and A14, added after the counts were seen). For \AelevenXVDegenerateEFour{} models no
-labelled response disagrees with xVerify, so E4's correction is zero in every resample and its interval has zero
-width (open circles in Figure~\ref{fig:reader}); the same holds for E1 on the \AelevenXVDegenerateEOne{} models whose
-labels are all equal. Agreement on every one of a model's \AelevenXVLabelsMin--\AelevenXVLabelsMax{} labels does not
-show that its reader error is negligible. Dropping every call that involves such a model leaves E1
-\AelevenXVConsEOne{} pairs and E4 \AelevenXVConsEFour. Giving those models a valid interval instead leaves almost none.
-Prediction-powered inference admits any valid interval for the correction~\citep{angelopoulos2023ppi}, and the reader's
-mean is a census here, so we bound each model's correction, and its labels-only accuracy, with one-sided
-Clopper--Pearson limits~\citep{clopper1934use} computed on the model's effective number of labels, as the
-Korn--Graubard interval does for survey proportions~\citep{ward2019kg}; we use Kish's weighting-based effective size.
-An ordering is called when the two models' bounds separate, each bound at level 0.0125. Unequal design weights leave
-the median model \AelevenXVEffLabelsMed{} effective labels (range \AelevenXVEffLabelsMin--\AelevenXVEffLabelsMax), the
-median E4 interval spans \AelevenXVExactWidthMed{} on the accuracy scale, and E4 calls \AelevenXVExactEFour{} of the
-\AelevenXVPairs{} pairs, E1 \AelevenXVExactEOne. The counts are the same with Math-Verify as the reader and with
-indeterminate labels dropped. These bounds are conservative: they ignore the design's strata, and separated bounds are
-a stricter test than an interval for the difference. Still, the gap from \AelevenXVCalledEFour{} calls to
-\AelevenXVExactEFour{} rests on intervals that cannot be right, not on that conservatism alone.
-
-\paragraph{What decides the order (post hoc).} E4 assumes nothing about how grader error varies between models, and
-E5 assumes it does not vary. An empirical-Bayes estimator between them, E6, shrinks each model's correction toward the
-pooled one by how much error is expected to vary (amendment A18). With VerifyBench's spread carried to the audit's error
-levels, a model's correction varies by about \AeighteenXVTransTau{} accuracy points, the correction is almost fully
-pooled, and E6 orders \AeighteenXVTransCalled{} of the \AelevenXVPairs{} pairs (\AeighteenXVTransShare\%), none against
-xVerify's order. The \AelevenXVLabels{} labels alone put the spread at \AeighteenXVAuditTau{} points, so E6 becomes
-E5, with intervals of zero width again. The labels fix the level of grader error; the order of the models is then decided by the
-assumed spread, which the labels cannot estimate at this size. Section~\ref{sec:certify}'s checks on the leaderboard
-do not contradict VerifyBench's spread, but VAR's labels put xVerify's far higher on other models, so E6's count
-holds only under that assumption.
-
-\paragraph{Where labels should go.} Subsampling the audit shows the same gap between resampling and valid intervals,
-and shows where labels help most. Proportional subsamples of 50 and 200
-expected labels give E4 a median \AelevenXVPropFiftyShare\% and \AelevenXVPropTwoHundredShare\% of pairs called, and
-targeting labels at responses where xVerify disagrees with a rule-based grader raises these to
-\AelevenXVTargFiftyShare\% and \AelevenXVTargTwoHundredShare\% (an upper bound, since the targeting uses the labels).
-Under the conservative count the four settings call \AelevenXVPropFiftyCons\%, \AelevenXVPropTwoHundredCons\%,
-\AelevenXVTargFiftyCons\% and \AelevenXVTargTwoHundredCons\%, and with valid bounds no subsample in any setting calls
-a pair. Labels from the leaderboard itself are the only evidence
-in this paper that fixes the level of grader error, and a reader carries them to every response; settling
-orderings model by model needs more of them per model than a \AelevenXVLabels-response audit holds, placed where the reader can
-be wrong.
+\paragraph{The assumed spread decides the order (post hoc).} If xVerify's error varies between audit models as it does
+on VerifyBench, a model's correction varies by about \AeighteenXVTransTau{} accuracy points, the corrections are almost
+fully pooled, and \AeighteenXVTransCalled{} of the \AelevenXVPairs{} pairs are ordered, none against xVerify's order. The
+audit's own labels cannot check that spread at this size. They put it at \AeighteenXVAuditTau{} points for xVerify,
+which is the pooled estimator again. With Math-Verify as the reader they put it at \AeighteenMVAuditTau{} points, which
+orders \AeighteenMVAuditCalled{} pairs, against \AeighteenMVTransCalled{} at VerifyBench's spread.
+Section~\ref{sec:certify}'s checks on the leaderboard do not contradict VerifyBench's spread, but VAR's labels put
+xVerify's far higher on other models, so these counts hold only under their assumption. The labels fix the level of
+grader error; ordering the models needs either an assumed spread or more labels per model than this audit holds.
+Appendix~\ref{app:extra} shows that added labels help most where the reader disagrees with a second grader.
 
 \begin{figure}[t]
 \centering
@@ -90,7 +81,6 @@ be wrong.
 from xVerify's verdicts on every response corrected by the labels (circles, prediction-powered), from xVerify alone
 (crosses) and from xVerify corrected with VerifyBench's error rates (diamonds). Bars: 95\% intervals from
 resampling labels within design cells. Open circles: models with no labelled response on which xVerify and the human
-label disagree, whose resampling interval has zero width (amendment A12); valid bounds for every model are wider
-still (amendment A14).}
+label disagree, whose resampling interval has zero width; shaded bars are the valid bounds.}
 \label{fig:reader}
 \end{figure}
