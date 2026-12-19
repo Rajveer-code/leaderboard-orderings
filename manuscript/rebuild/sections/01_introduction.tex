@@ -70,11 +70,12 @@ responses: calibrated on VerifyBench, on VAR, or on both (amendment A23). xVerif
   top~10. It also depends on the models it is calibrated on: adding VAR's labels raises xVerify's $\Gcal$ from
   \GammaCalMHXV{} to \AtwentythreePoolGammaXV{} and cuts its MATH-Hard share from \GammaRuleMHXV\% to
   \AtwentythreeCertPoolMHXV\% (Section~\ref{sec:certify}).
-  \item \textbf{The tipping point predicts which orderings a change of judge moves.} On three leaderboards in current
+  \item \textbf{A change of judge reverses orderings with small tipping points.} On three leaderboards in current
   use, HELM Capabilities Omni-MATH, Arena-Hard v2.0 and MathArena AIME 2026, the second judge or grader reverses
-  \AtwentyfiveMARev--\AtwentyfiveAHRev\% of untied pairs, more of them in each top~10, and none of the
+  \AtwentyfiveMARev--\AtwentyfiveAHRev\% of untied pairs, a larger share of each top~10, and none of the
   \AtwentyfiveAbovePairsTotal{} pairs whose tipping point under the first exceeds \AtwentyfiveBinEdge{}
-  (Section~\ref{sec:frontier}).
+  (\AtwentyfiveOMJudgedAboveRev{} of \AtwentyfiveOMJudgedAbove{} on HELM once empty responses are left out;
+  Section~\ref{sec:frontier}).
   \item \textbf{Labels fix the level of grader error, not the order of models.} Error levels measured on VerifyBench
   do not describe the leaderboard: on \TrMVLabels{} human-labelled MATH-Hard responses both graders' error rates fall
   outside the ranges VerifyBench predicts, and corrected with VerifyBench's rates, xVerify's scores imply impossible

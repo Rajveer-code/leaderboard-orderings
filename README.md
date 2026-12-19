@@ -47,12 +47,13 @@ Main results (every number is a macro in `manuscript/rebuild/macros.tex`):
   post hoc). On every board where it is computed, at least half of the orderings have Gamma* of
   4.42 or less, and none in any top 10 exceeds 2.90. Figure 1 of the paper shows the share of pairs
   certified at every Gamma, so a reader can apply any calibration.
-- On three current leaderboards (A25, specified before its results; a dated addendum after its first
-  run drops two HELM runs that store no judge fields), a change of judge or grader reverses 1.1-9.5%
+- On three current leaderboards (A25, specified before its results; dated addenda after its first
+  run drop two HELM runs that store no judge fields and add a check on empty responses), a change of judge or grader reverses 1.1-9.5%
   of untied pairs: HELM Omni-MATH, GPT-4o against Llama 3.1 405B as judge (67 models); Arena-Hard
   v2.0, GPT-4.1 against Gemini 2.5 (27 models); MathArena AIME 2026, its own grader against
   Math-Verify (26 models). Reversals gather in each top 10, and none of the 1,461 pairs whose Gamma*
-  under the first grader exceeds 2 is reversed. Only aggregates are written for these boards.
+  under the first grader exceeds 2 is reversed (4 of 1,234 on HELM when empty responses, scored 0 by
+  both judges, are left out). Only aggregates are written for these boards.
 - Error levels do not transfer: on 400 human-labelled leaderboard responses, xVerify accepts 0.89%
   of wrong answers, against 12.87-41.27% predicted from VerifyBench.
 - Combined with those 400 labels by prediction-powered inference, xVerify's verdicts appear to
@@ -80,7 +81,7 @@ https://huggingface.co/datasets/Rajveer-code/grader-swap-verdicts.
 - `ANALYSIS_PLAN_REBUILD.md` -- the analysis plan, committed before any per-model error rate,
   reversal share or certificate was computed, with dated amendments A1-A25. A8, A10, A12-A18 and
   A20-A22 were added after related results were seen and are labelled post hoc; A23-A25 were added
-  late but specified before their results, and A25 has a dated addendum written after its first run;
+  late but specified before their results, and A25 has two dated addenda written after its first run;
   A13 was written after its check had run. A19 is the release below.
 - `release/verdicts/` -- the grader-swap verdict dataset: every grader's verdict on every analysed
   response of MATH-Hard (397 models), IFEval (398), OLL GSM8K (383), HELM GSM8K and HELM MATH (94
@@ -158,8 +159,8 @@ Lite per-instance outputs from Stanford CRFM's public release, which states no l
 this repository stores none of them, only verdicts, identifiers and aggregate results computed
 from them. Open LLM Leaderboard per-model details datasets on the Hugging Face Hub, whose cards declare no licence:
 this repository stores only verdicts and identifiers for them, and the responses shown to the
-audit's labellers, for research use. IndiaFinBench predictions from its public repository. VAR (CC-BY-NC-ND-4.0), HELM Capabilities
+audit's labellers, for research use. IndiaFinBench predictions from its public repository (arXiv:2604.19298). VAR (CC-BY-NC-ND-4.0), HELM Capabilities
 Omni-MATH outputs (no licence stated) and MathArena AIME 2026 outputs (CC-BY-NC-SA-4.0): downloaded
-at pinned revisions, aggregates only. Arena-Hard v2.0 judgments (`lmarena-ai/arena-hard-auto`,
+at pinned revisions (HELM by release version, with checksums), aggregates only. Arena-Hard v2.0 judgments (`lmarena-ai/arena-hard-auto`,
 Apache-2.0). Code,
 verdicts and labels: Apache 2.0 (`LICENSE`).

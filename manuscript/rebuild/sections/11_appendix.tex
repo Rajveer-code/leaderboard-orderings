@@ -56,10 +56,11 @@ of its text, which is released with the code.
   \item[A24] (post hoc, before any A24 result). Tipping points $\Gamma^*$ on the Table~\ref{tab:certified} boards:
   certification curves (Figure~\ref{fig:curves}) and top-10 values.
   \item[A25] (post hoc, before any A25 result; file formats inspected). Three current leaderboards and their grader
-  changes (Section~\ref{sec:frontier}).
+  changes (Section~\ref{sec:frontier}). Addenda after the first results: run selection on HELM, and the check on empty
+  responses.
 \end{description}
 
-\paragraph{A financial benchmark.} IndiaFinBench's \ModelsIFB{} models, graded by exact match and by an LLM judge, reverse
+\paragraph{A financial benchmark.} The \ModelsIFB{} models of IndiaFinBench~\citep{pall2026scoring}, graded by string matching and by an LLM judge, reverse
 \RevIFBNatJudge\% of \UntiedIFBNatJudge{} untied pairs. The comparison is descriptive, since both rankings were published
 before our plan (amendment A1), and it is not part of the main results.
 
@@ -120,7 +121,7 @@ response (\ModelsMH{} MATH-Hard, \ModelsIF{} IFEval, \ModelsGSM{} GSM8K and \Mod
 and verdicts only) reproduce every reversal count of Figure~\ref{fig:prevalence} and every certified share of
 Table~\ref{tab:certified}. A command, \texttt{flipbudget certify}, takes one grader's verdicts on any board and
 returns, for every pair, the certificate and its tipping point $\Gamma^*$. The analysis of
-Section~\ref{sec:frontier} downloads HELM's, Arena-Hard's and MathArena's stored outputs at pinned revisions, records
-a checksum of every HELM file, and writes aggregates only, because MathArena's licence (CC-BY-NC-SA-4.0) and HELM's
-unstated terms do not clearly allow redistributing per-item verdicts. Code, result files, verdicts and the plan with its amendments are released \RepoAt, and the verdicts with a
+Section~\ref{sec:frontier} downloads Arena-Hard's and MathArena's stored outputs at pinned revisions and HELM's by release version, with a
+checksum of every HELM file. It writes aggregates only, because HELM states no licence for its outputs and MathArena's
+(CC-BY-NC-SA-4.0) does not fit our Apache-2.0 release. Code, result files, verdicts and the plan with its amendments are released \RepoAt, and the verdicts with a
 dataset card \DataAt.

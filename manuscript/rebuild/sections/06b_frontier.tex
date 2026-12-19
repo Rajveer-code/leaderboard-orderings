@@ -1,11 +1,12 @@
 \section{Current leaderboards}
 \label{sec:frontier}
 
-We repeat the measurement on three leaderboards in current use, each of which stores two graders' verdicts on the same responses (amendment A25, post hoc, written before any result; only
+We repeat the measurement on three leaderboards in current use, comparing two graders' verdicts on the same responses (amendment A25, post hoc, written before any result; only
 aggregates are released for these boards). HELM Capabilities scores Omni-MATH~\citep{gao2024omnimath} with LLM judges:
-each of its \AtwentyfiveOMModels{} analysed runs stores a verdict from GPT-4o and from Llama 3.1 405B on each of
-\AtwentyfiveOMItems{} problems, and HELM's score is the mean of the judges present, which our files reproduce on every
-item. All but \AtwentyfiveOMNoClaude{} of the runs also carry a Claude judge, so the panel behind HELM's score already
+each of its \AtwentyfiveOMModels{} analysed runs answers \AtwentyfiveOMItems{} problems, judged by GPT-4o and by Llama
+3.1 405B, and HELM's score is the mean of the judges present, which our files reproduce on every item.
+Neither judge has a verdict on \AtwentyfiveOMNeither{} empty responses, which HELM scores 0 and so do we, and one
+verdict is missing on \AtwentyfiveOMOneJudge{} others and counts as not accepted. All but \AtwentyfiveOMNoClaude{} of the runs also carry a Claude judge, so the panel behind HELM's score already
 differs from model to model. Arena-Hard v2.0~\citep{li2024arenahard} judges
 \AtwentyfiveAHModels{} models against a fixed baseline with both GPT-4.1 and Gemini 2.5; a model's verdict on a prompt
 is a win when its battle score over the two position-swapped games exceeds one half, on \AtwentyfiveAHItems{} hard
@@ -34,12 +35,15 @@ reverses \AtwentyfiveAboveRevTotal{} of the \AtwentyfiveAbovePairsTotal{} pairs 
 \label{fig:frontier}
 \end{figure}
 
-The tipping point, computed from the first grader's verdicts alone, tells which orderings the second grader moves
+The orderings the second grader reverses are those with small tipping points under the first
 (Figure~\ref{fig:frontier}). The pre-stated expectation holds on every board: the share reversed falls as $\Gamma^*$
 rises, from \AtwentyfiveOMBoneRev\% (HELM), \AtwentyfiveAHBoneRev\% and \AtwentyfiveAHCBoneRev\% (Arena-Hard) and
 \AtwentyfiveMABoneRev\% (MathArena) among pairs the items cannot separate, and the second grader reverses \AtwentyfiveAboveRevTotal{} of the
-\AtwentyfiveAbovePairsTotal{} pairs on the four boards with $\Gamma^*$ above \AtwentyfiveBinEdge. Part of this is built in, since a large $\Gamma^*$ needs a large score gap, but that is what
-makes $\Gamma^*$ useful: from one grader's verdicts a reader can tell which orderings a change of judge could move.
+\AtwentyfiveAbovePairsTotal{} pairs on the four boards with $\Gamma^*$ above \AtwentyfiveBinEdge. The zero depends on scoring empty
+responses 0. When each HELM pair is compared only on problems that both judges judged for both models,
+\AtwentyfiveOMJudgedRev\% of untied pairs reverse, and so do \AtwentyfiveOMJudgedAboveRev{} of the
+\AtwentyfiveOMJudgedAbove{} with $\Gamma^*$ above \AtwentyfiveBinEdge{} (post hoc). Part of this is built in, since a large $\Gamma^*$ needs a large score gap, but that is what
+makes $\Gamma^*$ useful: from one grader's verdicts a reader can tell which orderings a change of judge is likely to leave alone.
 It does not say which orderings are right. No calibrated $\Gamma$ exists for these judges; for scale only, at xVerify's
 VerifyBench value, \AtwentyfiveOMAtVBA\% of HELM pairs, \AtwentyfiveAHAtVBA\% and \AtwentyfiveAHCAtVBA\% of Arena-Hard
 pairs and \AtwentyfiveMAAtVBA\% of MathArena pairs would be certified. At the top the picture repeats
