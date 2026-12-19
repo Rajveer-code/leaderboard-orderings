@@ -434,6 +434,10 @@ def a25() -> None:
     ROWS.append(("AtwentyfiveOMDropped", num(len(m["dropped_no_judge_fields"])), "`a25_frontier.json`: `helm_omni_math/meta/dropped_no_judge_fields`"))
     add("AtwentyfiveOMClaudeRuns", "a25_frontier", "helm_omni_math/meta/runs_with_claude_judge", num)
     ROWS.append(("AtwentyfiveOMNoClaude", num(m["kept"] - m["runs_with_claude_judge"]), "`a25_frontier.json`: `helm_omni_math/meta/kept` minus `runs_with_claude_judge`"))
+    for n, k, f in (("Neither", "meta/neither_judge_empty_response", num), ("OneJudge", "meta/one_judge_only", num),
+                    ("JudgedRev", "judged_only/reversed_share", pct), ("JudgedAbove", "judged_only/above_edge_pairs", num),
+                    ("JudgedAboveRev", "judged_only/above_edge_reversed", num)):
+        add(f"AtwentyfiveOM{n}", "a25_frontier", f"helm_omni_math/{k}", f)
     add("AtwentyfiveOMRunsListed", "a25_frontier", "helm_omni_math/meta/runs_listed", num)
     add("AtwentyfiveOMMissingGPT", "a25_frontier", "helm_omni_math/meta/missing_judgements/gpt", num)
     add("AtwentyfiveOMMissingLlama", "a25_frontier", "helm_omni_math/meta/missing_judgements/llama", num)

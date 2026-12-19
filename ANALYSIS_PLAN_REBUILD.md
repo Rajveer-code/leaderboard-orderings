@@ -526,3 +526,11 @@ an extra argument (`num_output_tokens=2048`); they are part of the pre-specified
 judgements on the kept runs come from empty responses, which HELM itself scores 0, and keep the A25 rule. HELM's
 official per-item score is the mean of the judges present (GPT-4o, Llama 3.1 405B and, on 55 of the runs, Claude 3.5
 Sonnet); the reproduction check uses all three. The comparison stays GPT-4o against Llama 3.1, as pre-specified.
+
+**A25 addendum 2, 2026-12-19, after all A25 results and after an exploratory run of this check: empty responses on
+HELM.** The paper did not report the missing-judgement counts this amendment asks for. The result file now holds them:
+cells with neither verdict (and how many are empty responses) and cells with one verdict only. One post hoc sensitivity
+is added: each HELM pair compared only on the problems both judges judged for both of its models, giving the reversed
+share, the median Gamma* and the reversed count among pairs with Gamma* > 2. The main analysis and its rule (a missing
+judgement counts as not accepted) are unchanged. Correction to the addendum above: Claude 3.5 Sonnet verdicts are
+present on 64 of the 67 analysed runs, not 55.

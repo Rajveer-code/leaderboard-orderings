@@ -22,6 +22,18 @@ def test_battle_verdict_follows_position_swap():
     assert F.battle_verdict([{"score": "A>B"}]) == 0
 
 
+def test_judged_only_ignores_unjudged_items():
+    a = np.array([[1, 1, 0, 0, 0, 0], [1, 0, 0, 1, 1, 1]], np.uint8)  # model 2 leads on all items, trails on the first 3
+    b = np.array([[0, 0, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]], np.uint8)
+    seen = np.ones((2, 6), bool)
+    assert F.judged_only(a, b, seen)["reversed_pairs"] == 0
+    seen[0, 3:] = False
+    r = F.judged_only(a, b, seen)
+    assert (r["untied_pairs"], r["reversed_pairs"]) == (1, 0)
+    b[0, :3], b[1, :3] = [0, 0, 0], [1, 0, 0]
+    assert F.judged_only(a, b, seen)["reversed_pairs"] == 1
+
+
 def test_bins_partition_untied_pairs():
     rng = np.random.default_rng(1)
     g = np.exp(rng.uniform(0, 3, 200)) * (rng.random(200) > 0.3) + (rng.random(200) <= 0.3)

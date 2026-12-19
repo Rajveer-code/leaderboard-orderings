@@ -64,13 +64,16 @@ def helm_fetch(suite: str, run: str, model: str) -> dict | None:
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_bytes(r.content)
     content = raw.read_bytes()
-    items, judged = {}, False
+    items, judged, empty = {}, False, set()
     for p in json.loads(content):
         a = p.get("annotations", {}).get("omni_math", {})
         judged |= any(k.endswith("_equivalence_judgement") and k != "empty_output_equivalence_judgement" for k in a)
+        if not (p.get("predicted_text") or "").strip():
+            empty.add(p["instance_id"])
         items[p["instance_id"]] = [a.get(f"{j}_equivalence_judgement") for j in HELM_JUDGES] + \
                                   [p.get("stats", {}).get("omni_math_accuracy")]
-    return {"suite": suite, "model": model, "sha256": hashlib.sha256(content).hexdigest(), "items": items, "judged": judged}
+    return {"suite": suite, "model": model, "sha256": hashlib.sha256(content).hexdigest(), "items": items, "judged": judged,
+            "empty": empty}
 
 
 def helm_board() -> dict:
@@ -81,16 +84,21 @@ def helm_board() -> dict:
     common = sorted(set.intersection(*(set(d["items"]) for d in runs)))
     keep = [d for d in runs if all(i in d["items"] for i in common)]
     mat = lambda k: np.array([[d["items"][i][k] is True for i in common] for d in keep], np.uint8)  # noqa: E731
+    seen = np.array([[d["items"][i][0] is not None and d["items"][i][1] is not None for i in common] for d in keep])
+    neither = [(d, i) for d in keep for i in common if d["items"][i][0] is None and d["items"][i][1] is None]
     missing = {j: int(sum(d["items"][i][k] is None for d in keep for i in common)) for k, j in enumerate(HELM_JUDGES[:2])}
 
     def official_rule(v):  # HELM's per-item score: the mean of the judges present, 0 when none judged
         present = [x for x in v[:3] if x is not None]
         return abs((np.mean(present) if present else 0.0) - (v[3] or 0.0)) < 1e-9
-    return {"models": [d["model"] for d in keep], "a": mat(0), "b": mat(1), "names": ("gpt-4o", "llama-3.1-405b"),
+    return {"models": [d["model"] for d in keep], "a": mat(0), "b": mat(1), "seen": seen,
+            "names": ("gpt-4o", "llama-3.1-405b"),
             "meta": {"runs_listed": len(listed), "runs_with_predictions": len(fetched), "no_predictions": [m for m, d in got if d is None],
                      "dropped_no_judge_fields": [d["model"] for d in fetched if not d["judged"]],
                      "runs_with_claude_judge": int(sum(any(v[2] is not None for v in d["items"].values()) for d in keep)),
                      "kept": len(keep), "items": len(common), "missing_judgements": missing,
+                     "neither_judge": len(neither), "neither_judge_empty_response": sum(i in d["empty"] for d, i in neither),
+                     "one_judge_only": int((~seen).sum()) - len(neither),
                      "official_equals_mean_of_judges": float(np.mean([official_rule(d["items"][i]) for d in keep for i in common])),
                      "official_score": {d["model"]: float(np.mean([d["items"][i][3] or 0 for i in common])) for d in keep},
                      "sha256": {d["model"]: d["sha256"] for d in keep}}}
@@ -160,6 +168,22 @@ def by_bin(g: np.ndarray, rev: np.ndarray, untied: np.ndarray) -> list[dict]:
     return out
 
 
+def judged_only(a: np.ndarray, b: np.ndarray, seen: np.ndarray, edge: float = 2.0) -> dict:
+    """Sensitivity: each pair compared only on the items both graders judged for both of its models."""
+    untied = rev = above = above_rev = 0
+    g = []
+    for i, j in zip(*np.triu_indices(len(a), 1)):
+        k = seen[i] & seen[j]
+        da, db = (float(m[i, k].mean() - m[j, k].mean()) for m in (a, b))
+        g.append(float(A24.tipping(lor_lower(a[[i, j]][:, k]))[0]))
+        if da * db != 0:
+            flip = da * db < 0
+            untied, rev = untied + 1, rev + flip
+            above, above_rev = above + (g[-1] > edge), above_rev + (flip and g[-1] > edge)
+    return {"untied_pairs": untied, "reversed_pairs": int(rev), "reversed_share": rev / untied,
+            "median_gamma": float(np.median(g)), "above_edge_pairs": int(above), "above_edge_reversed": int(above_rev)}
+
+
 def analyse(board: dict, refs: dict, rng) -> dict:
     a, b = board["a"], board["b"]
     i, j = np.triu_indices(len(a), 1)
@@ -179,7 +203,8 @@ def analyse(board: dict, refs: dict, rng) -> dict:
             "top10": {"adjacent_median": float(np.median(adj)), "adjacent_max": float(adj.max()),
                       "all_median": float(np.median(every)), "all_max": float(every.max()),
                       "all_above_1": int((every > 1).sum()), "reversed_by_other": int(top_rev.sum())},
-            "reversal_by_tipping": by_bin(ga, da * db < 0, da * db != 0), "meta": board["meta"]}
+            "reversal_by_tipping": by_bin(ga, da * db < 0, da * db != 0), "meta": board["meta"],
+            **({"judged_only": judged_only(a, b, board["seen"])} if "seen" in board else {})}
 
 
 def main() -> None:

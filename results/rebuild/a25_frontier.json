@@ -534,6 +534,9 @@
     "gpt": 4964,
     "llama": 4992
    },
+   "neither_judge": 4962,
+   "neither_judge_empty_response": 4962,
+   "one_judge_only": 32,
    "official_equals_mean_of_judges": 1.0,
    "official_score": {
     "amazon_nova-lite-v1:0": 0.233,
@@ -673,6 +676,14 @@
     "google_gemini-3-pro-preview": "ff63eca3af572d038ac3b1791404b1e618f9cff82533973d25ac704c6bafda74",
     "openai_gpt-5.1-2025-11-13": "676330d32ad01cef6af7895ef76a6c2851deb1250180f63e4e12ad52299a3c25"
    }
+  },
+  "judged_only": {
+   "untied_pairs": 2204,
+   "reversed_pairs": 44,
+   "reversed_share": 0.019963702359346643,
+   "median_gamma": 2.3173053223631968,
+   "above_edge_pairs": 1234,
+   "above_edge_reversed": 4
   }
  },
  "arena_hard_v2_hard_prompt": {
