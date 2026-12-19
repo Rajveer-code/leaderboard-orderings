@@ -534,3 +534,38 @@ is added: each HELM pair compared only on the problems both judges judged for bo
 share, the median Gamma* and the reversed count among pairs with Gamma* > 2. The main analysis and its rule (a missing
 judgement counts as not accepted) are unchanged. Correction to the addendum above: Claude 3.5 Sonnet verdicts are
 present on 64 of the 67 analysed runs, not 55.
+
+**A26, 2026-12-19, post hoc extension, written before any A26 result (file structure, label counts and blank cells
+were inspected; no error rate, score or agreement was): a human-label calibration for LLM judges.** Section 7 reports
+tipping points for LLM judges but no calibrated Gamma, because no human labels were used for such judges.
+- Data: UMass-Meta-LLM-Eval/llm_eval (Thakur et al., arXiv:2406.12624), commit 7c0bf28e75703cd41c6088bebb64eefcdf348bd4,
+  results/TriviaQA_Judges_w_HumanJudgement_V1.csv: 9 models, the same 400 TriviaQA questions, one human judgment per
+  answer. The repository states no licence: aggregates only. V2 is not used (8 models; 400 rows without labels).
+- Items: questions on which all 9 models have exactly one row with a human label and a verdict from both primary judges.
+- Judges: GPT-4 Turbo ("GPT-4") and Llama-3 70B, primary, as the relatives of HELM Omni-MATH's two judges. The other
+  seven judges and the two lexical graders (EM, Contains) are descriptive. A blank verdict counts as not accepted.
+- Fit: P1's model and code, one stratum; false rejects on human-right and false accepts on human-wrong answers;
+  homogeneity p-value (10,000 null draws; Holm over the four primary tests), sigma with 95% interval, Gamma_cal at the
+  estimate and at the upper limit (none when an interval reaches the grid edge). Seed 20261219.
+- Held-out test: for each of the 36 pairs, Gamma_cal is refitted on the other 7 models and the pair is certified when
+  Gamma* > that value. The human ordering is the order of human accuracies on the same items; a certified pair is
+  wrong when it contradicts it (a human tie counts as wrong). Compared with ordering by the raw score, and with
+  certification at Gamma = 1.
+- Pre-stated reading: the calibration holds for a judge if at most 5% of its certified pairs are wrong (the plan's
+  limit); with no certified pair it is untested. The number certified is reported either way.
+- Transfer, for scale only: HELM Omni-MATH shares with Gamma* above GPT-4 Turbo's Gamma_cal (for GPT-4o) and above
+  Llama-3 70B's (for Llama 3.1 405B). Judge versions, task and models differ, and the paper says so. Not applied to
+  Arena-Hard, whose judges score preference.
+
+**A27, 2026-12-19, post hoc, written before any A27 result: does the tipping point find the reversals better than a
+simpler number?** A reader could rank orderings by the score gap instead.
+- Boards and grader pairs (first, second): the four A25 boards as in A25; and on each Table 3 board Math-Verify then
+  xVerify, and the native grader then Math-Verify (MATH-Hard: the version 1.0 extractor).
+- Predictors, each from the first grader only: the absolute score gap; the absolute paired z statistic of the gap; the
+  log score odds ratio; and the tipping point before truncation at 1 (the lower limit L).
+- Outcome: the second grader reverses the pair (untied pairs). Measure: AUC for "not reversed", per board, with 95%
+  intervals from 1,000 resamples of models, and the AUC difference L minus each alternative on the same resamples.
+  Boards with fewer than 5 reversed pairs are reported without a reading.
+- Pre-stated reading: the tipping point finds reversals better than an alternative on a board if the interval of the
+  difference lies above 0, worse if below 0, otherwise no different. If it is not better on most boards, the paper
+  says that its use is its scale (a ratio of error odds, comparable with a calibration) and not better prediction.
