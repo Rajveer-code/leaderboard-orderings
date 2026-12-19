@@ -43,7 +43,7 @@ def probe(name: str, models: list[str], load) -> dict:
                    "gold_missing": sum(r["gold"] is None for r in recs), "native_acc": round(sum(r["native"] for r in recs) / len(recs), 4),
                    "empty_responses": sum(not r["response"] for r in recs), "bytes": new, "seconds": round(time.time() - t0, 1)})
         print(f"  {name}: {m} n={len(recs)} acc={ok[-1]['native_acc']} bytes={new:,}")
-    sizes = [o["bytes"] for o in ok if o["bytes"] > 0]  # 0 = local files (IndiaFinBench), not downloaded
+    sizes = [o["bytes"] for o in ok if o["bytes"] > 0]  # 0 = read from a clone (IndiaFinBench)
     return {"pool_size": len(models), "loaded": ok, "skipped": skipped,
             "n_items_distinct": sorted({o["n_items"] for o in ok}),
             "schema_violations": sum(o["schema_violations"] for o in ok),

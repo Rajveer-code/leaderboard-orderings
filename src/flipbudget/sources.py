@@ -17,7 +17,8 @@ from pathlib import Path
 
 DATA = Path(os.environ.get("REBUILD_DATA", "D:/data/rebuild"))
 # evaluation/results is the canonical copy; results/predictions in that repo is older and holds a superseded Gemma run
-INDIAFINBENCH = Path(os.environ.get("INDIAFINBENCH_EVALUATION", "D:/Projects/IndiaFinBench/evaluation"))
+INDIAFINBENCH = Path(os.environ.get("INDIAFINBENCH_EVALUATION",  # a clone of its public repository beside this one
+                                    Path(__file__).resolve().parents[3] / "IndiaFinBench" / "evaluation"))
 HF = "https://huggingface.co/datasets/"
 GCS_API = "https://storage.googleapis.com/storage/v1/b/crfm-helm-public/o?"
 GCS = "https://storage.googleapis.com/crfm-helm-public/"
@@ -234,7 +235,7 @@ def helm_math(model: str) -> list[dict]:
     return [r for run in runs for r in _helm_run(run, "math", model, "math_equiv_chain_of_thought")]
 
 
-# ---------------------------------------------------------------- IndiaFinBench (local)
+# ---------------------------------------------------------------- IndiaFinBench (cloned repository)
 def indiafinbench_models() -> list[str]:
     return sorted(p.stem.removesuffix("_results") for p in (INDIAFINBENCH / "results_judged_phi4").glob("*_results.csv"))
 

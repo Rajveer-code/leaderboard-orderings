@@ -4,7 +4,7 @@ Collects the code, result files, verdicts and plan the paper's numbers come from
 module they import, the flipbudget package, the tests whose imports are all included, results/rebuild, the verdict
 release, and the earlier-version result files the included code names. Rewrites the lines that name the author or
 link to the named repository, writes a README for reviewers, and refuses to write the ZIP if any identity string is
-left in any file (gzip members included). Git history is not included.
+left in any file (gzip and parquet contents included). Git history is not included.
 
 Run: python scripts/rb_supplement.py
 Out: manuscript/supplement/ (gitignored): supplement.zip, manifest.txt (path, bytes, sha256 per file)
@@ -13,9 +13,12 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import io
 import re
 import zipfile
 from pathlib import Path
+
+import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "manuscript" / "supplement"
@@ -30,7 +33,7 @@ TREES = ["src/flipbudget", "vendor", "provenance", "results/rebuild", "release/v
 OLD_DATA = ["results/flipbudget", "results/analysis"]  # earlier-version files; only those the code names
 SCRUB = [(r"https://github\.com/Rajveer-code/leaderboard-orderings", "the anonymous supplementary material"),
          (r'authors = \[\{ name = "Rajveer Singh Pall" \}\]', 'authors = [{ name = "Anonymous" }]')]
-IDENTITY = re.compile(r"rajveer|\bpall\b|gyan ganga|jabalpur|ggits|@gmail|github\.com/rajveer|C:[\\/]+Users[\\/]+Asus",
+IDENTITY = re.compile(r"rajveer|\bpall\b|gyan ganga|jabalpur|ggits|@gmail|github\.com/rajveer|C:[\\/]+Users[\\/]+Asus|D:[\\/]+Projects",
                       re.I)
 TEXT = {".py", ".md", ".toml", ".txt", ".tex", ".json", ".csv", ".jsonl", ""}
 
@@ -113,6 +116,10 @@ def scrub(rel: str, data: bytes) -> bytes:
 def leaks(rel: str, data: bytes) -> list[str]:
     if rel.endswith(".gz"):
         data = gzip.decompress(data)
+    elif rel.endswith(".parquet"):  # compressed columns: scan the metadata and every distinct value
+        t = pq.read_table(io.BytesIO(data))
+        values = [str(v) for c in t.column_names for v in t[c].unique().to_pylist()]
+        data = "\n".join([repr(t.schema.metadata), *t.column_names, *values]).encode("utf-8")
     elif Path(rel).suffix not in TEXT:
         return []
     return sorted({m.group(0) for m in IDENTITY.finditer(data.decode("utf-8", errors="replace"))})
